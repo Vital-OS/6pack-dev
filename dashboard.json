@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-11-28T13:35:22+00:00",
+  "generated_at": "2026-11-29T13:45:34+00:00",
   "repo": "nimmsel23/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/nimmsel23/6pack-dev",
-   "pushed_at": "2026-11-28T10:47:31Z",
+   "pushed_at": "2026-11-28T13:35:26Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://nimmsel23.github.io/6pack-dev/"
@@ -152,12 +152,8 @@
   ],
   "activity": [
    {
-    "day": "2026-11-08",
-    "n": 0
-   },
-   {
     "day": "2026-11-09",
-    "n": 19
+    "n": 8
    },
    {
     "day": "2026-11-10",
@@ -234,17 +230,41 @@
    {
     "day": "2026-11-28",
     "n": 2
+   },
+   {
+    "day": "2026-11-29",
+    "n": 0
    }
   ],
   "workflows": [
+   {
+    "name": "Auto-Promote dev -> master (Check (6Pack))",
+    "branch": "master",
+    "event": "schedule",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-29T12:09:44Z",
+    "url": "https://github.com/nimmsel23/6pack-dev/actions/runs/46260811434",
+    "sha": "bd0d0c4"
+   },
+   {
+    "name": "Org-Bot (PR anlegen & mergen)",
+    "branch": "master",
+    "event": "schedule",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-29T10:59:06Z",
+    "url": "https://github.com/nimmsel23/6pack-dev/actions/runs/46254949285",
+    "sha": "bd0d0c4"
+   },
    {
     "name": "Merge-Agent",
     "branch": "master",
     "event": "schedule",
     "status": "completed",
     "conclusion": "success",
-    "created_at": "2026-11-28T13:25:31Z",
-    "url": "https://github.com/nimmsel23/6pack-dev/actions/runs/46149550239",
+    "created_at": "2026-11-29T10:21:01Z",
+    "url": "https://github.com/nimmsel23/6pack-dev/actions/runs/46251879092",
     "sha": "bd0d0c4"
    },
    {
@@ -253,8 +273,18 @@
     "event": "schedule",
     "status": "completed",
     "conclusion": "success",
-    "created_at": "2026-11-28T12:00:06Z",
-    "url": "https://github.com/nimmsel23/6pack-dev/actions/runs/46142482452",
+    "created_at": "2026-11-29T08:58:07Z",
+    "url": "https://github.com/nimmsel23/6pack-dev/actions/runs/46245078006",
+    "sha": "bd0d0c4"
+   },
+   {
+    "name": "CI-Heilung (rote Läufe wiederholen)",
+    "branch": "master",
+    "event": "schedule",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-29T07:11:45Z",
+    "url": "https://github.com/nimmsel23/6pack-dev/actions/runs/46236867358",
     "sha": "bd0d0c4"
    },
    {
@@ -266,16 +296,6 @@
     "created_at": "2026-11-28T10:47:32Z",
     "url": "https://github.com/nimmsel23/6pack-dev/actions/runs/46136828213",
     "sha": "bd0d0c4"
-   },
-   {
-    "name": "Auto-Promote dev -> master (Check (6Pack))",
-    "branch": "master",
-    "event": "workflow_run",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-11-28T10:47:24Z",
-    "url": "https://github.com/nimmsel23/6pack-dev/actions/runs/46136817386",
-    "sha": "e3bc44f"
    },
    {
     "name": "Gemini CI Agent",
@@ -306,26 +326,6 @@
     "created_at": "2026-11-28T10:46:40Z",
     "url": "https://github.com/nimmsel23/6pack-dev/actions/runs/46136763580",
     "sha": "bd0d0c4"
-   },
-   {
-    "name": "CI-Heilung (rote Läufe wiederholen)",
-    "branch": "master",
-    "event": "schedule",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-11-28T10:16:23Z",
-    "url": "https://github.com/nimmsel23/6pack-dev/actions/runs/46134382632",
-    "sha": "e3bc44f"
-   },
-   {
-    "name": "Org-Bot (PR anlegen & mergen)",
-    "branch": "master",
-    "event": "schedule",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-11-28T04:58:41Z",
-    "url": "https://github.com/nimmsel23/6pack-dev/actions/runs/46109970693",
-    "sha": "e3bc44f"
    }
   ],
   "issues": [
