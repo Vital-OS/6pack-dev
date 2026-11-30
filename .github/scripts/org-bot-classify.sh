@@ -4,8 +4,11 @@
 # .github/scripts/org-bot-classify.sh). Doku: vos cto/ORG-BOT.md und
 # cto/wissen/merge-und-pin-automatik.md.
 #
-# Läuft nur mit dem Org-Bot-Token und nur gegen Code aus dem Default-Branch
-# (pull_request_target checkt den PR nicht aus).
+# PR-Metadaten, Update-Branch und Merge laufen mit dem Org-Bot-Token, und nur
+# gegen Code aus dem Default-Branch (pull_request_target checkt den PR nicht
+# aus). Check-Runs und Commit-Status liest das Skript zuerst mit CHECKS_TOKEN
+# (Workflow-GITHUB_TOKEN, Rechte checks: read und statuses: read) und bei
+# Fehler mit dem App-Token. Beide Fehler -> unknown, kein Merge.
 #
 # Regel seit 24.11.2026 (Owner Daniel, 10:33 Wien): keine Zweitfreigabe mehr,
 # kein peer-ok, kein Approval-Agent-Ersatz. Agenten-PRs auf erlaubten Branches
@@ -100,8 +103,9 @@ gitlink_ok() {
   typ="$(gh api "repos/${REPO}/contents/${path}?ref=${sha}" -q .type 2>/dev/null || echo missing)"
   [ "$typ" = "submodule" ] || return 1
   url="$(gh api "repos/${REPO}/contents/${path}?ref=${sha}" -q .submodule_git_url)"
-  # Exakt die GitHub-Organisation nimmsel23, kein Teilstring.
-  [[ "$url" =~ ^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)nimmsel23/[A-Za-z0-9._-]+$ ]]
+  # Exakt eine der beiden Org-Grenzen, kein Teilstring: nimmsel23 (privat)
+  # oder Vital-OS (Umzug der Shell- und *-dev-Repos am 29.11.2026).
+  [[ "$url" =~ ^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)(nimmsel23|Vital-OS)/[A-Za-z0-9._-]+$ ]]
 }
 
 pin_gitlinks_ok() {
@@ -118,9 +122,23 @@ pin_gitlinks_ok() {
 # Ausgabe: green | pending | failure | none | unknown
 # Fail-closed: API-Fehler -> unknown (kein Merge). green nur mit mindestens
 # einem echten erfolgreichen Check (skipped/neutral allein reicht nicht).
+# Lesen: CHECKS_TOKEN (Workflow-GITHUB_TOKEN), sonst App-Token (GH_TOKEN).
+gh_checks() {
+  local detail
+  if [ -n "${CHECKS_TOKEN:-}" ]; then
+    if GH_TOKEN="$CHECKS_TOKEN" gh "$@" >/tmp/org-checks-read.out 2>/tmp/org-checks-read.err; then
+      cat /tmp/org-checks-read.out
+      return 0
+    fi
+    detail="$(tr '\n' ' ' </tmp/org-checks-read.err || true)"
+    echo "CHECKS_TOKEN: Checks/Status nicht lesbar (${detail}), Fallback auf App-Token." >&2
+  fi
+  gh "$@"
+}
+
 checks_state() {
   local sha="$1" pending=0 failed=0 seen=0 ok=0 names="" name status conclusion app rows
-  if ! rows="$(gh api --paginate "repos/${REPO}/commits/${sha}/check-runs?per_page=100" \
+  if ! rows="$(gh_checks api --paginate "repos/${REPO}/commits/${sha}/check-runs?per_page=100" \
     -q '.check_runs | sort_by(.started_at) | reverse | .[] | [.name, .status, (.conclusion // ""), (.app.slug // "")] | @tsv')"; then
     echo "Checks nicht lesbar (API-Fehler)." >&2; echo unknown; return 0
   fi
@@ -141,7 +159,7 @@ checks_state() {
   done <<< "$rows"
 
   local status_json count commit_state
-  if ! status_json="$(gh api "repos/${REPO}/commits/${sha}/status")"; then
+  if ! status_json="$(gh_checks api "repos/${REPO}/commits/${sha}/status")"; then
     echo "Commit-Status nicht lesbar (API-Fehler)." >&2; echo unknown; return 0
   fi
   count="$(printf '%s' "$status_json" | jq -r '.total_count // 0')"

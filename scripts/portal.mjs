@@ -165,10 +165,10 @@ const REDIRECT = `<!doctype html><meta charset="utf-8"><title>VitalOS App-Links<
 
 function navLinks(extra = []) {
   const links = [
-    ["Produkt (PRODUCT.md)", "https://github.com/nimmsel23/vitalos/blob/master/prod/coordination/PRODUCT.md"],
-    ["Koordination", "https://github.com/nimmsel23/vitalos/blob/master/prod/coordination/README.md"],
-    ["Backlog", "https://github.com/nimmsel23/vitalos/blob/master/prod/coordination/PRODUKT-BACKLOG.md"],
-    ["CTO", "https://github.com/nimmsel23/vitalos/blob/master/prod/coordination/CTO.md"],
+    ["Produkt (PRODUCT.md)", "https://github.com/Vital-OS/vitalos/blob/master/prod/coordination/PRODUCT.md"],
+    ["Koordination", "https://github.com/Vital-OS/vitalos/blob/master/prod/coordination/README.md"],
+    ["Backlog", "https://github.com/Vital-OS/vitalos/blob/master/prod/coordination/PRODUKT-BACKLOG.md"],
+    ["CTO", "https://github.com/Vital-OS/vitalos/blob/master/prod/coordination/CTO.md"],
     ["Entwicklungsdashboard", "https://nimmsel23.github.io/vitalos/"],
     ["App-Links & APKs", "https://nimmsel23.github.io/vitalos/apps.html"],
     ["Org-Dashboards", "https://vos-dev-dashboards.web.app"],
@@ -250,8 +250,8 @@ if (flag("--all")) {
   write(path.join(metaRoot, "portal/index.html"), dash);
   // GitHub Pages publiziert nur /docs — stabiler Spiegel + Raw-Links aufs Overlay.
   const pagesDash = dash
-    .replaceAll('href="./registry.json"', 'href="https://github.com/nimmsel23/vitalos/blob/master/portal/registry.json"')
-    .replaceAll('href="./dev-status.json"', 'href="https://github.com/nimmsel23/vitalos/blob/master/portal/dev-status.json"');
+    .replaceAll('href="./registry.json"', 'href="https://github.com/Vital-OS/vitalos/blob/master/portal/registry.json"')
+    .replaceAll('href="./dev-status.json"', 'href="https://github.com/Vital-OS/vitalos/blob/master/portal/dev-status.json"');
   write(path.join(metaRoot, "docs/apps.html"), pagesDash);
   // Alter Pfad bleibt als Weiterleitung, damit bestehende Links nicht brechen.
   write(path.join(metaRoot, "docs/dev-dashboard.html"), REDIRECT);

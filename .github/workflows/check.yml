@@ -1,16 +1,14 @@
-# Check für 6Pack: Build + Regressionstests auf jedem PR/dev-Push, ohne Deploy und ohne Firebase-Secrets.
-#
-# Gleicher Aufbau wie deploy.yml (6Pack deploy), aber ohne Pfadfilter und ohne Deploy
-# (Muster aus fitness-dev/check.yml).
+# Check für 6Pack: Build + Regressionstests auf jedem PR gegen master und auf jedem Push auf master.
+# Ohne Deploy und ohne Firebase-Secrets. Gleicher Aufbau wie deploy.yml, aber ohne Pfadfilter.
 
 name: Check (6Pack)
 
 on:
   workflow_dispatch:
   push:
-    branches: [dev]
+    branches: [master]
   pull_request:
-    branches: [master, dev]
+    branches: [master]
 
 concurrency:
   group: check-${{ github.ref }}

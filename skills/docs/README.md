@@ -11,4 +11,4 @@ Standalone calisthenics skills app with a versioned progression catalog, guided 
 
 - [Catalog and progression data](SKILLS-DATA.md)
 - [Repository README](../README.md)
-- [Source repository](https://github.com/nimmsel23/skills-dev)
+- [Source repository](https://github.com/Vital-OS/skills-dev)

@@ -1,10 +1,10 @@
 # CI-Agent — offener Betriebspunkt
 
-- [ ] Repo-Secrets `SYNC_TOKEN` (Contents/Actions/Pull requests write) und `GEMINI_API_KEY` prüfen/setzen; danach einen roten Check bis Reparatur, Check, Promote und Deploy durchbeobachten.
+- [x] Promote (`automerge.yml`) und Gemini-Reparatur (`gemini-ci-repair.yml`) sind seit 30.11.2026 nach `.github/workflows.disabled/` verschoben. CI-Heilung bleibt `ci-heal.yml` (Rerun). `repair.mjs` bleibt liegen und wird nicht mehr gestartet. Secrets `SYNC_TOKEN` und `GEMINI_API_KEY` nicht anfassen.
 - [ ] Gmail-Agentenkanal konkretisieren: strukturierte 6Pack-Diagnose als Mail an Betta/Alpha zustellen und eine `[ci:betta]`-Eingangsmail bis zur korrekten Agenten-/Repo-Routing-Übergabe nachweisen. Noch keine Gmail-Zustellung aus der Cloud-Pipeline eingerichtet.
 
 # NEXT — 6pack-dev
-- **Video-Control-PWA pushen:** `8368943d` (PWA) und `433c870c` (Doku) liegen nur lokal auf `dev`. Ein Push auf `dev` läuft automatisch bis zum Live-Deploy, deshalb wartet er auf das OK des Users (eventuell erst nach dem Handy-Test).
+- **Video-Control-PWA pushen:** `8368943d` (PWA) und `433c870c` (Doku) lagen nur lokal auf `dev`. Ein Push auf `dev` deployt seit 30.11.2026 nicht mehr. Fehlende Commits gehören in einen PR gegen `master` und warten weiter auf das OK des Users (eventuell erst nach dem Handy-Test).
 - **„6Pack Videos“ am Handy abnehmen:** Unter https://ideapad.tail7a15d6.ts.net:8443/videos/ Google-Login, Installation und Teilen-Ziel auf Android prüfen. Offen ist, ob Chrome für eine reine Tailnet-Adresse eine vollwertige WebAPK mit Teilen-Ziel anlegt. iOS hat kein Teilen-Ziel.
 - **Video-Control, noch nicht gebaut:** Upload-Warteschlange (Schritt 4 der PWA) sowie ein optionales ffmpeg-Backend in coach-dev (framegenauer Export, Range/CORS-Proxy für Firebase-URLs). Empfohlen, aber nicht beauftragt.
 - **Restliche `.bak`-Dateien:** etwa 44 Stück im Repo-Root und anderswo (z. B. `AGENTS.md.bak`, `vite.config.js.bak-video-control`). Löschen wurde angeboten, ist aber noch nicht bestätigt.
@@ -22,7 +22,7 @@
 - ~~`scripts/own-clips.mjs status`~~: läuft (2026-11-10) — Tag 1: 0/6 eigene Clips; Import der 6 Dateien nach `public/videos/` weiter offen.
 - ~~Dependabot Alert #1 (`uuid` < 11.1.1, `functions/pnpm-lock.yaml`)~~: Override `uuid: 11.1.1` + Lockfile; CI Install ohne `--ignore-workspace` (AL 2026-11-11 Nachmittag).
 - **Live-Abnahme `aa6006dc`:** Tailwind-4-Themes, lucide-react 1.64 (Icon-Rendering) und den js-yaml-Datenbuild auf dem Handy bzw. im Browser ansehen. Bisher nichts davon gesehen.
-- **`deploy-shell`-Trigger:** Der Push auf Meta-`master` (`69f11ae`) hat keinen automatischen Lauf ausgelöst, Ursache ungeklärt. Beim nächsten Meta-Push prüfen, sonst `gh workflow run deploy-shell.yml --repo nimmsel23/vitalos --ref master`.
+- **`deploy-shell`-Trigger:** Der Push auf Meta-`master` (`69f11ae`) hat keinen automatischen Lauf ausgelöst, Ursache ungeklärt. Beim nächsten Meta-Push prüfen, sonst `gh workflow run deploy-shell.yml --repo Vital-OS/vitalos --ref master`.
 - ~~`6pack-app-debug.apk`~~: nicht mehr im Checkout; `*.apk` in `.gitignore` (AL 2026-11-11).
 - Eigene Clips Tag 1 liefern: `hands_back_tucks`, `marching_planks`, `side_plank_lifts`, `seated_ab_circles`, `ninety_ninety_crunch`, `russian_v_tuck_twists` → `node scripts/own-clips.mjs import <id> <datei>`, `sync ~/fitness-dev`, Daten neu bauen, committen (Clips mit committen — noch nicht bestätigt). Wiedergabe auf dem Handy ungeprüft.
 - Fitness-Tab-Runner ist älter als der in 6pack-dev (kein `videoCache.js`, kein Autostart/Gym-Timer-Töne) — Nachziehen ist offen, Entscheidung beim User.

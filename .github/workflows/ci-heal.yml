@@ -2,7 +2,7 @@ name: CI-Heilung (rote Läufe wiederholen)
 
 # Vorlage: nimmsel23/vos cto/tools/ci-heal.yml · Doku: cto/wissen/merge-und-pin-automatik.md
 # Zweimal stündlich und auf Anstoß des Org-Sweeps: Ist der jeweils letzte Lauf eines Workflows auf dem Default-Branch
-# (oder auf dev) rot, wiederholt dieser Job die fehlgeschlagenen Jobs, höchstens
+# rot, wiederholt dieser Job die fehlgeschlagenen Jobs, höchstens
 # bis Versuch 3 und nur für Läufe der letzten 72 Stunden. Das fängt flüchtige
 # Fehler ab (Firebase 500, Netz, ein kurz fehlender Nachbar-Branch).
 # Bleibt ein Lauf nach Versuch 3 rot, meldet ihn der Org-Sweep in vos in genau
@@ -42,9 +42,6 @@ jobs:
         run: |
           set -euo pipefail
           branches="$DEFAULT"
-          if [ "$DEFAULT" != dev ] && gh api "repos/$REPO/branches/dev" >/dev/null 2>&1; then
-            branches="$branches dev"
-          fi
           now=$(date +%s)
           for b in $branches; do
             # Neuester Lauf je aktivem Workflow auf diesem Branch (ohne PR-Läufe).

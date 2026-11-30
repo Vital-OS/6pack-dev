@@ -1,7 +1,7 @@
 # 6Pack Dev
 
 Eigenständig baubare 6Pack-App (`main.jsx`, Hosting `vos-6pack.web.app`).
-VitalOS bettet dieselbe Oberfläche ein: das Meta-Repo `nimmsel23/vitalos`
+VitalOS bettet dieselbe Oberfläche ein: das Meta-Repo `Vital-OS/vitalos`
 führt dieses Repo als Submodule `6pack-app` und mountet `embed.jsx`
 (`SixPackEmbed`). Es gibt keine zweite Kopie unter `fitness-dev/6pack/`.
 
@@ -121,10 +121,11 @@ mit transformierten Eltern) bleibt das Portal `fixed inset-0 z-[100]` auf
 `.firebaserc` bindet das Hosting-Ziel `sixpack` im Projekt `fitness-aos` an die
 Site `vos-6pack`. `firebase.json` veröffentlicht ausschließlich `dist`.
 
-**Automatisch** (sobald `ci/deploy.yml` nach `.github/workflows/` verschoben ist): Jeder Push auf `dev` deployt per GitHub Action
-(`.github/workflows/deploy.yml`) live. Benötigtes Repo-Secret:
+**Automatisch:** Ein Pull Request gegen `master` deployt einen 24h-Preview-Channel.
+Ein Push auf `master` deployt die Standalone-Site live
+(`.github/workflows/deploy.yml`). Benötigtes Repo-Secret:
 `FIREBASE_SERVICE_ACCOUNT_FITNESS_AOS` (Service-Account-JSON mit Rolle
-„Firebase Hosting Admin“), optional `TELEGRAM_TO`/`TELEGRAM_TOKEN`.
+„Firebase Hosting Admin“).
 Lokal prüft `.githooks/pre-push` vor dem Push den Build
 (einmalig: `git config core.hooksPath .githooks`).
 

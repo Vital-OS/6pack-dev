@@ -35,7 +35,7 @@ Dialog geöffnet; dort zeigt die Shell alle App-Änderungen einmal gebündelt.
 - `pnpm run deploy` deployt das vorhandene `dist/` ohne Build.
 - Fitness nutzt den Sibling-Checkout (`skills-dev` lokal / `skills-app` in VitalOS)
   auf Branch `master`; Shell-Pin über `vos-release`/`vos-ship`.
-- Standalone-Release: `dev` → `master` (Auto-Promote). Branch `fitness` ist Legacy.
+- Standalone-Release: PR direkt gegen `master` (trunk-basiert seit 30.11.2026). Branch `fitness` ist Legacy.
 
 ## Änderungsverlauf
 
