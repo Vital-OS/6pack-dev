@@ -12,4 +12,4 @@ Independent strength and calisthenics training app, with workout plans, session 
 - [6Pack Landingpage (Coach-Site-Kopie)](Index.html)
 - [Google Calendar integration](GOOGLE-CALENDAR.md)
 - [Repository README](../README.md)
-- [Source repository](https://github.com/nimmsel23/6pack-dev)
+- [Source repository](https://github.com/Vital-OS/6pack-dev)

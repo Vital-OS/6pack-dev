@@ -65,7 +65,7 @@ Die eigene OAuth-State-Collection hat eine TTL-Policy.
 6Pack ist auf `https://vos-6pack.web.app` mit den Kalender-Einstellungen live;
 6Pack- und Fitness-Preview-CI sowie 6Pack-Production-CI sind erfolgreich. Das
 Kalender-Backend ist ebenfalls live: alle vier Functions sind **ACTIVE**, der
-[Deploy-Lauf 40082517530](https://github.com/nimmsel23/6pack-dev/actions/runs/40082517530)
+[Deploy-Lauf 40082517530](https://github.com/Vital-OS/6pack-dev/actions/runs/40082517530)
 ist erfolgreich. Die drei erforderlichen projektweiten Service-Agent-Bindings
 wurden nach ausdrücklicher Nutzerfreigabe gesetzt. Ebenso wurden ausschließlich
 die drei neuen Browser-/OAuth-HTTP-Endpunkte nach ausdrücklicher Freigabe aufrufbar

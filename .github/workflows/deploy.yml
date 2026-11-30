@@ -1,7 +1,6 @@
-# Pull Request (nach dev oder master): eigener 24h-PR-Channel mit Kommentar (PR-Weg wie fitness-dev;
-# Check (6Pack) und Auto-Merge für den Release-Weg dev -> master liegen in check.yml/automerge.yml).
-# Branch dev: 24h-Preview-Channel "dev" mit Telegram-Link.
-# Branch master: Standalone-Site vos-6pack.web.app mit Telegram-Nachricht.
+# Pull Request gegen master: eigener 24h-PR-Channel (Kommentar der Hosting-Action).
+# Push auf master: Standalone-Site vos-6pack.web.app. Kein fester Preview-Kanal "dev".
+# Check liegt in check.yml. Der Org-Bot mergt grüne PRs; es gibt keinen Promote dev -> master.
 # Rules (Firestore + Storage) deployt NUR vitalos (deploy-firestore-rules.yml), nie dieses Repo.
 # vitalos.web.app (Meta-Repo-Shell) wird separat durch dessen Workflow deployt.
 # Hosting-Ziel "sixpack" im Projekt fitness-aos, siehe .firebaserc.
@@ -9,18 +8,15 @@
 #
 # Benötigte Repo-Secrets:
 #   FIREBASE_SERVICE_ACCOUNT_FITNESS_AOS (oder FIREBASE_SERVICE_ACCOUNT)
-#   TELEGRAM_TO + TELEGRAM_TOKEN (optional, für die Benachrichtigung)
-
 #
-# Die dev-Branch-Änderungen bleiben Preview; der Production-Submodule-Branch
-# master-Deploy deployt die Standalone-Site, ohne die Meta-Repo-Shell zu ändern.
+# Der master-Deploy deployt die Standalone-Site, ohne die Meta-Repo-Shell zu ändern.
 
 name: 6Pack deploy (preview + standalone)
 
 on:
   workflow_dispatch:
   push:
-    branches: [dev, master]
+    branches: [master]
     paths-ignore:
       - '**.md'
       - 'docs/**'
@@ -29,7 +25,7 @@ on:
       - '**.txt'
       - '**.bak*'
   pull_request:
-    branches: [dev, master]
+    branches: [master]
     paths-ignore:
       - '**.md'
       - 'docs/**'
@@ -51,7 +47,6 @@ jobs:
       checks: write
       pull-requests: write
     env:
-      TELEGRAM_TO: ${{ secrets.TELEGRAM_TO }}
       FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FITNESS_AOS || secrets.FIREBASE_SERVICE_ACCOUNT }}
     steps:
       - uses: actions/checkout@v7
@@ -83,8 +78,8 @@ jobs:
         if: env.FIREBASE_SA == ''
         run: echo "::warning::Secret FIREBASE_SERVICE_ACCOUNT_FITNESS_AOS fehlt - Deploy übersprungen."
 
-      - name: Preview-Channel (dev-Push -> dev, PR -> PR-Channel, 24h)
-        if: env.FIREBASE_SA != '' && (github.event_name == 'pull_request' || github.ref_name == 'dev')
+      - name: Preview-Channel (PR, 24h)
+        if: env.FIREBASE_SA != '' && github.event_name == 'pull_request'
         id: firebase_preview
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
@@ -92,7 +87,6 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FITNESS_AOS || secrets.FIREBASE_SERVICE_ACCOUNT }}
           projectId: fitness-aos
           target: sixpack
-          channelId: ${{ github.event_name != 'pull_request' && 'dev' || '' }}
           expires: 24h
 
       - name: Standalone 6Pack (live)
@@ -105,30 +99,4 @@ jobs:
           projectId: fitness-aos
           target: sixpack
           channelId: live
-
-      - name: Telegram Preview-Benachrichtigung
-        if: success() && env.FIREBASE_SA != '' && env.TELEGRAM_TO != '' && (github.event_name == 'pull_request' || github.ref_name == 'dev')
-        uses: appleboy/telegram-action@master
-        with:
-          to: ${{ secrets.TELEGRAM_TO }}
-          token: ${{ secrets.TELEGRAM_TOKEN }}
-          message: |
-            🔍 6Pack-Preview (${{ github.event_name == 'pull_request' && format('PR #{0}', github.event.pull_request.number) || 'dev' }}, 24h) deployed!
-
-            🔗 ${{ steps.firebase_preview.outputs.details_url }}
-
-            Commit: ${{ github.event.pull_request.title || github.event.head_commit.message }}
-
-      - name: Telegram Standalone-Benachrichtigung
-        if: success() && env.FIREBASE_SA != '' && env.TELEGRAM_TO != '' && github.event_name != 'pull_request' && github.ref_name == 'master'
-        uses: appleboy/telegram-action@master
-        with:
-          to: ${{ secrets.TELEGRAM_TO }}
-          token: ${{ secrets.TELEGRAM_TOKEN }}
-          message: |
-            🚀 6Pack Standalone deployed!
-
-            🔗 ${{ steps.firebase_live.outputs.details_url }}
-
-            Commit: ${{ github.event.head_commit.message }}
 

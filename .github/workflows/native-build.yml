@@ -46,7 +46,7 @@ jobs:
           retention-days: 7
       # Stabiler Download ohne Login: Release "android-latest" trägt immer die zuletzt gebaute Debug-APK.
       # Coach (6pack.html/portal.html) verlinkt darauf:
-      # https://github.com/nimmsel23/6pack-dev/releases/download/android-latest/6pack-app-debug.apk
+      # https://github.com/Vital-OS/6pack-dev/releases/download/android-latest/6pack-app-debug.apk
       - name: Release android-latest aktualisieren
         env:
           GH_TOKEN: ${{ github.token }}

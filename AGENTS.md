@@ -1,6 +1,6 @@
 # 6Pack — Arbeitsanleitung für Agents
 
-**Simplicity (Owner 2026-11-11):** So simpel wie möglich. Ausnahme nur `vitalos/prod`. CI-Spine: Check → automerge-pr → automerge → Deploy (CI.md §1).
+**Simplicity (Owner 2026-11-11):** So simpel wie möglich. Ausnahme nur `vitalos/prod`. CI-Spine (seit 30.11.2026, trunk-basiert): Check auf PR und auf `master` → Org-Bot mergt bei Grün → Deploy.
 
 ## Zuständigkeit und Checkouts
 
@@ -9,7 +9,7 @@ Der Code liegt überwiegend im Repo-Root; es gibt keinen `src/`-Ordner.
 
 | Checkout | Rolle |
 | --- | --- |
-| `~/6pack-dev`, Branch `dev` | Standalone-Entwicklung und gemeinsame UI |
+| `~/6pack-dev`, Branch `master` | Standalone-Entwicklung und gemeinsame UI; Agenten-PRs (`codex/` …) direkt gegen `master` |
 | `~/fitness-dev/6pack`, Branch `fitness` | Direkt importiertes Git-Submodule für den Fitness-Build |
 | `~/fitness-dev/.worktrees/antigravity` | Fitness-Arbeitsbaum; dessen `.agents/AGENTS.md` beachten |
 | `~/vitalos/6pack-app`, Branch `vitalos` | Separater Production-Release-Checkout |
@@ -129,12 +129,13 @@ Plugin nicht entfernen, solange Capacitor-Lazy-`import('./web')` im Web-Build la
 
 - Aufgaben in `TODO.md`, Ergebnisse mit Datum in `RESULTS.md` festhalten.
 - Abgeschlossene Änderungen scoped committen; Push-/Merge-Freigabe der Session beachten.
-- Bei freigegebenem Push: `dev` veröffentlichen, anschließend den Stand im
+- Bei freigegebenem Push: PR gegen `master` (Agenten-Branch `codex/` …). Der
+  Org-Bot mergt bei grünem Check. Anschließend den Stand im
   `fitness`-Integrationsbranch übernehmen und **vor** dem Fitness-Gitlink pushen.
-  Dann den Fitness-Gitlink scoped committen und in `fitness-dev/dev` integrieren.
+  Dann den Fitness-Gitlink scoped committen und in `fitness-dev` auf `master` integrieren.
   Divergierende Branches prüfen; kein Reset oder Force-Push als Abkürzung.
-- `6pack/dev` erzeugt aktuell einen **24h-Preview-Channel**, keinen Production-Release.
-  Maßgeblich ist `.github/workflows/deploy.yml`, nicht alte Log-/Kommentartexte.
+- Ein PR gegen `master` erzeugt einen **24h-Preview-Channel**. Der Live-Deploy
+  läuft beim Push auf `master`. Maßgeblich ist `.github/workflows/deploy.yml`.
 - Fitness-`dev`-Push baut lokal und aktualisiert bei Backend-Änderungen Staging
   (`fitness-preview.service`, Port 8100); außerdem gibt es Fitness-Preview-CI.
 - Production über den ausdrücklich freigegebenen VOS-Release-Workflow.
@@ -148,17 +149,18 @@ Musik-Mischung und Finisher) stehen ergänzend in `CLAUDE.md` und bleiben erhalt
 <!-- release-weg:start -->
 ## Release-Weg und Branches (6Pack)
 
-Stand 2026-11-09. Ausführlich: `~/vitalos/docs/DEPLOYMENT.md`.
+Stand 2026-11-30. Entscheid: `nimmsel23/vos` `org/DECISIONS/2026-11-30-trunk-based-dev-repos.md` (PR nimmsel23/vos#187).
 
-**dev → master** (+ Shell-Pin auf `origin/master`)
+**`master`** ist der einzige Hauptbranch (+ Shell-Pin auf `origin/master`).
 
-| Branch | Rolle | Lokal |
-|---|---|---|
-| `dev` | Edits und Previews (Preview-Channel `dev`, PR-Channel je PR) | ja — dieser Klon steht fest auf `dev` |
-| `master` | **Standalone-Prod** (Hosting-Target `sixpack` = vos-6pack.web.app (Workflow `deploy.yml`, Push auf `master`)); deployt nur per CI (`Live Deploy (6Pack master)`) | nein, lokal nicht nötig |
-| `vitalos` | **Legacy** (darf remote noch existieren) — kein Pin-Ziel mehr | nicht für Shell nutzen |
+| Branch | Rolle |
+|---|---|
+| `master` | **Standalone-Prod** (Hosting-Target `sixpack` = vos-6pack.web.app). Check auf `push` und auf `pull_request`. Live-Deploy nur per CI bei Push auf `master`. |
+| `codex/` `vibe/` `claude/` `research/` `orch/` | Agenten-Arbeit. PR direkt gegen `master`. Der Org-Bot mergt, sobald die Checks grün sind. |
+| `dev` | Bestehender Branch bleibt liegen. Nicht löschen, nicht neu anlegen, kein Promote mehr. |
+| `vitalos` | **Legacy** (darf remote noch existieren) — kein Pin-Ziel mehr. |
 
-- Release (automatisch): `dev` committen und pushen. Nach grünem Check promotet `automerge.yml` nach `master` und startet den Live-Deploy. Direkte Pushes auf `master` vermeiden; Hotfixes über `dev`.
+- Release: PR gegen `master`. Preview nur als PR-Kanal (24h). Der feste Kanal `dev` entfällt. `automerge.yml` und `automerge-pr.yml` sind nach `.github/workflows.disabled/` verschoben.
 - Shell: `vos-release` / `vos-ship` pinnt `origin/master` (detached im `*-app`) und bumpt den Meta-Pointer → `deploy-shell.yml`. Vorher `vos-overview`.
 - `.gitmodules` im Meta-Repo: `branch = master`. Kein Auto-Vorspulen eines App-Branches `vitalos` mehr.
 - Parallel-Branches/Worktrees nur mit Owner-Ausnahme.
