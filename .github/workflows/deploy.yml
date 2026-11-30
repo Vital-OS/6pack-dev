@@ -1,5 +1,6 @@
-# Pull Request gegen master: eigener 24h-PR-Channel (Kommentar der Hosting-Action).
-# Push auf master: Standalone-Site vos-6pack.web.app. Kein fester Preview-Kanal "dev".
+# Pull Request gegen master: nur der 24h-PR-Channel (Kommentar der Hosting-Action).
+# Live-Deploy der Standalone-Site nur bei push auf refs/heads/master, nie bei pull_request
+# und nie bei workflow_dispatch. Kein fester Preview-Kanal "dev".
 # Check liegt in check.yml. Der Org-Bot mergt grüne PRs; es gibt keinen Promote dev -> master.
 # Rules (Firestore + Storage) deployt NUR vitalos (deploy-firestore-rules.yml), nie dieses Repo.
 # vitalos.web.app (Meta-Repo-Shell) wird separat durch dessen Workflow deployt.
@@ -14,7 +15,6 @@
 name: 6Pack deploy (preview + standalone)
 
 on:
-  workflow_dispatch:
   push:
     branches: [master]
     paths-ignore:
@@ -40,7 +40,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  preview:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -76,10 +77,10 @@ jobs:
 
       - name: Hinweis - Secret fehlt
         if: env.FIREBASE_SA == ''
-        run: echo "::warning::Secret FIREBASE_SERVICE_ACCOUNT_FITNESS_AOS fehlt - Deploy übersprungen."
+        run: echo "::warning::Secret FIREBASE_SERVICE_ACCOUNT_FITNESS_AOS fehlt - Preview übersprungen."
 
       - name: Preview-Channel (PR, 24h)
-        if: env.FIREBASE_SA != '' && github.event_name == 'pull_request'
+        if: env.FIREBASE_SA != ''
         id: firebase_preview
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
@@ -87,10 +88,48 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FITNESS_AOS || secrets.FIREBASE_SERVICE_ACCOUNT }}
           projectId: fitness-aos
           target: sixpack
+          channelId: pr-${{ github.event.pull_request.number }}
           expires: 24h
 
+  live:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FITNESS_AOS || secrets.FIREBASE_SERVICE_ACCOUNT }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11.3.0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Install
+        run: pnpm install --ignore-scripts   # kein Lockfile im Repo (pnpm-Workspace in vitalos/fitness-dev)
+
+      - name: "Build (inkl. build:data aus catalog/; Stempel = Splash + Service Worker)"
+        run: pnpm run build
+
+      - name: Calendar reminder regression checks
+        run: pnpm run test:calendar
+
+      - name: Exercise preview regression checks
+        run: node scripts/test-exercise-details.mjs
+
+      - name: Exercise video mapping checks
+        run: node scripts/test-exercise-video.mjs
+
+      - name: Hinweis - Secret fehlt
+        if: env.FIREBASE_SA == ''
+        run: echo "::warning::Secret FIREBASE_SERVICE_ACCOUNT_FITNESS_AOS fehlt - Deploy übersprungen."
+
       - name: Standalone 6Pack (live)
-        if: env.FIREBASE_SA != '' && github.event_name != 'pull_request' && github.ref_name == 'master'
+        if: env.FIREBASE_SA != ''
         id: firebase_live
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
