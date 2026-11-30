@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-11-30T16:04:19+00:00",
+  "generated_at": "2026-11-30T21:46:17+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-11-30T06:50:17Z",
+   "pushed_at": "2026-11-30T21:45:55Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -18,17 +18,23 @@
   "branches": {
    "main": "master",
    "has_dev": true,
-   "dev_behind": 0,
+   "dev_behind": 1,
    "dev_ahead": 0,
    "oldest_unpromoted": null,
    "dev_head": "241dfde 2026-11-30T06:48:50Z",
-   "master_head": "241dfde 2026-11-30T06:48:50Z"
+   "master_head": "2dffdb3 2026-11-30T21:45:52Z"
   },
   "work": {
    "branch": "master",
-   "sha": "241dfdeb189a4f63e2380f6c1dfdabd0c481c90f"
+   "sha": "2dffdb3df930e881f0376da008fa8807a8442b49"
   },
   "commits": [
+   {
+    "sha": "2dffdb3",
+    "date": "2026-11-30T21:45:52Z",
+    "author": "nimmsel23",
+    "subject": "Trunk-basiert: master ist der einzige Hauptbranch (#63)"
+   },
    {
     "sha": "241dfde",
     "date": "2026-11-30T06:48:50Z",
@@ -142,18 +148,12 @@
     "date": "2026-11-26T15:11:31+01:00",
     "author": "Alpha",
     "subject": "feat: consolidate Skills source and builds in 6Pack"
-   },
-   {
-    "sha": "a2fb373",
-    "date": "2026-11-26T13:14:08+01:00",
-    "author": "Alpha",
-    "subject": "docs: document exercise video upload workflow and limits"
    }
   ],
   "activity": [
    {
     "day": "2026-11-10",
-    "n": 4
+    "n": 0
    },
    {
     "day": "2026-11-11",
@@ -233,38 +233,118 @@
    },
    {
     "day": "2026-11-30",
-    "n": 1
+    "n": 2
    }
   ],
   "workflows": [
    {
-    "name": "Auto-Promote dev -> master (Check (6Pack))",
+    "name": "Org-Bot (PR anlegen & mergen)",
     "branch": "master",
-    "event": "schedule",
+    "event": "check_suite",
     "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-11-30T11:54:04Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46413507700",
-    "sha": "241dfde"
+    "conclusion": "skipped",
+    "created_at": "2026-11-30T21:46:03Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46520163053",
+    "sha": "2dffdb3"
    },
    {
     "name": "Org-Bot (PR anlegen & mergen)",
+    "branch": "codex/trunk-based",
+    "event": "pull_request_target",
+    "status": "in_progress",
+    "conclusion": null,
+    "created_at": "2026-11-30T21:46:01Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46520158031",
+    "sha": "3f9f187"
+   },
+   {
+    "name": "Check (6Pack)",
     "branch": "master",
-    "event": "schedule",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": null,
+    "created_at": "2026-11-30T21:45:57Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46520144937",
+    "sha": "2dffdb3"
+   },
+   {
+    "name": "6Pack deploy (preview + standalone)",
+    "branch": "master",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": null,
+    "created_at": "2026-11-30T21:45:57Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46520144662",
+    "sha": "2dffdb3"
+   },
+   {
+    "name": "Auto-Promote dev -> master (Check (6Pack))",
+    "branch": "master",
+    "event": "workflow_run",
     "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-11-30T10:36:26Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46401585232",
+    "conclusion": "skipped",
+    "created_at": "2026-11-30T21:39:21Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46519008479",
     "sha": "241dfde"
    },
    {
     "name": "PR-AutoMerge (Dependabot -> dev)",
     "branch": "master",
+    "event": "workflow_run",
+    "status": "completed",
+    "conclusion": "skipped",
+    "created_at": "2026-11-30T21:39:21Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46519008441",
+    "sha": "241dfde"
+   },
+   {
+    "name": "Gemini CI Agent",
+    "branch": "master",
+    "event": "workflow_run",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-30T21:39:21Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46519008321",
+    "sha": "241dfde"
+   },
+   {
+    "name": "6Pack deploy (preview + standalone)",
+    "branch": "codex/trunk-based",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-30T21:38:36Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46518881990",
+    "sha": "3f9f187"
+   },
+   {
+    "name": "Check (6Pack)",
+    "branch": "codex/trunk-based",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-30T21:38:36Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46518881548",
+    "sha": "3f9f187"
+   },
+   {
+    "name": "Gemini CI Agent",
+    "branch": "codex/trunk-based",
+    "event": "pull_request_target",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-30T21:38:34Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46518877941",
+    "sha": "3f9f187"
+   },
+   {
+    "name": "CI-Heilung (rote Läufe wiederholen)",
+    "branch": "master",
     "event": "schedule",
     "status": "completed",
     "conclusion": "success",
-    "created_at": "2026-11-30T09:59:00Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46395648223",
+    "created_at": "2026-11-30T16:06:19Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46457975149",
     "sha": "241dfde"
    },
    {
@@ -275,26 +355,6 @@
     "conclusion": "success",
     "created_at": "2026-11-30T09:50:45Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46394377590",
-    "sha": "241dfde"
-   },
-   {
-    "name": "Gemini CI Agent",
-    "branch": "master",
-    "event": "workflow_run",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-11-30T06:50:49Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46369280305",
-    "sha": "241dfde"
-   },
-   {
-    "name": "6Pack deploy (preview + standalone)",
-    "branch": "master",
-    "event": "workflow_dispatch",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-11-30T06:50:19Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46369214675",
     "sha": "241dfde"
    },
    {
@@ -448,16 +508,6 @@
     "sha": "241dfde"
    },
    {
-    "name": "CI-Heilung (rote Läufe wiederholen)",
-    "branch": "master",
-    "event": "schedule",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-11-30T04:08:44Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46351364742",
-    "sha": "2c0d652"
-   },
-   {
     "name": "Check (6Pack)",
     "branch": "dependabot/npm_and_yarn/dev/minor-and-patch-5ab7668169",
     "event": "pull_request",
@@ -506,56 +556,6 @@
     "created_at": "2026-11-29T22:12:45Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46316503056",
     "sha": "2c0d652"
-   },
-   {
-    "name": "Org-Bot (PR anlegen & mergen)",
-    "branch": "migration/vitalos-org-engine-cutover",
-    "event": "pull_request_target",
-    "status": "completed",
-    "conclusion": "skipped",
-    "created_at": "2026-11-29T14:08:41Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46271192833",
-    "sha": "931a5dc"
-   },
-   {
-    "name": "Merge-Agent",
-    "branch": "migration/vitalos-org-engine-cutover",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-11-29T14:08:41Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46271192772",
-    "sha": "931a5dc"
-   },
-   {
-    "name": "6Pack deploy (preview + standalone)",
-    "branch": "migration/vitalos-org-engine-cutover",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-11-29T14:08:41Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46271192765",
-    "sha": "931a5dc"
-   },
-   {
-    "name": "Check (6Pack)",
-    "branch": "migration/vitalos-org-engine-cutover",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-11-29T14:08:41Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46271192763",
-    "sha": "931a5dc"
-   },
-   {
-    "name": "Gemini CI Agent",
-    "branch": "migration/vitalos-org-engine-cutover",
-    "event": "pull_request_target",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-11-29T14:08:41Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46271192758",
-    "sha": "931a5dc"
    }
   ],
   "issues": [
@@ -576,7 +576,7 @@
     "number": 60,
     "title": "deps: bump gradle-wrapper from 9.9.1 to 9.9.2 in /android in the minor-and-patch group across 1 directory",
     "created_at": "2026-11-29T22:11:25Z",
-    "updated_at": "2026-11-30T06:49:50Z",
+    "updated_at": "2026-11-30T21:46:00Z",
     "labels": [
      "dependencies",
      "java"
@@ -591,7 +591,7 @@
     "number": 59,
     "title": "ci: bump the actions group across 1 directory with 2 updates",
     "created_at": "2026-11-29T22:11:22Z",
-    "updated_at": "2026-11-30T06:49:55Z",
+    "updated_at": "2026-11-30T21:46:00Z",
     "labels": [
      "dependencies",
      "github_actions"
