@@ -1,15 +1,15 @@
 {
  "evidence": {
-  "generated_at": "2026-11-29T13:45:34+00:00",
-  "repo": "nimmsel23/6pack-dev",
+  "generated_at": "2026-11-30T16:04:19+00:00",
+  "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
-   "html_url": "https://github.com/nimmsel23/6pack-dev",
-   "pushed_at": "2026-11-28T13:35:26Z",
+   "html_url": "https://github.com/Vital-OS/6pack-dev",
+   "pushed_at": "2026-11-30T06:50:17Z",
    "default_branch": "master",
    "visibility": "public",
-   "pages_url": "https://nimmsel23.github.io/6pack-dev/"
+   "pages_url": "https://vital-os.github.io/6pack-dev/"
   },
   "package": {
    "name": "6pack",
@@ -21,14 +21,26 @@
    "dev_behind": 0,
    "dev_ahead": 0,
    "oldest_unpromoted": null,
-   "dev_head": "bd0d0c4 2026-11-28T08:31:14+01:00",
-   "master_head": "bd0d0c4 2026-11-28T08:31:14+01:00"
+   "dev_head": "241dfde 2026-11-30T06:48:50Z",
+   "master_head": "241dfde 2026-11-30T06:48:50Z"
   },
   "work": {
    "branch": "master",
-   "sha": "bd0d0c478d0b2dda7b602c36a53a2dd3ddd988b5"
+   "sha": "241dfdeb189a4f63e2380f6c1dfdabd0c481c90f"
   },
   "commits": [
+   {
+    "sha": "241dfde",
+    "date": "2026-11-30T06:48:50Z",
+    "author": "dependabot[bot]",
+    "subject": "deps: bump lucide-react"
+   },
+   {
+    "sha": "2c0d652",
+    "date": "2026-11-29T22:12:39Z",
+    "author": "dependabot[bot]",
+    "subject": "deps: bump the minor-and-patch group across 1 directory with 4 updates"
+   },
    {
     "sha": "bd0d0c4",
     "date": "2026-11-28T08:31:14+01:00",
@@ -136,28 +148,12 @@
     "date": "2026-11-26T13:14:08+01:00",
     "author": "Alpha",
     "subject": "docs: document exercise video upload workflow and limits"
-   },
-   {
-    "sha": "cd6ed99",
-    "date": "2026-11-26T13:09:59+01:00",
-    "author": "Alpha",
-    "subject": "video: reuse training source for silent exercise clips"
-   },
-   {
-    "sha": "844a3d4",
-    "date": "2026-11-26T12:49:02+01:00",
-    "author": "Alpha",
-    "subject": "video: Ersetzen, Entfernen, ohne Ton, Besitzprüfung vor dem Upload"
    }
   ],
   "activity": [
    {
-    "day": "2026-11-09",
-    "n": 8
-   },
-   {
     "day": "2026-11-10",
-    "n": 22
+    "n": 4
    },
    {
     "day": "2026-11-11",
@@ -233,7 +229,11 @@
    },
    {
     "day": "2026-11-29",
-    "n": 0
+    "n": 1
+   },
+   {
+    "day": "2026-11-30",
+    "n": 1
    }
   ],
   "workflows": [
@@ -243,9 +243,9 @@
     "event": "schedule",
     "status": "completed",
     "conclusion": "success",
-    "created_at": "2026-11-29T12:09:44Z",
-    "url": "https://github.com/nimmsel23/6pack-dev/actions/runs/46260811434",
-    "sha": "bd0d0c4"
+    "created_at": "2026-11-30T11:54:04Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46413507700",
+    "sha": "241dfde"
    },
    {
     "name": "Org-Bot (PR anlegen & mergen)",
@@ -253,19 +253,9 @@
     "event": "schedule",
     "status": "completed",
     "conclusion": "success",
-    "created_at": "2026-11-29T10:59:06Z",
-    "url": "https://github.com/nimmsel23/6pack-dev/actions/runs/46254949285",
-    "sha": "bd0d0c4"
-   },
-   {
-    "name": "Merge-Agent",
-    "branch": "master",
-    "event": "schedule",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-11-29T10:21:01Z",
-    "url": "https://github.com/nimmsel23/6pack-dev/actions/runs/46251879092",
-    "sha": "bd0d0c4"
+    "created_at": "2026-11-30T10:36:26Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46401585232",
+    "sha": "241dfde"
    },
    {
     "name": "PR-AutoMerge (Dependabot -> dev)",
@@ -273,29 +263,19 @@
     "event": "schedule",
     "status": "completed",
     "conclusion": "success",
-    "created_at": "2026-11-29T08:58:07Z",
-    "url": "https://github.com/nimmsel23/6pack-dev/actions/runs/46245078006",
-    "sha": "bd0d0c4"
+    "created_at": "2026-11-30T09:59:00Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46395648223",
+    "sha": "241dfde"
    },
    {
-    "name": "CI-Heilung (rote Läufe wiederholen)",
+    "name": "Merge-Agent",
     "branch": "master",
     "event": "schedule",
     "status": "completed",
     "conclusion": "success",
-    "created_at": "2026-11-29T07:11:45Z",
-    "url": "https://github.com/nimmsel23/6pack-dev/actions/runs/46236867358",
-    "sha": "bd0d0c4"
-   },
-   {
-    "name": "6Pack deploy (preview + standalone)",
-    "branch": "master",
-    "event": "workflow_dispatch",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-11-28T10:47:32Z",
-    "url": "https://github.com/nimmsel23/6pack-dev/actions/runs/46136828213",
-    "sha": "bd0d0c4"
+    "created_at": "2026-11-30T09:50:45Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46394377590",
+    "sha": "241dfde"
    },
    {
     "name": "Gemini CI Agent",
@@ -303,29 +283,279 @@
     "event": "workflow_run",
     "status": "completed",
     "conclusion": "success",
-    "created_at": "2026-11-28T10:47:24Z",
-    "url": "https://github.com/nimmsel23/6pack-dev/actions/runs/46136817332",
-    "sha": "e3bc44f"
+    "created_at": "2026-11-30T06:50:49Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46369280305",
+    "sha": "241dfde"
    },
    {
     "name": "6Pack deploy (preview + standalone)",
-    "branch": "dev",
-    "event": "push",
+    "branch": "master",
+    "event": "workflow_dispatch",
     "status": "completed",
     "conclusion": "success",
-    "created_at": "2026-11-28T10:46:40Z",
-    "url": "https://github.com/nimmsel23/6pack-dev/actions/runs/46136763647",
-    "sha": "bd0d0c4"
+    "created_at": "2026-11-30T06:50:19Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46369214675",
+    "sha": "241dfde"
    },
    {
     "name": "Check (6Pack)",
-    "branch": "dev",
-    "event": "push",
+    "branch": "dependabot/github_actions/dev/actions-87f636adcc",
+    "event": "pull_request",
     "status": "completed",
     "conclusion": "success",
-    "created_at": "2026-11-28T10:46:40Z",
-    "url": "https://github.com/nimmsel23/6pack-dev/actions/runs/46136763580",
-    "sha": "bd0d0c4"
+    "created_at": "2026-11-30T06:49:58Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46369168227",
+    "sha": "f1eefc8"
+   },
+   {
+    "name": "6Pack deploy (preview + standalone)",
+    "branch": "dependabot/github_actions/dev/actions-87f636adcc",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-30T06:49:58Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46369168161",
+    "sha": "f1eefc8"
+   },
+   {
+    "name": "Merge-Agent",
+    "branch": "dependabot/github_actions/dev/actions-87f636adcc",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-30T06:49:58Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46369168118",
+    "sha": "f1eefc8"
+   },
+   {
+    "name": "Org-Bot (PR anlegen & mergen)",
+    "branch": "dependabot/github_actions/dev/actions-87f636adcc",
+    "event": "pull_request_target",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-30T06:49:57Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46369165451",
+    "sha": "f1eefc8"
+   },
+   {
+    "name": "Gemini CI Agent",
+    "branch": "dependabot/github_actions/dev/actions-87f636adcc",
+    "event": "pull_request_target",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-30T06:49:57Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46369165429",
+    "sha": "f1eefc8"
+   },
+   {
+    "name": "6Pack deploy (preview + standalone)",
+    "branch": "dependabot/gradle/android/dev/minor-and-patch-ed53c1a397",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-30T06:49:54Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46369158254",
+    "sha": "282bf0a"
+   },
+   {
+    "name": "Merge-Agent",
+    "branch": "dependabot/gradle/android/dev/minor-and-patch-ed53c1a397",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-30T06:49:54Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46369158209",
+    "sha": "282bf0a"
+   },
+   {
+    "name": "Check (6Pack)",
+    "branch": "dependabot/gradle/android/dev/minor-and-patch-ed53c1a397",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-30T06:49:54Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46369158188",
+    "sha": "282bf0a"
+   },
+   {
+    "name": "Gemini CI Agent",
+    "branch": "dependabot/gradle/android/dev/minor-and-patch-ed53c1a397",
+    "event": "pull_request_target",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-30T06:49:52Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46369155451",
+    "sha": "282bf0a"
+   },
+   {
+    "name": "Org-Bot (PR anlegen & mergen)",
+    "branch": "dependabot/gradle/android/dev/minor-and-patch-ed53c1a397",
+    "event": "pull_request_target",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-30T06:49:52Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46369155436",
+    "sha": "282bf0a"
+   },
+   {
+    "name": "Org-Bot (PR anlegen & mergen)",
+    "branch": "dependabot/npm_and_yarn/dev/minor-and-patch-a4946c28d0",
+    "event": "pull_request_target",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-30T06:48:59Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46369050106",
+    "sha": "241dfde"
+   },
+   {
+    "name": "Check (6Pack)",
+    "branch": "dependabot/npm_and_yarn/dev/minor-and-patch-a4946c28d0",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-30T06:48:58Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46369049700",
+    "sha": "241dfde"
+   },
+   {
+    "name": "Merge-Agent",
+    "branch": "dependabot/npm_and_yarn/dev/minor-and-patch-a4946c28d0",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-30T06:48:58Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46369049679",
+    "sha": "241dfde"
+   },
+   {
+    "name": "6Pack deploy (preview + standalone)",
+    "branch": "dependabot/npm_and_yarn/dev/minor-and-patch-a4946c28d0",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-30T06:48:58Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46369049649",
+    "sha": "241dfde"
+   },
+   {
+    "name": "Gemini CI Agent",
+    "branch": "dependabot/npm_and_yarn/dev/minor-and-patch-a4946c28d0",
+    "event": "pull_request_target",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-30T06:48:57Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46369046879",
+    "sha": "241dfde"
+   },
+   {
+    "name": "CI-Heilung (rote Läufe wiederholen)",
+    "branch": "master",
+    "event": "schedule",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-30T04:08:44Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46351364742",
+    "sha": "2c0d652"
+   },
+   {
+    "name": "Check (6Pack)",
+    "branch": "dependabot/npm_and_yarn/dev/minor-and-patch-5ab7668169",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-29T22:12:48Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46316507738",
+    "sha": "2c0d652"
+   },
+   {
+    "name": "6Pack deploy (preview + standalone)",
+    "branch": "dependabot/npm_and_yarn/dev/minor-and-patch-5ab7668169",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-29T22:12:48Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46316507700",
+    "sha": "2c0d652"
+   },
+   {
+    "name": "Merge-Agent",
+    "branch": "dependabot/npm_and_yarn/dev/minor-and-patch-5ab7668169",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-29T22:12:48Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46316507587",
+    "sha": "2c0d652"
+   },
+   {
+    "name": "Org-Bot (PR anlegen & mergen)",
+    "branch": "dependabot/npm_and_yarn/dev/minor-and-patch-5ab7668169",
+    "event": "pull_request_target",
+    "status": "completed",
+    "conclusion": "failure",
+    "created_at": "2026-11-29T22:12:48Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46316506614",
+    "sha": "2c0d652"
+   },
+   {
+    "name": "Gemini CI Agent",
+    "branch": "dependabot/npm_and_yarn/dev/minor-and-patch-5ab7668169",
+    "event": "pull_request_target",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-29T22:12:45Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46316503056",
+    "sha": "2c0d652"
+   },
+   {
+    "name": "Org-Bot (PR anlegen & mergen)",
+    "branch": "migration/vitalos-org-engine-cutover",
+    "event": "pull_request_target",
+    "status": "completed",
+    "conclusion": "skipped",
+    "created_at": "2026-11-29T14:08:41Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46271192833",
+    "sha": "931a5dc"
+   },
+   {
+    "name": "Merge-Agent",
+    "branch": "migration/vitalos-org-engine-cutover",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-29T14:08:41Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46271192772",
+    "sha": "931a5dc"
+   },
+   {
+    "name": "6Pack deploy (preview + standalone)",
+    "branch": "migration/vitalos-org-engine-cutover",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-29T14:08:41Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46271192765",
+    "sha": "931a5dc"
+   },
+   {
+    "name": "Check (6Pack)",
+    "branch": "migration/vitalos-org-engine-cutover",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-29T14:08:41Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46271192763",
+    "sha": "931a5dc"
+   },
+   {
+    "name": "Gemini CI Agent",
+    "branch": "migration/vitalos-org-engine-cutover",
+    "event": "pull_request_target",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-29T14:08:41Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46271192758",
+    "sha": "931a5dc"
    }
   ],
   "issues": [
@@ -337,11 +567,54 @@
     "labels": [
      "enhancement"
     ],
-    "url": "https://github.com/nimmsel23/6pack-dev/issues/52",
+    "url": "https://github.com/Vital-OS/6pack-dev/issues/52",
     "author": "nimmsel23"
    }
   ],
-  "pulls": [],
+  "pulls": [
+   {
+    "number": 60,
+    "title": "deps: bump gradle-wrapper from 9.9.1 to 9.9.2 in /android in the minor-and-patch group across 1 directory",
+    "created_at": "2026-11-29T22:11:25Z",
+    "updated_at": "2026-11-30T06:49:50Z",
+    "labels": [
+     "dependencies",
+     "java"
+    ],
+    "url": "https://github.com/Vital-OS/6pack-dev/pull/60",
+    "author": "dependabot[bot]",
+    "head": "dependabot/gradle/android/dev/minor-and-patch-ed53c1a397",
+    "base": "dev",
+    "draft": false
+   },
+   {
+    "number": 59,
+    "title": "ci: bump the actions group across 1 directory with 2 updates",
+    "created_at": "2026-11-29T22:11:22Z",
+    "updated_at": "2026-11-30T06:49:55Z",
+    "labels": [
+     "dependencies",
+     "github_actions"
+    ],
+    "url": "https://github.com/Vital-OS/6pack-dev/pull/59",
+    "author": "dependabot[bot]",
+    "head": "dependabot/github_actions/dev/actions-87f636adcc",
+    "base": "dev",
+    "draft": false
+   },
+   {
+    "number": 58,
+    "title": "Cutover: dashboard engine in vitalos-org",
+    "created_at": "2026-11-29T14:08:38Z",
+    "updated_at": "2026-11-29T14:09:31Z",
+    "labels": [],
+    "url": "https://github.com/Vital-OS/6pack-dev/pull/58",
+    "author": "nimmsel23",
+    "head": "migration/vitalos-org-engine-cutover",
+    "base": "master",
+    "draft": true
+   }
+  ],
   "live_sites": [
    "https://vos-6pack.web.app"
   ]
