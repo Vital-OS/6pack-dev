@@ -40,7 +40,7 @@
     "@capacitor/local-notifications": "^8.3.1",
     "firebase": "^13.4.0",
     "js-yaml": "^5.5.0",
-    "lucide-react": "^1.77.0",
+    "lucide-react": "^1.78.0",
     "mediabunny": "^1.66.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
