@@ -51,20 +51,5 @@ updates:
       update-types:
       - minor
       - patch
-- package-ecosystem: swift
-  directory: /ios/App/CapApp-SPM
-  schedule:
-    interval: weekly
-    day: monday
-    time: "07:00"
-    timezone: Europe/Vienna
-  open-pull-requests-limit: 5
-  commit-message:
-    prefix: deps
-  cooldown:
-    default-days: 7
-  groups:
-    minor-and-patch:
-      update-types:
-      - minor
-      - patch
+# Kein swift-Eintrag: CapApp-SPM wird von Capacitor aus node_modules generiert,
+# Updates kommen über npm (@capacitor/*).
