@@ -26,7 +26,7 @@ function nodes(tree, match) {
   if (!tree || typeof tree !== 'object') return [];
   return [...(match(tree) ? [tree] : []), ...(tree.children || []).flat(Infinity).flatMap(child => nodes(child, match))];
 }
-const player = await compile('../ExerciseVideo.jsx', '', { './exerciseVideos.json': { __esModule: true, default: catalog } });
+const player = await compile('../ExerciseVideo.jsx', '', { './exerciseVideos.json': { __esModule: true, default: catalog }, '../useCachedVideo.js': { useCachedVideo: url => ({ src: url, offline: false }) } });
 const app = await compile('../SkillsCard.jsx', '\nexport { WorkoutRunner, SkillDetailScreen };', { './runner/engine.js':{createRunner}, './runner/blocks.js':{buildWorkoutBlocks}, './runner/lifecycle.js':{}, './runner/view.js':{runnerView}, './ExerciseVideo.jsx': { __esModule: true, default: player.default }, './data/catalog.js': { SKILLS, assessStage: () => ({qualified:0,days:0,ready:false}) }, './data/store.js': { progressStore: {runner: () => null, getSnapshot: () => ({owner:'test'})} }, './navigation.js': navigation });
 const names = new Set([...app.SKILLS.flatMap(skill => skill.progressions.map(p => p.name)), ...app.SKILLS.flatMap(skill => buildWorkoutBlocks(skill,0).map(p => p.name))]);
 assert.equal(names.size, Object.keys(catalog).length, 'catalog must cover every progression and conditioning exercise');

@@ -1,9 +1,10 @@
 import { getApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { collection, doc, getDoc, getFirestore, onSnapshot, updateDoc } from 'firebase/firestore';
-import { getDownloadURL, getStorage, ref } from 'firebase/storage';
+import { getBlob, getDownloadURL, getStorage, ref } from 'firebase/storage';
+import { uploadExerciseVideo } from '../exerciseVideoCloud.js';
 import { config } from '../firebaseConfig.js';
-import { EXERCISE_VIDEO_COLLECTION, parseExerciseVideoRecord, normalizeClip } from '../exerciseVideo.js';
+import { EXERCISE_VIDEO_COLLECTION, parseExerciseVideoRecord, normalizeClip, planExerciseClipUpload } from '../exerciseVideo.js';
 
 // photoAuth initialisiert dieselbe Default-App vor dem Aufruf dieser Funktionen.
 export async function canManageTeam(user) {
@@ -35,12 +36,26 @@ export async function setVideoStatus(id, status) {
   await updateDoc(doc(getFirestore(getApp()), EXERCISE_VIDEO_COLLECTION, id), { status });
 }
 
-export async function setVideoClip(record, start, end) {
+// Replace the Storage object with a physically cut file; never save only a range.
+export async function setVideoClip(record, start, end, { onProgress } = {}) {
   const user = getAuth(getApp()).currentUser;
   if (!user || user.uid !== record.uploaderUid) throw new Error('Nur eigene Videos können geschnitten werden.');
   const clip = normalizeClip(record.duration, start, end);
   if (clip.error || clip.start == null || clip.end == null) throw new Error(clip.error || 'Ungültiger Ausschnitt.');
-  await updateDoc(doc(getFirestore(getApp()), EXERCISE_VIDEO_COLLECTION, record.id), {
-    clipStart: clip.start, clipEnd: clip.end,
-  });
+  onProgress?.('Videodatei wird geladen …');
+  const storage = getStorage(getApp(), `gs://${config.storageBucket}`);
+  const source = await getBlob(ref(storage, record.storagePath));
+  onProgress?.('Clip wird geschnitten …');
+  const { cutExerciseClip } = await import('../exerciseClipWorkerClient.js');
+  const cut = await cutExerciseClip(source, clip.start, clip.end, ratio => {
+    onProgress?.(`Clip wird geschnitten … ${Math.round(ratio * 100)} %`);
+  }, { exact: true });
+  const plan = planExerciseClipUpload({ durationSeconds: record.duration, start: clip.start, end: clip.end, cut });
+  if (!plan.ok) throw new Error(plan.error);
+  await uploadExerciseVideo({
+    exerciseId: record.id,
+    file: plan.file,
+    durationSeconds: plan.durationSeconds,
+    onProgress: progress => onProgress?.(`Clip wird hochgeladen … ${Math.round(progress.ratio * 100)} %`),
+  }).done;
 }

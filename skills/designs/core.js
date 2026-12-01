@@ -4,6 +4,8 @@ import { buildWorkoutBlocks } from '../runner/blocks.js';
 import { createRunner } from '../runner/engine.js';
 import { attachRunnerLifecycle } from '../runner/lifecycle.js';
 import { runnerView } from '../runner/view.js';
+import { cacheVideos } from '../../videoCache.js';
+import { mountExerciseVideo } from '../mountExerciseVideo.jsx';
 import { videoForExercise } from '../ExerciseVideo.jsx';
 import { designProgress } from '../data/designProgress.js';
 import { progressStore } from '../data/store.js';
@@ -130,7 +132,11 @@ const Core = {
     r.owner = owner;
     const start = r.start, stop = r.stop;
     let detach;
-    r.start = () => { detach?.(); detach = attachRunnerLifecycle(r); start(); announce(true); };
+    r.start = () => {
+      cacheVideos(r.blocks.map(block => videoForExercise(block.name))
+        .filter(video => video?.kind === 'demo').map(video => video.url));
+      detach?.(); detach = attachRunnerLifecycle(r); start(); announce(true);
+    };
     r.stop = (options) => { detach?.(); stop(options); announce(false); };
     return r;
   },
@@ -148,22 +154,15 @@ const Core = {
     return true;
   },
 
-  // Übungsvideos: gleiche Zuordnung/Prüfung wie ExerciseVideo.jsx
-  videoHTML(name) {
-    const v = videoForExercise(name);
-    if (!v) return `<p class="vnote">Für ${esc(name)} ist noch kein Video hinterlegt.</p>`;
-    const orig = v.source || `https://www.youtube.com/watch?v=${v.youtubeId}`;
-    const media = v.kind === 'demo'
-      ? `<video src="${esc(v.url)}" autoplay muted loop playsinline controls preload="metadata"></video>`
-      : `<iframe src="https://www.youtube-nocookie.com/embed/${v.youtubeId}?rel=0&playsinline=1&mute=1&loop=1&playlist=${v.youtubeId}${v.startSeconds ? `&start=${+v.startSeconds}` : ''}" title="Übungsvideo: ${esc(name)}" allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
-    return `${media}<p class="vnote">${esc(v.note || v.title || '')} <a href="${esc(orig)}" target="_blank" rel="noopener noreferrer">Original · ${esc(v.author || '')}</a></p>`;
-  },
   toggleVideo(trigger, name) {
     const row = trigger.closest('[data-vrow]');
     if (!row) return;
     const next = row.nextElementSibling;
     if (next?.classList.contains('vid')) { next.remove(); return; }
-    row.insertAdjacentHTML('afterend', `<div class="vid">${Core.videoHTML(name)}</div>`);
+    const container = document.createElement('div');
+    container.className = 'vid';
+    row.after(container);
+    mountExerciseVideo(container, name);
   },
 };
 export default Core;

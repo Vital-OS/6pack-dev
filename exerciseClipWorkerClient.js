@@ -1,5 +1,5 @@
 // Verarbeitung außerhalb des UI-Threads. Kein stiller Main-Thread-Fallback.
-export function cutExerciseClip(file, start, end, onProgress, { signal } = {}) {
+export function cutExerciseClip(file, start, end, onProgress, { signal, exact = false } = {}) {
   return new Promise((resolve, reject) => {
     let worker;
     let timer;
@@ -25,7 +25,7 @@ export function cutExerciseClip(file, start, end, onProgress, { signal } = {}) {
       };
       signal?.addEventListener('abort', abort, { once: true });
       timer = setTimeout(() => finish(new Error('Die Videoverarbeitung dauert zu lange. Bitte einen kürzeren Clip versuchen.')), 180000);
-      worker.postMessage({ file, start, end });
+      worker.postMessage({ file, start, end, exact });
     } catch (error) {
       finish(error);
     }

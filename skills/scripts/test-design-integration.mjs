@@ -47,12 +47,12 @@ for (const file of ['a-iron-room.js','b-gravity-map.js','c-riso-climb.js']) {
   const viewModule=await compile(root+'/runner/view.js',{'../data/exp.js':expModule},globals);
   const runnerDeps = {'./runner/engine.js':engine,'./runner/blocks.js':blocks,'./runner/lifecycle.js':lifecycle,'./runner/view.js':viewModule};
   const card=await compile(root+'/SkillsCard.jsx',{
-    ...runnerDeps,react:{useState() {},useEffect() {},useRef() {}},'./navigation.js':nav,'./ExerciseVideo.jsx':{},'./PersistenceStatus.jsx':{},'lucide-react':{},recharts:{},
+    '../videoCache.js':{cacheVideos:async()=>{}},...runnerDeps,react:{useState() {},useEffect() {},useRef() {}},'./navigation.js':nav,'./ExerciseVideo.jsx':{},'./PersistenceStatus.jsx':{},'lucide-react':{},recharts:{},
     './data/catalog.js':{SKILLS,assessStage},'./data/store.js':{progressStore:store},'./data/useProgress.js':{},'./data/workoutCompletion.js':{toHostWorkout:(skill,stage,data)=>data},
   },globals);
   const core=await compile(root+'/designs/core.js',{
     '../data/catalog.js':{SKILLS},'../runner/engine.js':engine,'../runner/blocks.js':blocks,'../runner/lifecycle.js':lifecycle,'../runner/view.js':viewModule,
-    '../SkillsCard.jsx':card,'../navigation.js':nav,'../ExerciseVideo.jsx':{videoForExercise:()=>null},
+    '../../videoCache.js':{cacheVideos:async()=>{}}, '../mountExerciseVideo.jsx':{mountExerciseVideo(){}}, '../SkillsCard.jsx':card,'../navigation.js':nav,'../ExerciseVideo.jsx':{videoForExercise:()=>null},
     '../data/designProgress.js':bridge,'../data/store.js':{progressStore:store},
   },globals);
   let active,renderRunner;

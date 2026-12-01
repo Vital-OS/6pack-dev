@@ -52,6 +52,7 @@ function Inspector({ record, user, teamManager, Editor }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [trim, setTrim] = useState(null);
   const [trimError, setTrimError] = useState('');
+  const [trimStatus, setTrimStatus] = useState('');
   const mine = user.uid === record.uploaderUid;
   useEffect(() => {
     let active = true;
@@ -65,7 +66,7 @@ function Inspector({ record, user, teamManager, Editor }) {
       if (active) setMedia({ phase: 'error', url: '', error: problem(error) });
     }).finally(() => clearTimeout(timer));
     return () => { active = false; clearTimeout(timer); };
-  }, [record.id, record.storagePath, record.valid, attempt]);
+  }, [record.id, record.storagePath, record.valid, record.sizeBytes, record.duration, attempt]);
   async function change(action, success) {
     setBusy(true); setNotice('');
     try { await action(); setNotice(success); } catch (error) { setNotice(problem(error)); } finally { setBusy(false); }
@@ -105,16 +106,16 @@ function Inspector({ record, user, teamManager, Editor }) {
         <Check size={15} />{record.status === 'approved' ? 'Auf ausstehend setzen' : 'Freigeben'}
       </button>
       {mine && media.url && <button disabled={busy} onClick={() => {
-        setTrimError(''); setTrim({ start: record.clipStart ?? 0, end: record.clipEnd ?? record.duration });
+        setTrimError(''); setTrimStatus(''); setTrim({ start: record.clipStart ?? 0, end: record.clipEnd ?? record.duration });
       }}>Ausschnitt bearbeiten</button>}
       {mine && <button disabled={busy} onClick={() => setConfirmDelete(value => !value)}><Trash2 size={15} /> Entfernen …</button>}
     </div>}
     {trim && <Editor url={media.url} duration={record.duration} start={trim.start} end={trim.end}
       exerciseName={nameOf(record.id)} submitLabel="Ausschnitt speichern" busy={busy} error={trimError}
-      status="Abspielbereich speichern · Videodatei bleibt erhalten" onChange={setTrim}
+      status={trimStatus || 'Die gekürzte Datei ersetzt das bisherige Video. Entfernte Teile werden gelöscht.'} onChange={setTrim}
       onCancel={() => { if (!busy) setTrim(null); }} onUpload={async () => {
         setBusy(true); setTrimError('');
-        try { await setVideoClip(record, trim.start, trim.end); setTrim(null); setNotice('Ausschnitt gespeichert. Die App übernimmt den Abspielbereich.'); }
+        try { await setVideoClip(record, trim.start, trim.end, { onProgress: setTrimStatus }); setAttempt(value => value + 1); setTrim(null); setNotice('Gekürzte Videodatei gespeichert. Entfernte Teile sind gelöscht; Freigabe erneut prüfen.'); }
         catch (error) { setTrimError(problem(error)); } finally { setBusy(false); }
       }} />}
     {confirmDelete && <div className="confirmation">

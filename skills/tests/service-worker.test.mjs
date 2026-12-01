@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import { indexedDB } from 'fake-indexeddb';
 const catalog = JSON.parse(await readFile(new URL('../public/skills-catalog.v1.json',import.meta.url),'utf8'));
 test('built worker precaches bundles and catalogue, seeds IndexedDB and serves catalogue offline',async () => {
-  const source = await readFile(new URL('../dist/sw.js',import.meta.url),'utf8');
+  const source = await readFile(new URL('../../dist-skills/sw.js',import.meta.url),'utf8');
   const handlers = {}, stores = new Map();
   const key = request => typeof request === 'string' ? request : request instanceof URL ? request.href : request.url;
   const open = async name => {
@@ -16,7 +16,7 @@ test('built worker precaches bundles and catalogue, seeds IndexedDB and serves c
   let network = true;
   const scope = 'https://skills.test/app/';
   vm.runInNewContext(source,{
-    indexedDB, URL, Response, setTimeout, clearTimeout,
+    indexedDB, URL, Response, setTimeout, clearTimeout, importScripts: url => assert.equal(url, './video-offline-sw.js'),
     fetch:async () => {if (!network) throw new Error('offline'); return new Response(JSON.stringify(catalog));},
     caches:{open,keys:async () => [...stores.keys()],delete:async name => stores.delete(name),match:async req => {for (const name of stores.keys()) {const found = await (await open(name)).match(req);if(found)return found;} }},
     self:{registration:{scope},location:{origin:'https://skills.test'},skipWaiting(){},clients:{claim:async () => {},matchAll:async () => []},addEventListener:(name,handler) => (handlers[name] ||= []).push(handler)},

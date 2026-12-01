@@ -5,6 +5,7 @@ import { getApps } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { collection, deleteDoc, doc, getDoc, getFirestore, onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore';
 import { deleteObject, getDownloadURL, getStorage, ref, uploadBytesResumable } from 'firebase/storage';
+import { resolveVideoDownloadUrl } from './videoCache.js';
 import { config } from './firebaseConfig.js';
 import {
   EXERCISE_VIDEO_COLLECTION,
@@ -42,7 +43,7 @@ export function watchExerciseVideos(onChange) {
       const record = parseExerciseVideoRecord(docSnap.id, docSnap.data());
       if (!record) return null;
       try {
-        const url = await getDownloadURL(ref(live.storage, record.storagePath));
+        const url = await resolveVideoDownloadUrl(record, () => getDownloadURL(ref(live.storage, record.storagePath)));
         return [record.exerciseId, { ...record, url }];
       } catch {
         // Ohne URL spielt der Fallback; die Zuordnung bleibt für die Besitzprüfung.

@@ -48,6 +48,7 @@ jobs:
         run: |
           node scripts/test-workout-equipment.mjs
           node scripts/test-exercise-video-preview.mjs
+          node scripts/test-video-cache.mjs
 
       - name: Exercise preview regression checks
         run: node scripts/test-exercise-details.mjs

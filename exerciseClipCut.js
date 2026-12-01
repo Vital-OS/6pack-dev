@@ -1,4 +1,5 @@
-// Schneidet den bestätigten Ausschnitt als eigene MP4, ohne neu zu kodieren.
+// Erzeugt eine eigene MP4. Standard: Paketkopie für mobile Uploads.
+// exact: framegenauer Schnitt per Neukodierung für Video-Control (WebCodecs).
 // Auf dem iPhone (Safari, PWA, iframe) fällt alles andere aus:
 // ffmpeg.wasm braucht SharedArrayBuffer und sprengt den Speicher,
 // MediaRecorder und captureStream liefern dort oft ein Standbild,
@@ -16,7 +17,7 @@ function unavailable() {
   return error;
 }
 
-export async function cutExerciseClip(file, start, end, onProgress) {
+export async function cutExerciseClip(file, start, end, onProgress, { exact = false } = {}) {
   const {
     Input, Output, Conversion, Mp4OutputFormat, BufferTarget, BlobSource, BufferSource, MP4, QTFF,
   } = await import('mediabunny');
@@ -33,11 +34,17 @@ export async function cutExerciseClip(file, start, end, onProgress) {
       tracks: 'primary',
       audio: { discard: true },
       trim: { start, end },
-      copy: { mode: 'forced', boundaryPolicy: 'expand', shiftTolerance: 0 },
+      // Video-Control removes every frame outside the selection. Packet copy
+      // can retain an earlier keyframe, so explicit edits must transcode.
+      copy: exact ? false : { mode: 'forced', boundaryPolicy: 'expand', shiftTolerance: 0 },
+      ...(exact ? { video: { codec: 'avc' } } : {}),
       showWarnings: false,
     });
     const videoKept = conversion.utilizedTracks.some((track) => track.isVideoTrack());
-    if (!conversion.isValid || !videoKept) throw unavailable();
+    if (!conversion.isValid || !videoKept) {
+      if (exact) throw new Error('Dieses Gerät unterstützt den framegenauen Videoschnitt nicht. Bitte Video-Control in einem Browser mit H.264-WebCodecs-Unterstützung öffnen. Es wurde nichts ersetzt.');
+      throw unavailable();
+    }
     conversion.onProgress = (ratio) => onProgress?.(ratio);
     await conversion.execute();
     const buffer = target.buffer;

@@ -1,3 +1,4 @@
+importScripts('./video-offline-sw.js');
 // App-owned worker extension. No Auth tokens or user writes in a fetch queue.
 // The SDK owns Firestore transport; the worker persists the offline catalogue
 // and wakes open clients on supported Background Sync implementations.

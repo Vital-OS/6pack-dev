@@ -161,9 +161,14 @@ Die veröffentlichte Firebase-App bleibt unabhängig davon.
   Speicherpfad, Datum, Größe und Dauer. Der Dateilink enthält einen Firebase-
   Download-Token und sollte nur bewusst weitergegeben werden.
 - Eigene Uploads, Ersetzen und Entfernen mit dem bestehenden Upload-Ablauf.
-- Eigene Videos: „Ausschnitt bearbeiten“ für Start/Ende mit Vorschau. Speichert
-  den Abspielbereich in Firebase; die gespeicherte Datei bleibt erhalten.
-  Vor dem ursprünglichen Upload entfernte Frames sind nicht wiederherstellbar.
+- Eigene Videos: „Ausschnitt bearbeiten“ erzeugt im Worker eine framegenau
+  gekürzte, stumme H.264-MP4 und ersetzt damit die bisherige Storage-Datei.
+  Dauer und Größe stammen aus der neuen Datei; alte Start-/Ende-Metadaten
+  entfallen. Entfernte Frames sind nicht wiederherstellbar. Der Prüfstatus
+  wird wieder `pending`. H.264-Decoding und -Encoding über WebCodecs müssen
+  im Browser unterstützt sein; scheitert der Schnitt, wird nichts hochgeladen.
+  Download, Schnitt und Upload zeigen ihren Fortschritt. Danach lädt die
+  Vorschau die ersetzte Datei neu.
 - Statuswechsel für Eigentümer und Coaches; serverseitige Rules entscheiden.
   Teamdateien anderer Konten können hier nicht gelöscht werden.
 - `pending` und `approved` sind für angemeldete Konten abspielbar. Eine Freigabe

@@ -12,7 +12,9 @@ Der Katalog speichert die exakte Zuordnung nach dem bestehenden Übungsnamen. Ne
 - Runner: native Demos starten automatisch, stumm, inline und in Schleife. Tutorials benötigen einen ausdrücklichen Klick.
 - In der Pause gibt es keinen aktiven Player. Blockwechsel/Verlassen entfernt den alten Player. Medien steuern weder Satz-/Pausen-Timer noch Logging oder Auto-Unlock.
 - Fehler zeigt einen Hinweis mit Originalquelle; ein vorhandenes ergänzendes Skill-Tutorial bleibt verlinkt.
-- Externe Medien brauchen Netz. Es werden keine fremden Videos heruntergeladen, zugeschnitten oder neu veröffentlicht.
+- Demo-Dateien werden nach dem Öffnen vollständig im gemeinsamen Gerätespeicher (`sixpack-videos-v1`, Cache Storage) gespeichert und anschließend offline als Blob abgespielt. Beim Runner-Start werden die Demos aller Trainingsblöcke nacheinander vorgeladen. Vorschauen bleiben bis zum Klick ohne Medienabruf.
+- „Offline verfügbar“ erscheint erst nach erfolgreicher Speicherung. YouTube-Tutorials bleiben online; ein Embed ist keine lokal gespeicherte Videodatei.
+- Skills hat weiterhin keinen eigenen Clip-Upload oder Schnitt und keine automatische Zuordnung eigener 6Pack-Clips zu Skills-Stufen.
 
 ## Prüfung
 
@@ -97,3 +99,15 @@ Der eigenständige Katalog enthält jetzt die fehlende Zielstufe „One Arm Pull
 (ohne Unterstützung). Dafür wird das bereits zugeordnete FitnessFAQs-Skill-Tutorial
 verwendet, ausdrücklich als Tutorial und nicht als Demo. Damit sind 66
 unterschiedliche Übungsnamen abgedeckt (50 Demos, 16 Tutorial-Zuordnungen).
+
+## Offline-Vertrag (2026-12-01)
+
+React-Player, Design-Varianten und Runner verwenden denselben Player/Cache.
+Der App-Worker importiert `video-offline-sw.js` aus der gemeinsamen 6Pack-Quelle.
+Caliverse/ATHLEAN-X erlauben teilweise keinen CORS-Abruf. Solche öffentlichen
+Dateien landen als vollständige opaque Response im Cache und werden vom Worker
+an native Videoanfragen geliefert; sie werden nicht als leere Blobs ausgegeben.
+Vor einer Erfolgsmeldung wird ihre Decodierbarkeit im nativen Player geprüft.
+Ein Host ohne diesen Worker kann diese Quellen online abspielen, meldet sie
+aber nicht als offline verfügbar. YouTube-Tutorials bleiben online erforderlich.
+Die getrennten Hosting-Origins haben jeweils ihren eigenen Gerätespeicher.

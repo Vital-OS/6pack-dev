@@ -13,8 +13,9 @@ globalThis.__videoControlCloudTest = {
   getDoc: async () => existing,
   serverTimestamp: () => 'NEW_TIMESTAMP',
   setDoc: async (_, data) => writes.push(data),
-  uploadBytesResumable: () => {
-    uploads.push(true);
+  getBlob: async () => new Blob(['video'], { type: 'video/mp4' }),
+  uploadBytesResumable: (_ref, file) => {
+    uploads.push(file);
     return { snapshot: { ref: 'uploaded' }, on(_, progress, _error, done) { progress({ bytesTransferred: 100, totalBytes: 100 }); done(); }, cancel() {} };
   },
   getDownloadURL: async () => 'https://example.invalid/clip.mp4',
@@ -53,20 +54,41 @@ console.log('Video-Control cloud: replacement timestamp, new upload timestamp an
 // Exercise the actual panel write adapter: range validation, ownership, narrow update.
 const panelBuild = await build({ entryPoints: ['video-control/cloud.js'], bundle: true, write: false, format: 'cjs', platform: 'node', plugins: [{ name: 'fake-panel-firebase', setup(builder) {
   builder.onResolve({ filter: /^firebase\// }, args => ({ path: args.path, namespace: 'fake' }));
+  builder.onResolve({ filter: /exerciseClipWorkerClient\.js$/ }, () => ({ path: 'clip-worker', namespace: 'cut' }));
+  builder.onLoad({ filter: /.*/, namespace: 'cut' }, () => ({ contents: 'export const cutExerciseClip = (...args) => globalThis.__videoControlCloudTest.cut(...args);' }));
   builder.onLoad({ filter: /.*/, namespace: 'fake' }, args => {
-    const names = { 'firebase/app': ['getApp'], 'firebase/auth': ['getAuth'],
-      'firebase/firestore': ['collection', 'doc', 'getDoc', 'getFirestore', 'onSnapshot', 'updateDoc'],
-      'firebase/storage': ['getDownloadURL', 'getStorage', 'ref'] }[args.path];
+    const names = { 'firebase/app': ['getApp', 'getApps'], 'firebase/auth': ['getAuth'],
+      'firebase/firestore': ['collection', 'doc', 'getDoc', 'getFirestore', 'onSnapshot', 'updateDoc', 'setDoc', 'serverTimestamp', 'deleteDoc'],
+      'firebase/storage': ['getBlob', 'getDownloadURL', 'getStorage', 'ref', 'uploadBytesResumable', 'deleteObject'] }[args.path];
     return { contents: names.map(name => `export const ${name} = (...args) => globalThis.__videoControlCloudTest.${name}(...args);`).join('\n') };
   });
 } }] });
 const panel = { exports: {} };
 vm.runInThisContext(`(function(module, exports) { ${panelBuild.outputFiles[0].text}\n})`)(panel, panel.exports);
-const own = { id: 'jackknifes', uploaderUid: 'owner', duration: 20 };
+const own = { id: 'jackknifes', storagePath: 'exerciseVideos/jackknifes/owner', uploaderUid: 'owner', duration: 20 };
+let cutArgs;
+globalThis.__videoControlCloudTest.getDoc = async () => ({ exists: () => true, data: () => ({ uploaderUid: 'owner', createdAt: originalTimestamp }) });
+globalThis.__videoControlCloudTest.cut = async (...args) => {
+  cutArgs = args;
+  return { file: new File(['actual shortened video'], 'clip.mp4', { type: 'video/mp4' }), durationSeconds: 10 };
+};
 await panel.exports.setVideoClip(own, 2, 12);
-assert.deepEqual(writes.at(-1), { clipStart: 2, clipEnd: 12 });
+assert.equal(cutArgs[0] instanceof Blob, true);
+assert.deepEqual(cutArgs.slice(1, 3), [2, 12]);
+assert.equal(cutArgs[4].exact, true, 'No keyframe expansion outside the selected range');
+assert.equal(await uploads.at(-1).text(), 'actual shortened video', 'Upload contains the cutter output, never the source');
+assert.equal(writes.at(-1).duration, 10);
+assert.equal(writes.at(-1).sizeBytes, uploads.at(-1).size);
+assert.equal(writes.at(-1).clipStart, undefined);
+assert.equal(writes.at(-1).clipEnd, undefined);
+assert.equal(writes.at(-1).createdAt, originalTimestamp);
+assert.equal(writes.at(-1).status, 'pending', 'An edited video needs approval again');
 const count = writes.length;
+const uploadCount = uploads.length;
 await assert.rejects(panel.exports.setVideoClip(own, 2, 25), /außerhalb/);
 await assert.rejects(panel.exports.setVideoClip({ ...own, uploaderUid: 'other' }, 2, 12), /eigene/);
+globalThis.__videoControlCloudTest.cut = async () => { throw new Error('Encoding unavailable'); };
+await assert.rejects(panel.exports.setVideoClip(own, 2, 12), /Encoding unavailable/);
 assert.equal(writes.length, count);
-console.log('Video-Control trim: range validation, ownership and metadata-only write passed.');
+assert.equal(uploads.length, uploadCount, 'No replacement on failed cutting');
+console.log('Video-Control trim: physical replacement, exact mode, updated metadata, ownership and no upload on cut failure passed.');

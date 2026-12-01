@@ -68,6 +68,7 @@ export default defineConfig(({ mode }) => ({
     vosChangelog(mode === 'skills' ? { appId: 'skills', appName: 'Core Skills', accent: '#6ec4aa' } : { appId: 'sixpack', appName: '6Pack', accent: '#f87171' }),
     fixRolldownPreloadMarker(),
     sixpackVersionJson(APP_BUILD),
+    { name: 'shared-video-offline-worker', generateBundle() { this.emitFile({ type: 'asset', fileName: 'video-offline-sw.js', source: readFileSync(new URL('./videoOfflineSW.js', import.meta.url), 'utf8') }); } },
     { name: 'skills-push-worker', generateBundle() { if (mode === 'skills') this.emitFile({ type: 'asset', fileName: 'sixpack-messaging-sw.js', source: readFileSync(new URL('./public/sixpack-messaging-sw.js', import.meta.url), 'utf8') }); } },
   ],
   // Nur Backend-Pfade unter /sixpack/… an den Fitness-Node. Ohne den

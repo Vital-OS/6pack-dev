@@ -1,3 +1,4 @@
+importScripts('./video-offline-sw.js');
 // Keep the in-memory Runner alive when a workout status notification is tapped.
 // Other notifications retain the normal app-navigation behavior.
 self.addEventListener('notificationclick', (event) => {

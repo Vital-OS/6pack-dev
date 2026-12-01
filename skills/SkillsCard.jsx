@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import ExerciseVideo from './ExerciseVideo.jsx';
+import ExerciseVideo, { videoForExercise } from './ExerciseVideo.jsx';
+import { cacheVideos } from '../videoCache.js';
 import { ChevronLeft, ChevronRight, Lock, Check, Circle, Play, Pause, Flag, Trophy, ArrowUp, ArrowDown, Activity } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
@@ -254,6 +255,10 @@ function WorkoutRunner({ skill, stage, resumeState, onFinish, onExit }) {
       detach(); runner.stop({ persist: false });
       window.dispatchEvent(new CustomEvent('skills-runner', { detail: false }));
     };
+  }, [runner]);
+  useEffect(() => {
+    cacheVideos(runner.blocks.map(block => videoForExercise(block.name))
+      .filter(video => video?.kind === 'demo').map(video => video.url));
   }, [runner]);
   const { blocks, phase, log, rpe, startedAt, bi: blockIndex, si: setIndex } = runner;
   const view = runnerView(runner, progressStore.getSnapshot().progress?.[skill.id]?.exp || 0);
