@@ -200,7 +200,7 @@ export function VideoControlPanel() {
         <label>Zielübung<select value={uploadId} onChange={event => setUploadId(event.target.value)}><option value="">Übung wählen …</option>{Object.values(SIXPACK_EXERCISE_DETAILS).sort((a,b) => a.name.localeCompare(b.name)).map(exercise => <option key={exercise.id} value={exercise.id}>{exercise.name}</option>)}</select></label>
         {uploadId && <ExerciseVideoUpload key={`${session.user.uid}:${uploadId}`} exerciseId={uploadId} exerciseName={nameOf(uploadId)} signedIn
           ownership={records.some(item => item.id === uploadId) ? records.find(item => item.id === uploadId).uploaderUid === session.user.uid ? 'mine' : 'other' : 'none'}
-          onUpload={uploadExerciseVideo} onDelete={deleteExerciseVideo} Editor={Editor} videoSource={source} onVideoSourceChange={setSource} />}
+          onUpload={uploadExerciseVideo} onDelete={deleteExerciseVideo} Editor={Editor} exactCut videoSource={source} onVideoSourceChange={setSource} />}
       </section>
     </>}
     <footer>Firebase-Projekt fitness-aos · Lokales Werkzeug · Keine Admin-Zugangsdaten im Browser</footer>

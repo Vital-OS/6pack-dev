@@ -23,6 +23,7 @@ Stand 2026-12-01. Gemeinsame Quelle: 6pack-dev, auch für Core Skills/Fitness.
 
 ## Schnitt in Video-Control
 
+Neue Uploads in Video-Control verwenden denselben exakten Schnitt.
 „Ausschnitt speichern“ lädt die bestehende Datei und erzeugt im Worker eine
 neue stumme H.264-MP4 mit WebCodecs. Es wird nur diese gekürzte Datei als Ersatz
 hochgeladen. Dauer/Größe werden aktualisiert, alte Abspielgrenzen entfallen,

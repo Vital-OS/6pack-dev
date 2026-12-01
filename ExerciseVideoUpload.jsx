@@ -77,7 +77,7 @@ function useWakeLock(active) {
   }, [active]);
 }
 
-export default function ExerciseVideoUpload({ exerciseId, exerciseName, signedIn, onUpload, ownership = 'none', onDelete, videoSource, onVideoSourceChange, Editor = ExerciseClipEditor }) {
+export default function ExerciseVideoUpload({ exerciseId, exerciseName, signedIn, onUpload, ownership = 'none', onDelete, videoSource, onVideoSourceChange, Editor = ExerciseClipEditor, exactCut = false }) {
   const cameraRef = useRef(null);
   const galleryRef = useRef(null);
   const filesRef = useRef(null);
@@ -217,7 +217,7 @@ export default function ExerciseVideoUpload({ exerciseId, exerciseName, signedIn
       const { cutExerciseClip } = await import('./exerciseClipWorkerClient.js');
       cut = await cutExerciseClip(file, wholeFile ? 0 : trimStart, wholeFile ? duration : trimEnd, (ratio) => {
         if (request === requestRef.current) setProgress(Math.round((ratio || 0) * 100));
-      }, { signal: controller.signal });
+      }, { signal: controller.signal, exact: exactCut });
     } catch (err) {
       cutError = err;
       cut = null;
