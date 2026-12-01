@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-12-01T10:20:24+00:00",
+  "generated_at": "2026-12-01T10:22:21+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-01T10:19:59Z",
+   "pushed_at": "2026-12-01T10:21:55Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -18,17 +18,23 @@
   "branches": {
    "main": "master",
    "has_dev": true,
-   "dev_behind": 5,
+   "dev_behind": 6,
    "dev_ahead": 0,
    "oldest_unpromoted": null,
    "dev_head": "241dfde 2026-11-30T06:48:50Z",
-   "master_head": "6a11fca 2026-12-01T11:18:15+01:00"
+   "master_head": "1613cea 2026-12-01T11:21:53+01:00"
   },
   "work": {
    "branch": "master",
-   "sha": "6a11fca72de76604a40d63959ae97d3b0cdfef33"
+   "sha": "1613cea4d6019121af0c6213a25e06ce8c6af539"
   },
   "commits": [
+   {
+    "sha": "1613cea",
+    "date": "2026-12-01T11:21:53+01:00",
+    "author": "Alpha",
+    "subject": "ci(skills): own independent Skills releases in shared 6Pack repo"
+   },
    {
     "sha": "6a11fca",
     "date": "2026-12-01T11:18:15+01:00",
@@ -142,12 +148,6 @@
     "date": "2026-11-27T11:23:43+01:00",
     "author": "Alpha",
     "subject": "feat(video): add local video control panel with live diagnostics"
-   },
-   {
-    "sha": "73c3c2c",
-    "date": "2026-11-27T11:22:17+01:00",
-    "author": "Alpha",
-    "subject": "feat(workouts): transcribe original week 3 and validate new workout weeks"
    }
   ],
   "activity": [
@@ -233,7 +233,7 @@
    },
    {
     "day": "2026-12-01",
-    "n": 3
+    "n": 4
    }
   ],
   "workflows": [
@@ -243,9 +243,9 @@
     "event": "push",
     "status": "in_progress",
     "conclusion": null,
-    "created_at": "2026-12-01T10:20:03Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46625502924",
-    "sha": "6a11fca"
+    "created_at": "2026-12-01T10:21:58Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46625830555",
+    "sha": "1613cea"
    },
    {
     "name": "6Pack deploy (preview + standalone)",
@@ -253,9 +253,19 @@
     "event": "push",
     "status": "in_progress",
     "conclusion": null,
-    "created_at": "2026-12-01T10:20:02Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46625502769",
-    "sha": "6a11fca"
+    "created_at": "2026-12-01T10:21:58Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46625830367",
+    "sha": "1613cea"
+   },
+   {
+    "name": "Core Skills deploy (shared 6Pack source)",
+    "branch": "master",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": null,
+    "created_at": "2026-12-01T10:21:58Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46625830344",
+    "sha": "1613cea"
    },
    {
     "name": "CI-Heilung (rote Läufe wiederholen)",
@@ -486,26 +496,6 @@
     "created_at": "2026-11-30T06:49:58Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46369168118",
     "sha": "f1eefc8"
-   },
-   {
-    "name": "Gemini CI Agent",
-    "branch": "dependabot/github_actions/dev/actions-87f636adcc",
-    "event": "pull_request_target",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-11-30T06:49:57Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46369165429",
-    "sha": "f1eefc8"
-   },
-   {
-    "name": "Merge-Agent",
-    "branch": "dependabot/gradle/android/dev/minor-and-patch-ed53c1a397",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-11-30T06:49:54Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46369158209",
-    "sha": "282bf0a"
    }
   ],
   "issues": [
@@ -581,7 +571,8 @@
    }
   ],
   "live_sites": [
-   "https://vos-6pack.web.app"
+   "https://vos-6pack.web.app",
+   "https://vos-skills.web.app"
   ]
  },
  "assessment": {
