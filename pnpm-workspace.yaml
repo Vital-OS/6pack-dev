@@ -9,6 +9,10 @@ overrides:
   # fixRolldownPreloadMarker in vite.config.js bleibt Defense-in-depth.
   rolldown: 1.2.16
   '@grpc/grpc-js@<1.13.6': '^1.14.6'
+  # cross-spawn <7.1.0 (Dependabot security_update_not_possible).
+  # @ionic/utils-subprocess@3.0.1 via @capacitor/cli@8 verlangt ^7.0.3;
+  # 7.1.x bleibt in dieser Range. Nicht auf 8.x zwingen.
+  'cross-spawn@^7': '^7.1.0'
 minimumReleaseAgeExclude:
   - vite@8.3.7
   - vite@8.3.6
