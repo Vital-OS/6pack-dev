@@ -1,0 +1,80 @@
+name: Core Skills deploy (shared 6Pack source)
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'skills/**'
+      - '*.jsx'
+      - '*.js'
+      - '*.mjs'
+      - 'catalog/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'scripts/mini-app-shell/**'
+      - 'firebase.json'
+      - '.firebaserc'
+      - '.github/workflows/deploy-skills.yml'
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Publish Core Skills to its existing live site
+        type: boolean
+        default: false
+      preview:
+        description: Publish a migration preview when live deploy is false
+        type: boolean
+        default: true
+
+concurrency:
+  group: deploy-core-skills-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  checks: write
+  pull-requests: write
+
+jobs:
+  skills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FITNESS_AOS || secrets.FIREBASE_SERVICE_ACCOUNT }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11.3.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: pnpm install --ignore-scripts --frozen-lockfile
+      - run: pnpm run build:data
+      - run: pnpm run test:skills
+      - run: pnpm run build:skills
+      - run: node --test skills/tests/service-worker.test.mjs
+      - name: Require deploy credentials
+        if: github.event_name != 'workflow_dispatch' || inputs.deploy || inputs.preview
+        run: test -n "$FIREBASE_SA"
+      - name: Core Skills preview
+        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.preview && !inputs.deploy)
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FITNESS_AOS || secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: fitness-aos
+          target: skills
+          channelId: ${{ github.event_name == 'workflow_dispatch' && 'migration' || '' }}
+          expires: 24h
+      - name: Core Skills live
+        if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || inputs.deploy)
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FITNESS_AOS || secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: fitness-aos
+          target: skills
+          channelId: live
