@@ -3,7 +3,9 @@ name: Org-Bot (PR anlegen & mergen)
 # Vorlage v2 (24.11.2026): nimmsel23/vos cto/tools/org-bot.yml.
 # Gehört zusammen mit .github/scripts/org-bot-classify.sh (Vorlage
 # cto/tools/org-bot-classify.sh). Nicht von Hand pro Repo ändern: Vorlage
-# ändern, dann verteilen. Der Org-Sweep in vos meldet abweichende Kopien.
+# ändern, dann verteilen. Einzige Ausnahme: die Blockliste
+# workflow_run.workflows (name: der pull_request-Workflows dieses Repos).
+# Der Org-Sweep meldet abweichende Kopien und ignoriert nur diese Liste.
 #
 # Org-Autonomie + Merge-Klassen: org/DECISIONS/2026-11-16-merge-klassen.md
 # Seit 24.11.2026 (Daniel): keine Zweitfreigabe, Merge sobald Checks grün.
@@ -11,13 +13,25 @@ name: Org-Bot (PR anlegen & mergen)
 # Optional: Repo-Variable ORG_BOT_MODE = docs (Default) | code.
 # Ohne ORG_BOT_APP_ID tut der Workflow nichts.
 #
-# Sicherheit: pull_request_target läuft in der Version des Default-Branches.
-# Der PR-Code wird nie ausgecheckt oder ausgeführt; gelesen wird nur die
-# Dateiliste über die API. Das Klassifikationsskript kommt aus dem Default-Branch.
+# Sicherheit: pull_request_target und workflow_run laufen in der Version des
+# Default-Branches. Der PR-Code wird nie ausgecheckt oder ausgeführt; gelesen
+# wird nur die Dateiliste über die API. Das Klassifikationsskript kommt aus
+# dem Default-Branch. workflow_run startet classify-merge nur, wenn der
+# abgeschlossene Lauf ein pull_request im eigenen Repo war (head_repository).
 #
-# Sweep zweimal stündlich (:17, :47) und per repository_dispatch vom Org-Sweep: jeder offene Agenten-PR wird neu bewertet. So
-# bleibt kein grüner PR liegen, nur weil ein Event gefehlt hat, und PRs hinter
-# der Basis bekommen die Basis nachgezogen.
+# Dependabot (Owner-Freigabe im Chat 2026-12-03): Von dependabot[bot] ausgelöste
+# Läufe sehen nur Dependabot-Secrets und haben kein ORG_BOT_PRIVATE_KEY; der Job
+# wird dafür übersprungen (github.actor-Filter), statt rot zu enden. Die
+# PRs bewertet der Lauf auf Zeitplan, repository_dispatch (Org-Sweep) und
+# workflow_dispatch, dort mit Org-Bot-Token. Regel: cto/tools/org-bot-dependabot.sh.
+#
+# Ein grüner PR wird bewertet, sobald ein auf pull_request laufender
+# Check-Workflow fertig ist (workflow_run). check_suite und check_run starten
+# diesen Workflow für Actions-eigene Suites nicht; der if-Filter lässt
+# github-actions zusätzlich aus. Cron (:17, :47) und repository_dispatch
+# bleiben der Auffang, weil GitHub Zeitplan-Slots oft verwirft. So bleibt
+# kein grüner PR liegen, nur weil ein Event gefehlt hat, und PRs hinter der
+# Basis bekommen die Basis nachgezogen.
 
 on:
   push:
@@ -27,6 +41,13 @@ on:
   check_suite:
     types: [completed]
   check_run:
+    types: [completed]
+  # Abschluss der PR-Checks. Die Namensliste steht je Repo direkt unter
+  # workflow_run als Blockliste (Workflows mit on: pull_request, Feld name:).
+  # Der Org-Sweep zählt nur diese Liste nicht als Abweichung.
+  workflow_run:
+    workflows:
+      - ""
     types: [completed]
   schedule:
     # Zwei Slots abseits der vollen Stunde: GitHub verwirft volle-Stunde-Slots
@@ -41,12 +62,17 @@ permissions:
   contents: read
 
 concurrency:
-  group: org-bot-${{ github.event.pull_request.number || github.event.check_suite.head_sha || github.event.check_run.head_sha || github.ref }}
+  group: org-bot-${{ github.event.pull_request.number || github.event.check_suite.head_sha || github.event.check_run.head_sha || github.event.workflow_run.head_sha || github.ref }}
   cancel-in-progress: false
 
 jobs:
+  # Pro Branch warten, nicht abbrechen. Zwei Läufe auf demselben Head
+  # dürfen sich nicht gegenseitig beim PR-Anlegen überholen.
   open-pr:
     if: github.event_name == 'push' && vars.ORG_BOT_APP_ID != ''
+    concurrency:
+      group: org-bot-${{ github.head_ref || github.ref_name }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/create-github-app-token@v2
@@ -69,20 +95,39 @@ jobs:
           [ "$ahead" -gt 0 ] || { echo "Branch liegt nicht vor $BASE."; exit 0; }
           title=$(printf '%s\n' "$MSG" | sed -n '1p')
           [ -n "$title" ] || title="$BRANCH"
-          gh pr create -R "$REPO" --head "$BRANCH" --base "$BASE" --title "$title" \
-            --body "Automatisch vom Org-Bot angelegt (Branch \`$BRANCH\`). Klasse und Merge: siehe org/DECISIONS/2026-11-16-merge-klassen.md in vos."
+          # Zwischen der Liste und dem Anlegen kann ein zweiter Lauf oder ein
+          # Agent denselben PR öffnen. "already exists" ist dann Erfolg.
+          if out=$(gh pr create -R "$REPO" --head "$BRANCH" --base "$BASE" --title "$title" \
+            --body "Automatisch vom Org-Bot angelegt (Branch \`$BRANCH\`). Klasse und Merge: siehe org/DECISIONS/2026-11-16-merge-klassen.md in vos." 2>&1); then
+            printf '%s\n' "$out"
+          else
+            status=$?
+            printf '%s\n' "$out" >&2
+            case "$out" in
+              *"already exists"*) echo "PR existiert bereits."; exit 0 ;;
+            esac
+            exit "$status"
+          fi
 
   classify-merge:
     if: >-
       vars.ORG_BOT_APP_ID != '' &&
+      github.actor != 'dependabot[bot]' &&
       (
         (github.event_name == 'pull_request_target' &&
          github.event.pull_request.head.repo.full_name == github.repository &&
          !github.event.pull_request.draft) ||
         (github.event_name == 'check_suite' && github.event.check_suite.app.slug != 'github-actions' &&
-         github.event.check_suite.head_branch != github.event.repository.default_branch) ||
+         github.event.check_suite.head_branch != github.event.repository.default_branch &&
+         github.event.check_suite.head_branch != 'master' &&
+         github.event.check_suite.head_branch != 'main') ||
         (github.event_name == 'check_run' && github.event.check_run.app.slug != 'github-actions' &&
-         github.event.check_run.check_suite.head_branch != github.event.repository.default_branch) ||
+         github.event.check_run.check_suite.head_branch != github.event.repository.default_branch &&
+         github.event.check_run.check_suite.head_branch != 'master' &&
+         github.event.check_run.check_suite.head_branch != 'main') ||
+        (github.event_name == 'workflow_run' &&
+         github.event.workflow_run.event == 'pull_request' &&
+         github.event.workflow_run.head_repository.full_name == github.repository) ||
         github.event_name == 'schedule' ||
         github.event_name == 'repository_dispatch' ||
         github.event_name == 'workflow_dispatch'
@@ -116,7 +161,7 @@ jobs:
           MODE: ${{ vars.ORG_BOT_MODE || 'docs' }}
           EVENT: ${{ github.event_name }}
           ONE_PR: ${{ github.event.pull_request.number || '' }}
-          HEAD_SHA: ${{ github.event.check_suite.head_sha || github.event.check_run.head_sha || '' }}
+          HEAD_SHA: ${{ github.event.check_suite.head_sha || github.event.check_run.head_sha || github.event.workflow_run.head_sha || '' }}
         run: |
           set -euo pipefail
           if [ -n "$ONE_PR" ]; then
