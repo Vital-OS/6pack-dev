@@ -47,7 +47,9 @@ on:
   # Der Org-Sweep zählt nur diese Liste nicht als Abweichung.
   workflow_run:
     workflows:
-      - ""
+      - "Check (6Pack)"
+      - "Core Skills deploy (shared 6Pack source)"
+      - "6Pack deploy (preview + standalone)"
     types: [completed]
   schedule:
     # Zwei Slots abseits der vollen Stunde: GitHub verwirft volle-Stunde-Slots
