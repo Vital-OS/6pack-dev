@@ -21,8 +21,20 @@
 #   Grün = mindestens ein lesbarer, erfolgreicher Check, keiner rot/offen
 #   (fail-closed). Basis mit Branch-Schutz/Rulesets -> Auto-Merge, GitHub
 #   erzwingt die Pflicht-Checks; sonst direkter Squash.
+#   Vercel-Commit-Status (Kontext "Vercel – <Projekt>"): zählt nur, wenn der
+#   PR einen gemappten Pfad des Projekts anfasst. Karte in
+#   vercel-status-scope.sh. vos-coo steht in Vercel auf Repo-Root, wird aber
+#   auf Assemble-Skript und Dashboard-/Board-Quellen gemappt, nicht auf jeden
+#   Pfad. Ungemappte Vercel-Projekte zählen weiter (fail-closed).
 #   Jeder Merge mit --match-head-commit <geprüfter Head>: ein neuerer,
 #   ungeprüfter Head wird nie gemergt.
+#   Dependabot (Owner-Freigabe im Chat 2026-12-03): PRs von dependabot[bot] auf
+#   dependabot/**, nur Semver-minor/-patch (inkl. GitHub-Actions-Updates und
+#   Gruppe minor-and-patch), nur Manifest/Lockfile (Workflow-Dateien nur mit
+#   uses:-Zeilen) -> wie A/B bei grünen Checks. Major, Downgrade, unlesbare
+#   Version, fremde Dateien: kein Merge, der Org-Sweep meldet. Entscheidung in
+#   org-bot-dependabot.sh (gleiche Datei nutzt der Sweep). Fehlt die Datei, gilt
+#   Dependabot wie bisher als "kein Agenten-Branch".
 #   Pin-Bump (nur wenn .github/scripts/pin-bump-policy.sh existiert, z. B. vitalos)
 #                                             -> wie A, Fehler ins Pin-Issue
 #
@@ -47,6 +59,19 @@ if [ -f "$HERE/shell-pin-issue.sh" ]; then
 else
   pin_issue_upsert() { echo "::warning::$1"; }
 fi
+if [ -f "$HERE/org-bot-dependabot.sh" ]; then
+  # shellcheck source=/dev/null
+  source "$HERE/org-bot-dependabot.sh"
+else
+  dep_author_ok() { return 1; }
+  dep_decide() { echo "skip: org-bot-dependabot.sh fehlt"; return 1; }
+fi
+if [ -f "$HERE/vercel-status-scope.sh" ]; then
+  # shellcheck source=/dev/null
+  source "$HERE/vercel-status-scope.sh"
+else
+  vercel_status_counts() { return 0; }
+fi
 
 MODE="${MODE:-docs}"
 EVENT="${EVENT:-pull_request_target}"
@@ -57,7 +82,7 @@ ensure_label() {
   gh label create "$1" -R "$REPO" --color "$2" --description "$3" 2>/dev/null || true
 }
 
-meta_json="$(gh pr view "$PR" -R "$REPO" --json author,headRefName,baseRefOid,headRefOid,isDraft,state,title,isCrossRepository,mergeStateStatus,labels)"
+meta_json="$(gh pr view "$PR" -R "$REPO" --json author,headRefName,baseRefOid,headRefOid,isDraft,state,title,body,isCrossRepository,mergeStateStatus,labels)"
 j() { printf '%s' "$meta_json" | jq -r "$1"; }
 [ "$(j .state)" = "OPEN" ] || { echo "PR #${PR} ist $(j .state)."; exit 0; }
 [ "$(j .isDraft)" = "true" ] && { echo "PR #${PR} ist Draft."; exit 0; }
@@ -73,6 +98,8 @@ labels="$(j '.labels[].name')"
 
 covered=0
 for p in $PREFIXES; do [[ "$branch" == "$p"* ]] && covered=1; done
+dep=0
+if dep_author_ok "$login" "$branch"; then dep=1; covered=1; fi
 [ "$covered" = 1 ] || { echo "PR #${PR}: Branch ${branch} ist kein Agenten-Branch (${PREFIXES})."; exit 0; }
 
 has_label() { printf '%s\n' "$labels" | grep -qx "$1"; }
@@ -80,6 +107,23 @@ has_label() { printf '%s\n' "$labels" | grep -qx "$1"; }
 if has_label owner-gate; then
   echo "PR #${PR}: Label owner-gate, kein Merge."
   exit 0
+fi
+
+# Dependabot: nur minor/patch an Manifest/Lockfile. Alles andere bleibt liegen
+# (kein Update-Branch, kein Merge); der Org-Sweep meldet es. Titel und Body sind
+# Daten für grep/jq, nie Code.
+if [ "$dep" = 1 ]; then
+  if ! dep_files_json="$(gh api --paginate "repos/${REPO}/pulls/${PR}/files" --jq '.[]' | jq -s '.')"; then
+    echo "::warning::PR #${PR}: Dateiliste nicht lesbar, kein Merge."
+    exit 0
+  fi
+  if dep_verdict="$(printf '%s' "$dep_files_json" \
+    | DEP_TITLE="$title" DEP_BODY="$(j .body)" DEP_BRANCH="$branch" dep_decide)"; then
+    echo "PR #${PR}: Dependabot ${dep_verdict}."
+  else
+    echo "PR #${PR}: Dependabot, kein Merge (${dep_verdict}). Org-Sweep meldet."
+    exit 0
+  fi
 fi
 
 # Basis nachziehen: BEHIND oder DIRTY -> GitHub "Update branch" (Merge-Commit).
@@ -158,15 +202,35 @@ checks_state() {
     esac
   done <<< "$rows"
 
-  local status_json count commit_state
-  if ! status_json="$(gh_checks api "repos/${REPO}/commits/${sha}/status")"; then
+  # .statuses ist seitenweise (Default 30): alle Seiten lesen, fehlt etwas
+  # (weniger Einträge als total_count), fail-closed (unknown). Übernommen aus
+  # fitness-dev #151; die Vercel-Sonderregel dort gilt hier nicht, siehe
+  # vercel-status-scope.sh (gemappt je Projekt statt pauschal).
+  local status_json status_pages count context st total got
+  if ! status_pages="$(gh_checks api --paginate --slurp "repos/${REPO}/commits/${sha}/status?per_page=100")"; then
     echo "Commit-Status nicht lesbar (API-Fehler)." >&2; echo unknown; return 0
   fi
-  count="$(printf '%s' "$status_json" | jq -r '.total_count // 0')"
+  total="$(printf '%s' "$status_pages" | jq -r '.[0].total_count // 0')"
+  got="$(printf '%s' "$status_pages" | jq -r '[.[] | .statuses[]?] | length')"
+  if [ "$got" -lt "$total" ]; then
+    echo "Commit-Status unvollständig (${got} von ${total})." >&2; echo unknown; return 0
+  fi
+  status_json="$(printf '%s' "$status_pages" | jq -c '{total_count: (.[0].total_count // 0), statuses: [.[] | .statuses[]?]}')"
+  count="$total"
   if [ "$count" != "0" ]; then
-    seen=1
-    commit_state="$(printf '%s' "$status_json" | jq -r .state)"
-    case "$commit_state" in failure | error) failed=1 ;; pending) pending=1 ;; success) ok=1 ;; esac
+    # Vercel-Status einzeln werten: irrelevante Projekte nicht als Blocker.
+    while IFS=$'\t' read -r context st description; do
+      [ -n "$context" ] || continue
+      case "$context" in
+        Vercel*) vercel_status_counts "$context" "$description" || continue ;;
+      esac
+      seen=1
+      case "$st" in
+        failure|error) failed=1; printf 'rot: %s (%s)\n' "$context" "$st" >&2 ;;
+        pending) pending=1 ;;
+        success) ok=1 ;;
+      esac
+    done <<< "$(printf '%s' "$status_json" | jq -r '.statuses[] | [.context, .state, (.description // "")] | @tsv')"
   fi
   if [ "$failed" = 1 ]; then echo failure
   elif [ "$pending" = 1 ]; then echo pending
@@ -203,7 +267,7 @@ squash() {
 }
 
 # --- Pin-Bump (nur Repos mit pin-bump-policy.sh) ---------------------------
-if pin_files_ok "$files" && pin_actor_ok "$login" "$branch" && pin_gitlinks_ok; then
+if [ "$dep" = 0 ] && pin_files_ok "$files" && pin_actor_ok "$login" "$branch" && pin_gitlinks_ok; then
   echo "PR #${PR}: Pin-Bump Klasse A (${login}, ${branch})."
   state="$(settled_checks)"
   case "$state" in
@@ -262,3 +326,5 @@ if gh pr merge "$PR" -R "$REPO" --squash --auto --match-head-commit "$head_sha" 
 else
   echo "::warning::PR #${PR}: Auto-Merge nicht möglich, Branch-Schutz aktiv. Kein direkter Merge (Org-Sweep meldet)."
 fi
+
+
