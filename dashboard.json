@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-12-03T21:06:23+00:00",
+  "generated_at": "2026-12-03T22:20:14+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-03T21:05:54Z",
+   "pushed_at": "2026-12-03T22:19:49Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -18,17 +18,23 @@
   "branches": {
    "main": "master",
    "has_dev": true,
-   "dev_behind": 8,
+   "dev_behind": 9,
    "dev_ahead": 0,
    "oldest_unpromoted": null,
    "dev_head": "241dfde 2026-11-30T06:48:50Z",
-   "master_head": "5e769ac 2026-12-03T21:05:52Z"
+   "master_head": "2c8e578 2026-12-03T22:19:47Z"
   },
   "work": {
    "branch": "master",
-   "sha": "5e769aca4d8beaef7fe9aab8ecb68c0b120afa50"
+   "sha": "2c8e5783316173aa4d382b9e242454b91d5724a4"
   },
   "commits": [
+   {
+    "sha": "2c8e578",
+    "date": "2026-12-03T22:19:47Z",
+    "author": "nimmsel23",
+    "subject": "ci(org-bot): Rate-Limit-Ausnahme auch für den Vercel-Status ohne Projektnamen (#69)"
+   },
    {
     "sha": "5e769ac",
     "date": "2026-12-03T21:05:52Z",
@@ -142,12 +148,6 @@
     "date": "2026-11-27T11:52:03+01:00",
     "author": "Alpha",
     "subject": "docs(video): plan exercise selection by workout and day"
-   },
-   {
-    "sha": "9c47087",
-    "date": "2026-11-27T11:50:49+01:00",
-    "author": "Alpha",
-    "subject": "docs(video): plan workout source uploads, clip extraction and AI ideas"
    }
   ],
   "activity": [
@@ -233,10 +233,70 @@
    },
    {
     "day": "2026-12-03",
-    "n": 1
+    "n": 2
    }
   ],
   "workflows": [
+   {
+    "name": "Org-Bot (PR anlegen & mergen)",
+    "branch": "codex/org-bot-vercel-scope",
+    "event": "pull_request_target",
+    "status": "completed",
+    "conclusion": "startup_failure",
+    "created_at": "2026-12-03T22:19:54Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47216203177",
+    "sha": "4e409a1"
+   },
+   {
+    "name": "Check (6Pack)",
+    "branch": "master",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": null,
+    "created_at": "2026-12-03T22:19:51Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47216194164",
+    "sha": "2c8e578"
+   },
+   {
+    "name": "Org-Bot (PR anlegen & mergen)",
+    "branch": "master",
+    "event": "workflow_run",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-03T22:19:34Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47216145014",
+    "sha": "5e769ac"
+   },
+   {
+    "name": "Check (6Pack)",
+    "branch": "codex/org-bot-vercel-scope",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-03T22:18:33Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47215967746",
+    "sha": "4e409a1"
+   },
+   {
+    "name": "Check (6Pack)",
+    "branch": "dependabot/github_actions/dev/actions-87f636adcc",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-03T22:08:04Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47214123782",
+    "sha": "9dfca6d"
+   },
+   {
+    "name": "Org-Bot (PR anlegen & mergen)",
+    "branch": "dependabot/github_actions/dev/actions-87f636adcc",
+    "event": "pull_request_target",
+    "status": "completed",
+    "conclusion": "startup_failure",
+    "created_at": "2026-12-03T22:08:02Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47214119012",
+    "sha": "9dfca6d"
+   },
    {
     "name": "Org-Bot (PR anlegen & mergen)",
     "branch": "codex/org-bot-dependabot",
@@ -246,26 +306,6 @@
     "created_at": "2026-12-03T21:06:01Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47202992431",
     "sha": "649c9c7"
-   },
-   {
-    "name": "Check (6Pack)",
-    "branch": "master",
-    "event": "push",
-    "status": "in_progress",
-    "conclusion": null,
-    "created_at": "2026-12-03T21:05:56Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47202979318",
-    "sha": "5e769ac"
-   },
-   {
-    "name": "Org-Bot (PR anlegen & mergen)",
-    "branch": "master",
-    "event": "workflow_dispatch",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-03T21:05:35Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47202917409",
-    "sha": "a68a390"
    },
    {
     "name": "Check (6Pack)",
@@ -448,26 +488,6 @@
     "sha": "550e523"
    },
    {
-    "name": "Check (6Pack)",
-    "branch": "dependabot/github_actions/dev/actions-87f636adcc",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-11-30T21:54:52Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46521662792",
-    "sha": "550e523"
-   },
-   {
-    "name": "Org-Bot (PR anlegen & mergen)",
-    "branch": "dependabot/github_actions/dev/actions-87f636adcc",
-    "event": "pull_request_target",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-11-30T21:54:50Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46521658043",
-    "sha": "550e523"
-   },
-   {
     "name": "Org-Bot (PR anlegen & mergen)",
     "branch": "codex/ci-fix-6pack-dev-dependabot-swift",
     "event": "pull_request_target",
@@ -496,16 +516,6 @@
     "created_at": "2026-11-30T21:52:47Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46521314659",
     "sha": "0fa19db"
-   },
-   {
-    "name": "Org-Bot (PR anlegen & mergen)",
-    "branch": "codex/trunk-based",
-    "event": "pull_request_target",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-11-30T21:46:01Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46520158031",
-    "sha": "3f9f187"
    }
   ],
   "issues": [
@@ -556,7 +566,7 @@
     "number": 59,
     "title": "ci: bump the actions group across 1 directory with 2 updates",
     "created_at": "2026-11-29T22:11:22Z",
-    "updated_at": "2026-11-30T21:54:47Z",
+    "updated_at": "2026-12-03T22:07:59Z",
     "labels": [
      "dependencies",
      "github_actions"
