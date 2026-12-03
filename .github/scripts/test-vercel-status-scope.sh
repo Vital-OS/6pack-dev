@@ -54,6 +54,9 @@ check ok   vercel_status_counts 'Vercel – vos-plan' 'Build failed'
 check ok   vercel_status_counts 'Vercel – vos-plan' ''
 check ok   vercel_status_counts 'Vercel – vos-coach' 'Deployment rate limited — retry in 24 hours.'
 check ok   vercel_status_counts 'Vercel – unknown-project' 'Deployment rate limited — retry in 24 hours.'
+check fail vercel_status_counts 'Vercel' 'Deployment rate limited — retry in 24 hours.'
+check ok   vercel_status_counts 'Vercel' 'Deployment has failed — run this Vercel CLI command: npx vercel inspect'
+check ok   vercel_status_counts 'Vercel' ''
 
 if [ "$fail" != 0 ]; then
   echo "vercel-status-scope tests failed"

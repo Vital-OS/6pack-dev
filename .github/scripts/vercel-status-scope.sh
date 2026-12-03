@@ -9,6 +9,7 @@
 # Git-Deployments aus) und werden von deploy-*.yml gebaut; ein Pfad-Präfix kann sie nicht
 # eingrenzen (Lockfiles wirken auf den Build). Ein Status mit der Beschreibung
 # "Deployment rate limited" ist dort ein Plattform-Kontingent, kein Build-Urteil: er zählt nicht.
+# Gleiches gilt für den Status "Vercel" ohne Projektnamen (journal-dev, fuel-dev, fitness-dev).
 # Jeder andere Fehler dieser Projekte zählt weiter.
 # Expects: $files = newline-separated PR paths (as in org-bot-classify.sh).
 
@@ -51,6 +52,8 @@ vercel_status_ratelimited() {
   local context="$1" description="${2:-}"
   case "$context" in
     "Vercel – vos-plan" | "Vercel – vos-sixpack" | "Vercel – vos-skills" | "Vercel – vos-video-control") ;;
+    # Status ohne Projektnamen (journal-dev, fuel-dev, fitness-dev): gleiche Regel, nur für das Rate-Limit.
+    "Vercel") ;;
     *) return 1 ;;
   esac
   case "$description" in
