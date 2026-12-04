@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-12-03T22:20:14+00:00",
+  "generated_at": "2026-12-04T05:33:38+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-03T22:19:49Z",
+   "pushed_at": "2026-12-04T05:33:24Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -152,10 +152,6 @@
   ],
   "activity": [
    {
-    "day": "2026-11-13",
-    "n": 0
-   },
-   {
     "day": "2026-11-14",
     "n": 7
    },
@@ -234,9 +230,53 @@
    {
     "day": "2026-12-03",
     "n": 2
+   },
+   {
+    "day": "2026-12-04",
+    "n": 0
    }
   ],
   "workflows": [
+   {
+    "name": "Org-Bot (PR anlegen & mergen)",
+    "branch": "dependabot/npm_and_yarn/minor-and-patch-bba3566570",
+    "event": "pull_request_target",
+    "status": "completed",
+    "conclusion": "startup_failure",
+    "created_at": "2026-12-04T05:33:29Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47274739415",
+    "sha": "d76d078"
+   },
+   {
+    "name": "Check (6Pack)",
+    "branch": "master",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": null,
+    "created_at": "2026-12-04T05:33:26Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47274733120",
+    "sha": "08d5525"
+   },
+   {
+    "name": "Org-Bot (PR anlegen & mergen)",
+    "branch": "master",
+    "event": "repository_dispatch",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-04T05:33:10Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47274700422",
+    "sha": "2c8e578"
+   },
+   {
+    "name": "CI-Heilung (rote Läufe wiederholen)",
+    "branch": "master",
+    "event": "schedule",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-04T05:31:56Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47274549111",
+    "sha": "2c8e578"
+   },
    {
     "name": "Org-Bot (PR anlegen & mergen)",
     "branch": "codex/org-bot-vercel-scope",
@@ -246,26 +286,6 @@
     "created_at": "2026-12-03T22:19:54Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47216203177",
     "sha": "4e409a1"
-   },
-   {
-    "name": "Check (6Pack)",
-    "branch": "master",
-    "event": "push",
-    "status": "in_progress",
-    "conclusion": null,
-    "created_at": "2026-12-03T22:19:51Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47216194164",
-    "sha": "2c8e578"
-   },
-   {
-    "name": "Org-Bot (PR anlegen & mergen)",
-    "branch": "master",
-    "event": "workflow_run",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-03T22:19:34Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47216145014",
-    "sha": "5e769ac"
    },
    {
     "name": "Check (6Pack)",
@@ -326,16 +346,6 @@
     "created_at": "2026-12-03T20:46:32Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47199530013",
     "sha": "eb2c7e6"
-   },
-   {
-    "name": "CI-Heilung (rote Läufe wiederholen)",
-    "branch": "master",
-    "event": "schedule",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-03T04:15:24Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47033867626",
-    "sha": "a68a390"
    },
    {
     "name": "Check (6Pack)",
@@ -438,16 +448,6 @@
     "sha": "d76d078"
    },
    {
-    "name": "Org-Bot (PR anlegen & mergen)",
-    "branch": "dependabot/npm_and_yarn/minor-and-patch-bba3566570",
-    "event": "pull_request_target",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-11-30T21:56:02Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46521867543",
-    "sha": "d76d078"
-   },
-   {
     "name": "Check (6Pack)",
     "branch": "dependabot/gradle/android/dev/minor-and-patch-ed53c1a397",
     "event": "pull_request",
@@ -496,26 +496,6 @@
     "created_at": "2026-11-30T21:53:54Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46521500530",
     "sha": "0fa19db"
-   },
-   {
-    "name": "Check (6Pack)",
-    "branch": "codex/ci-fix-6pack-dev-dependabot-swift",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-11-30T21:52:48Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46521314998",
-    "sha": "0fa19db"
-   },
-   {
-    "name": "6Pack deploy (preview + standalone)",
-    "branch": "codex/ci-fix-6pack-dev-dependabot-swift",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-11-30T21:52:47Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46521314659",
-    "sha": "0fa19db"
    }
   ],
   "issues": [
@@ -532,21 +512,6 @@
    }
   ],
   "pulls": [
-   {
-    "number": 64,
-    "title": "deps: bump the minor-and-patch group across 1 directory with 2 updates",
-    "created_at": "2026-11-30T21:48:46Z",
-    "updated_at": "2026-11-30T21:55:59Z",
-    "labels": [
-     "dependencies",
-     "javascript"
-    ],
-    "url": "https://github.com/Vital-OS/6pack-dev/pull/64",
-    "author": "dependabot[bot]",
-    "head": "dependabot/npm_and_yarn/minor-and-patch-bba3566570",
-    "base": "master",
-    "draft": false
-   },
    {
     "number": 60,
     "title": "deps: bump gradle-wrapper from 9.9.1 to 9.9.2 in /android in the minor-and-patch group across 1 directory",
