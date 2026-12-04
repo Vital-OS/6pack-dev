@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-12-04T05:33:38+00:00",
+  "generated_at": "2026-12-04T05:34:34+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-04T05:33:24Z",
+   "pushed_at": "2026-12-04T05:33:43Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -18,17 +18,23 @@
   "branches": {
    "main": "master",
    "has_dev": true,
-   "dev_behind": 9,
+   "dev_behind": 10,
    "dev_ahead": 0,
    "oldest_unpromoted": null,
    "dev_head": "241dfde 2026-11-30T06:48:50Z",
-   "master_head": "2c8e578 2026-12-03T22:19:47Z"
+   "master_head": "08d5525 2026-12-04T05:33:21Z"
   },
   "work": {
    "branch": "master",
-   "sha": "2c8e5783316173aa4d382b9e242454b91d5724a4"
+   "sha": "08d55257cdeed02e03ff7422acf024c2938f8f96"
   },
   "commits": [
+   {
+    "sha": "08d5525",
+    "date": "2026-12-04T05:33:21Z",
+    "author": "dependabot[bot]",
+    "subject": "deps: bump the minor-and-patch group across 1 directory with 2 updates (#64)"
+   },
    {
     "sha": "2c8e578",
     "date": "2026-12-03T22:19:47Z",
@@ -142,12 +148,6 @@
     "date": "2026-11-27T12:06:38+01:00",
     "author": "Alpha",
     "subject": "feat(video-control): NLE-Schnittfenster mit Filmstreifen, Frame-Zoom und framegenauem In/Out"
-   },
-   {
-    "sha": "c205e70",
-    "date": "2026-11-27T11:52:03+01:00",
-    "author": "Alpha",
-    "subject": "docs(video): plan exercise selection by workout and day"
    }
   ],
   "activity": [
@@ -233,10 +233,20 @@
    },
    {
     "day": "2026-12-04",
-    "n": 0
+    "n": 1
    }
   ],
   "workflows": [
+   {
+    "name": "Org-Bot (PR anlegen & mergen)",
+    "branch": "master",
+    "event": "workflow_run",
+    "status": "completed",
+    "conclusion": "skipped",
+    "created_at": "2026-12-04T05:34:11Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47274823633",
+    "sha": "08d5525"
+   },
    {
     "name": "Org-Bot (PR anlegen & mergen)",
     "branch": "dependabot/npm_and_yarn/minor-and-patch-bba3566570",
@@ -251,21 +261,11 @@
     "name": "Check (6Pack)",
     "branch": "master",
     "event": "push",
-    "status": "in_progress",
-    "conclusion": null,
+    "status": "completed",
+    "conclusion": "success",
     "created_at": "2026-12-04T05:33:26Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47274733120",
     "sha": "08d5525"
-   },
-   {
-    "name": "Org-Bot (PR anlegen & mergen)",
-    "branch": "master",
-    "event": "repository_dispatch",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-04T05:33:10Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47274700422",
-    "sha": "2c8e578"
    },
    {
     "name": "CI-Heilung (rote Läufe wiederholen)",
