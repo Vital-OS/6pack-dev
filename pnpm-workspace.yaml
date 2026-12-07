@@ -13,6 +13,17 @@ overrides:
   # @ionic/utils-subprocess@3.0.1 via @capacitor/cli@8 verlangt ^7.0.3;
   # 7.1.x bleibt in dieser Range. Nicht auf 8.x zwingen.
   'cross-spawn@^7': '^7.1.0'
+  # minimatch >=11.0.6 <=11.0.9 (Dependabot security_update_not_possible).
+  # Einzige Kante: glob@14 (^11.0.5) via rimraf@6 via @capacitor/cli.
+  # 11.0.10 liegt in der Eltern-Range; pnpm update hebt die Lockfile-Zeile nicht.
+  'minimatch@>=11.0.6 <=11.0.9': '^11.0.10'
+  # tar 7.5.22–7.x hat keinen Fix (Advisories <8.0.2 und >=7.5.22 <8.0.0).
+  # Einziger Konsument @capacitor/cli (tar: ^7.5.3) ruft extract({ file, cwd }) auf;
+  # das bleibt in tar 8. Pin 8.0.4 wie Vital-OS/vitalos#94, kein Sprung auf 8.1.
+  'tar@7': '8.0.4'
+  # websocket-driver <0.8.2 via faye-websocket@0.11.4 (>=0.5.1) und @firebase/database.
+  # 0.8.3 (2026-12-01) liegt außerhalb eines 24h-minimumReleaseAge.
+  'websocket-driver@<0.8.2': '^0.8.2'
 minimumReleaseAgeExclude:
   - vite@8.3.7
   - vite@8.3.6
