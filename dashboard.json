@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-12-07T16:06:31+00:00",
+  "generated_at": "2026-12-07T22:28:45+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-07T13:17:56Z",
+   "pushed_at": "2026-12-07T22:28:25Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -18,17 +18,23 @@
   "branches": {
    "main": "master",
    "has_dev": true,
-   "dev_behind": 13,
+   "dev_behind": 14,
    "dev_ahead": 0,
    "oldest_unpromoted": null,
    "dev_head": "241dfde 2026-11-30T06:48:50Z",
-   "master_head": "5481316 2026-12-07T13:17:25Z"
+   "master_head": "477830e 2026-12-07T23:28:22+01:00"
   },
   "work": {
    "branch": "master",
-   "sha": "54813166e5ee56b28caad4b656a745cbe3d38541"
+   "sha": "477830e9e18658dbf710323497a86f00755237c0"
   },
   "commits": [
+   {
+    "sha": "477830e",
+    "date": "2026-12-07T23:28:22+01:00",
+    "author": "nimmsel23",
+    "subject": "feat(web): Android-APK-Download-Banner in Web-App"
+   },
    {
     "sha": "5481316",
     "date": "2026-12-07T13:17:25Z",
@@ -142,12 +148,6 @@
     "date": "2026-11-27T15:13:16+01:00",
     "author": "Alpha",
     "subject": "fix: allow vertical scrolling in sixpack app frame"
-   },
-   {
-    "sha": "e3bc44f",
-    "date": "2026-11-27T14:23:48+01:00",
-    "author": "Alpha",
-    "subject": "feat(workouts): complete week 4 from follow-up screenshots"
    }
   ],
   "activity": [
@@ -233,10 +233,20 @@
    },
    {
     "day": "2026-12-07",
-    "n": 3
+    "n": 4
    }
   ],
   "workflows": [
+   {
+    "name": "Check (6Pack)",
+    "branch": "master",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": null,
+    "created_at": "2026-12-07T22:28:27Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47934426170",
+    "sha": "477830e"
+   },
    {
     "name": "Org-Bot (PR anlegen & mergen)",
     "branch": "master",
@@ -256,16 +266,6 @@
     "created_at": "2026-12-07T13:17:34Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47828967426",
     "sha": "564d506"
-   },
-   {
-    "name": "Check (6Pack)",
-    "branch": "master",
-    "event": "push",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-07T13:17:28Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47828950599",
-    "sha": "5481316"
    },
    {
     "name": "CI-Heilung (rote Läufe wiederholen)",
