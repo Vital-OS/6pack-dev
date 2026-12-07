@@ -6,6 +6,24 @@ import './styles.css';
 import { loginEmail } from './photoAuth.js';
 import { isNativeApp, nativeReminderDelivery, watchNativeResume } from './nativeReminders.js';
 
+// Android im Browser erkennen (nicht in der nativen App) → APK-Download anbieten
+const isAndroidWeb = !isNativeApp && /Android/i.test(navigator.userAgent);
+const APK_URL = 'https://github.com/Vital-OS/6pack-dev/releases/download/android-latest/6pack-app-debug.apk';
+
+function AndroidApkBanner() {
+  const [dismissed, setDismissed] = useState(() => localStorage.getItem('sixpack-apk-banner') === '1');
+  if (!isAndroidWeb || dismissed) return null;
+  return (
+    <div className="px-4 py-2 flex items-center justify-between gap-3 text-[12px]" style={{ background: 'linear-gradient(90deg, #134e4a, #0f172a)', borderBottom: '1px solid rgba(94,234,212,.25)' }}>
+      <span style={{ color: '#5eead4' }}>📱 Android erkannt – hol dir die 6Pack-App als APK:</span>
+      <span className="flex items-center gap-2">
+        <a href={APK_URL} download="6pack-app.apk" className="px-3 py-1 rounded font-semibold" style={{ background: '#5eead4', color: '#0a0a0a', textDecoration: 'none' }}>⬇️ APK</a>
+        <button onClick={() => { localStorage.setItem('sixpack-apk-banner', '1'); setDismissed(true); }} style={{ color: '#94a3b8', background: 'none', border: 'none', cursor: 'pointer', fontSize: 14 }} aria-label="Schließen">✕</button>
+      </span>
+    </div>
+  );
+}
+
 // Login nur für den Workout-Sync: dieselbe Firebase-uid wie in der Fitness-App,
 // damit dort das hier geloggte Workout am selben Tag gelesen wird.
 function SyncSettings({ state }) {
@@ -64,6 +82,7 @@ function Root() {
   }, []);
   return (
     <main data-theme="sixpack" className="flex w-full flex-col overflow-hidden" style={{ width: '100%', maxWidth: 'none', height: '100dvh', minHeight: '100dvh', margin: 0, background: '#0a0a0a' }}>
+      <AndroidApkBanner />
       <SixPackEmbed onNavigate={target => { if (target === 'fuel') window.location.assign('https://fuel-vos.web.app'); }} route={route} onRouteChange={next => { location.hash = next; }} uid={state.user?.uid || 'local'} setupContent={<SyncSettings state={state} />} onWorkoutComplete={submitWorkout} loadRemoteProgram={loadProgram} saveRemoteProgram={saveProgram} enablePush={isNativeApp ? undefined : enableSixpackPush} localReminders={nativeReminderDelivery} />
     </main>
   );
