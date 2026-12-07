@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-12-04T05:34:34+00:00",
+  "generated_at": "2026-12-07T07:11:45+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-04T05:33:43Z",
+   "pushed_at": "2026-12-07T07:11:27Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -18,17 +18,29 @@
   "branches": {
    "main": "master",
    "has_dev": true,
-   "dev_behind": 10,
+   "dev_behind": 12,
    "dev_ahead": 0,
    "oldest_unpromoted": null,
    "dev_head": "241dfde 2026-11-30T06:48:50Z",
-   "master_head": "08d5525 2026-12-04T05:33:21Z"
+   "master_head": "8be8368 2026-12-07T07:11:25Z"
   },
   "work": {
    "branch": "master",
-   "sha": "08d55257cdeed02e03ff7422acf024c2938f8f96"
+   "sha": "8be8368e38a4578de13479bf216770ed8cc346e2"
   },
   "commits": [
+   {
+    "sha": "8be8368",
+    "date": "2026-12-07T07:11:25Z",
+    "author": "nimmsel23",
+    "subject": "ci: hebe websocket-driver in functions und zeige auf Vital-OS/dashboards (#74)"
+   },
+   {
+    "sha": "6d5f10b",
+    "date": "2026-12-07T06:54:27Z",
+    "author": "vitalos-org-bot[bot]",
+    "subject": "ci: hebe transitive minimatch, tar und websocket-driver an (#73)"
+   },
    {
     "sha": "08d5525",
     "date": "2026-12-04T05:33:21Z",
@@ -136,33 +148,9 @@
     "date": "2026-11-27T14:20:26+01:00",
     "author": "Alpha",
     "subject": "feat(workouts): add verified week 4 days and preserve incomplete screenshot import"
-   },
-   {
-    "sha": "f0e6683",
-    "date": "2026-11-27T14:04:03+01:00",
-    "author": "Alpha",
-    "subject": "feat(workouts): show equipment and video previews and filter shuffle by gear"
-   },
-   {
-    "sha": "e23af83",
-    "date": "2026-11-27T12:06:38+01:00",
-    "author": "Alpha",
-    "subject": "feat(video-control): NLE-Schnittfenster mit Filmstreifen, Frame-Zoom und framegenauem In/Out"
    }
   ],
   "activity": [
-   {
-    "day": "2026-11-14",
-    "n": 7
-   },
-   {
-    "day": "2026-11-15",
-    "n": 0
-   },
-   {
-    "day": "2026-11-16",
-    "n": 9
-   },
    {
     "day": "2026-11-17",
     "n": 1
@@ -234,17 +222,159 @@
    {
     "day": "2026-12-04",
     "n": 1
+   },
+   {
+    "day": "2026-12-05",
+    "n": 0
+   },
+   {
+    "day": "2026-12-06",
+    "n": 0
+   },
+   {
+    "day": "2026-12-07",
+    "n": 2
    }
   ],
   "workflows": [
    {
     "name": "Org-Bot (PR anlegen & mergen)",
-    "branch": "master",
-    "event": "workflow_run",
+    "branch": "codex/ci-fix-6pack-dev-functions-wsdriver",
+    "event": "pull_request_target",
     "status": "completed",
-    "conclusion": "skipped",
-    "created_at": "2026-12-04T05:34:11Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47274823633",
+    "conclusion": "startup_failure",
+    "created_at": "2026-12-07T07:11:32Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47769829925",
+    "sha": "548e001"
+   },
+   {
+    "name": "Check (6Pack)",
+    "branch": "master",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": null,
+    "created_at": "2026-12-07T07:11:29Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47769822272",
+    "sha": "8be8368"
+   },
+   {
+    "name": "Org-Bot (PR anlegen & mergen)",
+    "branch": "master",
+    "event": "check_suite",
+    "status": "in_progress",
+    "conclusion": null,
+    "created_at": "2026-12-07T07:11:10Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47769776668",
+    "sha": "6d5f10b"
+   },
+   {
+    "name": "Check (6Pack)",
+    "branch": "codex/ci-fix-6pack-dev-functions-wsdriver",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-07T07:08:19Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47769389890",
+    "sha": "548e001"
+   },
+   {
+    "name": "Check (6Pack)",
+    "branch": "dependabot/npm_and_yarn/minor-and-patch-92119a4803",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-07T07:01:01Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47768409851",
+    "sha": "564d506"
+   },
+   {
+    "name": "Org-Bot (PR anlegen & mergen)",
+    "branch": "dependabot/npm_and_yarn/minor-and-patch-92119a4803",
+    "event": "pull_request_target",
+    "status": "completed",
+    "conclusion": "startup_failure",
+    "created_at": "2026-12-07T07:00:58Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47768402991",
+    "sha": "564d506"
+   },
+   {
+    "name": "Org-Bot (PR anlegen & mergen)",
+    "branch": "codex/ci-fix-6pack-dev-minimatch-tar-wsdriver",
+    "event": "pull_request_target",
+    "status": "completed",
+    "conclusion": "startup_failure",
+    "created_at": "2026-12-07T06:54:35Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47767523416",
+    "sha": "87aa8d4"
+   },
+   {
+    "name": ".github/workflows/dashboard.yml",
+    "branch": "master",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "failure",
+    "created_at": "2026-12-07T06:54:31Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47767513736",
+    "sha": "6d5f10b"
+   },
+   {
+    "name": "Check (6Pack)",
+    "branch": "codex/ci-fix-6pack-dev-minimatch-tar-wsdriver",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-07T06:53:25Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47767371592",
+    "sha": "87aa8d4"
+   },
+   {
+    "name": "Check (6Pack)",
+    "branch": "dependabot/gradle/android/minor-and-patch-8d074ac431",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-07T06:43:20Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47766016637",
+    "sha": "b05c8d2"
+   },
+   {
+    "name": "Org-Bot (PR anlegen & mergen)",
+    "branch": "dependabot/gradle/android/minor-and-patch-8d074ac431",
+    "event": "pull_request_target",
+    "status": "completed",
+    "conclusion": "startup_failure",
+    "created_at": "2026-12-07T06:43:18Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47766012721",
+    "sha": "b05c8d2"
+   },
+   {
+    "name": "Check (6Pack)",
+    "branch": "dependabot/github_actions/actions-87f636adcc",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-07T06:43:12Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47765998552",
+    "sha": "8efe708"
+   },
+   {
+    "name": "Org-Bot (PR anlegen & mergen)",
+    "branch": "dependabot/github_actions/actions-87f636adcc",
+    "event": "pull_request_target",
+    "status": "completed",
+    "conclusion": "startup_failure",
+    "created_at": "2026-12-07T06:43:11Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47765996892",
+    "sha": "8efe708"
+   },
+   {
+    "name": "CI-Heilung (rote Läufe wiederholen)",
+    "branch": "master",
+    "event": "schedule",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-07T01:28:11Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47729235928",
     "sha": "08d5525"
    },
    {
@@ -256,26 +386,6 @@
     "created_at": "2026-12-04T05:33:29Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47274739415",
     "sha": "d76d078"
-   },
-   {
-    "name": "Check (6Pack)",
-    "branch": "master",
-    "event": "push",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-04T05:33:26Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47274733120",
-    "sha": "08d5525"
-   },
-   {
-    "name": "CI-Heilung (rote Läufe wiederholen)",
-    "branch": "master",
-    "event": "schedule",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-04T05:31:56Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47274549111",
-    "sha": "2c8e578"
    },
    {
     "name": "Org-Bot (PR anlegen & mergen)",
@@ -326,244 +436,81 @@
     "created_at": "2026-12-03T21:06:01Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47202992431",
     "sha": "649c9c7"
-   },
-   {
-    "name": "Check (6Pack)",
-    "branch": "codex/org-bot-dependabot",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-03T20:47:39Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47199720013",
-    "sha": "649c9c7"
-   },
-   {
-    "name": ".github/workflows/org-bot.yml",
-    "branch": "codex/org-bot-dependabot",
-    "event": "push",
-    "status": "completed",
-    "conclusion": "failure",
-    "created_at": "2026-12-03T20:46:32Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47199530013",
-    "sha": "eb2c7e6"
-   },
-   {
-    "name": "Check (6Pack)",
-    "branch": "migration/vitalos-org-engine-cutover",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-01T18:55:04Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46720295539",
-    "sha": "4a14d23"
-   },
-   {
-    "name": "Org-Bot (PR anlegen & mergen)",
-    "branch": "migration/vitalos-org-engine-cutover",
-    "event": "pull_request_target",
-    "status": "completed",
-    "conclusion": "skipped",
-    "created_at": "2026-12-01T18:55:02Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46720290217",
-    "sha": "4a14d23"
-   },
-   {
-    "name": "Org-Bot (PR anlegen & mergen)",
-    "branch": "codex/ci-fix-6pack-dev-cross-spawn",
-    "event": "pull_request_target",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-01T12:13:49Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46644054364",
-    "sha": "d0bde3c"
-   },
-   {
-    "name": "6Pack deploy (preview + standalone)",
-    "branch": "master",
-    "event": "push",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-01T12:13:45Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46644041825",
-    "sha": "a68a390"
-   },
-   {
-    "name": "Core Skills deploy (shared 6Pack source)",
-    "branch": "master",
-    "event": "push",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-01T12:13:45Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46644041707",
-    "sha": "a68a390"
-   },
-   {
-    "name": "Check (6Pack)",
-    "branch": "codex/ci-fix-6pack-dev-cross-spawn",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-01T10:27:41Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46626788220",
-    "sha": "d0bde3c"
-   },
-   {
-    "name": "Core Skills deploy (shared 6Pack source)",
-    "branch": "codex/ci-fix-6pack-dev-cross-spawn",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-01T10:27:41Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46626788170",
-    "sha": "d0bde3c"
-   },
-   {
-    "name": "6Pack deploy (preview + standalone)",
-    "branch": "codex/ci-fix-6pack-dev-cross-spawn",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-01T10:27:41Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46626788145",
-    "sha": "d0bde3c"
-   },
-   {
-    "name": "6Pack deploy (preview + standalone)",
-    "branch": "dependabot/npm_and_yarn/minor-and-patch-bba3566570",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-11-30T21:56:05Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46521874548",
-    "sha": "d76d078"
-   },
-   {
-    "name": "Check (6Pack)",
-    "branch": "dependabot/npm_and_yarn/minor-and-patch-bba3566570",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-11-30T21:56:05Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46521874446",
-    "sha": "d76d078"
-   },
-   {
-    "name": "Check (6Pack)",
-    "branch": "dependabot/gradle/android/dev/minor-and-patch-ed53c1a397",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-11-30T21:55:02Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46521692375",
-    "sha": "6ebb38e"
-   },
-   {
-    "name": "6Pack deploy (preview + standalone)",
-    "branch": "dependabot/gradle/android/dev/minor-and-patch-ed53c1a397",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-11-30T21:55:02Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46521692287",
-    "sha": "6ebb38e"
-   },
-   {
-    "name": "Org-Bot (PR anlegen & mergen)",
-    "branch": "dependabot/gradle/android/dev/minor-and-patch-ed53c1a397",
-    "event": "pull_request_target",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-11-30T21:55:00Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46521686917",
-    "sha": "6ebb38e"
-   },
-   {
-    "name": "6Pack deploy (preview + standalone)",
-    "branch": "dependabot/github_actions/dev/actions-87f636adcc",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-11-30T21:54:52Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46521663037",
-    "sha": "550e523"
-   },
-   {
-    "name": "Org-Bot (PR anlegen & mergen)",
-    "branch": "codex/ci-fix-6pack-dev-dependabot-swift",
-    "event": "pull_request_target",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-11-30T21:53:54Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/46521500530",
-    "sha": "0fa19db"
    }
   ],
-  "issues": [
-   {
-    "number": 52,
-    "title": "ELD-35: Stimme verbessern (austauschbar, Auswahl durch Daniel) + eigene Übungsvideos statt Fremdclips",
-    "created_at": "2026-11-20T06:44:17Z",
-    "updated_at": "2026-11-20T09:03:58Z",
-    "labels": [
-     "enhancement"
-    ],
-    "url": "https://github.com/Vital-OS/6pack-dev/issues/52",
-    "author": "nimmsel23"
-   }
-  ],
+  "issues": [],
   "pulls": [
    {
-    "number": 60,
-    "title": "deps: bump gradle-wrapper from 9.9.1 to 9.9.2 in /android in the minor-and-patch group across 1 directory",
-    "created_at": "2026-11-29T22:11:25Z",
-    "updated_at": "2026-11-30T21:54:57Z",
+    "number": 72,
+    "title": "deps: bump the minor-and-patch group across 1 directory with 10 updates",
+    "created_at": "2026-12-07T06:45:12Z",
+    "updated_at": "2026-12-07T07:00:55Z",
+    "labels": [
+     "dependencies",
+     "javascript"
+    ],
+    "url": "https://github.com/Vital-OS/6pack-dev/pull/72",
+    "author": "dependabot[bot]",
+    "head": "dependabot/npm_and_yarn/minor-and-patch-92119a4803",
+    "base": "master",
+    "draft": false
+   },
+   {
+    "number": 71,
+    "title": "deps: bump gradle-wrapper from 9.9.1 to 9.9.3 in /android in the minor-and-patch group",
+    "created_at": "2026-12-07T06:43:15Z",
+    "updated_at": "2026-12-07T06:43:16Z",
     "labels": [
      "dependencies",
      "java"
     ],
-    "url": "https://github.com/Vital-OS/6pack-dev/pull/60",
+    "url": "https://github.com/Vital-OS/6pack-dev/pull/71",
     "author": "dependabot[bot]",
-    "head": "dependabot/gradle/android/dev/minor-and-patch-ed53c1a397",
+    "head": "dependabot/gradle/android/minor-and-patch-8d074ac431",
     "base": "master",
     "draft": false
    },
    {
-    "number": 59,
-    "title": "ci: bump the actions group across 1 directory with 2 updates",
-    "created_at": "2026-11-29T22:11:22Z",
-    "updated_at": "2026-12-03T22:07:59Z",
+    "number": 70,
+    "title": "ci: bump the actions group with 2 updates",
+    "created_at": "2026-12-07T06:43:07Z",
+    "updated_at": "2026-12-07T06:43:08Z",
     "labels": [
      "dependencies",
      "github_actions"
     ],
-    "url": "https://github.com/Vital-OS/6pack-dev/pull/59",
+    "url": "https://github.com/Vital-OS/6pack-dev/pull/70",
     "author": "dependabot[bot]",
-    "head": "dependabot/github_actions/dev/actions-87f636adcc",
+    "head": "dependabot/github_actions/actions-87f636adcc",
     "base": "master",
     "draft": false
-   },
-   {
-    "number": 58,
-    "title": "Cutover: dashboard engine in vitalos-org",
-    "created_at": "2026-11-29T14:08:38Z",
-    "updated_at": "2026-12-01T18:54:58Z",
-    "labels": [],
-    "url": "https://github.com/Vital-OS/6pack-dev/pull/58",
-    "author": "nimmsel23",
-    "head": "migration/vitalos-org-engine-cutover",
-    "base": "master",
-    "draft": true
    }
   ],
   "live_sites": [
    "https://vos-6pack.web.app",
    "https://vos-skills.web.app"
-  ]
+  ],
+  "app_links": {
+   "live": "https://vos-6pack.web.app",
+   "apk": null,
+   "twa_apk": null,
+   "twa_pending": false
+  }
  },
  "assessment": {
-  "status": "green",
-  "signals": [],
+  "status": "red",
+  "signals": [
+   {
+    "level": "red",
+    "key": "ci:.github/workflows/dashboard.yml:master",
+    "text": "„.github/workflows/dashboard.yml“ auf master ist rot (failure, 6d5f10b)",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47767513736"
+   }
+  ],
   "ai": null,
   "ai_at": null
- }
+ },
+ "inventory": {},
+ "product": [],
+ "view_audits": []
 }
