@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-12-07T22:28:45+00:00",
+  "generated_at": "2026-12-08T07:48:22+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-07T22:28:25Z",
+   "pushed_at": "2026-12-08T07:48:04Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -18,17 +18,23 @@
   "branches": {
    "main": "master",
    "has_dev": true,
-   "dev_behind": 14,
+   "dev_behind": 15,
    "dev_ahead": 0,
    "oldest_unpromoted": null,
    "dev_head": "241dfde 2026-11-30T06:48:50Z",
-   "master_head": "477830e 2026-12-07T23:28:22+01:00"
+   "master_head": "f5c5840 2026-12-08T07:48:02Z"
   },
   "work": {
    "branch": "master",
-   "sha": "477830e9e18658dbf710323497a86f00755237c0"
+   "sha": "f5c584015f08f2f7caa8e8ec57d7c08a5d49b445"
   },
   "commits": [
+   {
+    "sha": "f5c5840",
+    "date": "2026-12-08T07:48:02Z",
+    "author": "vitalos-org-bot[bot]",
+    "subject": "fix(org-bot): cursor/ als Agenten-Branch erkennen (#76)"
+   },
    {
     "sha": "477830e",
     "date": "2026-12-07T23:28:22+01:00",
@@ -142,19 +148,9 @@
     "date": "2026-11-27T18:35:53+01:00",
     "author": "Alpha",
     "subject": "feat(video-control): PWA „6Pack Videos“ mit Teilen-Ziel, Offline-Shell und Touch-Editor am Handy"
-   },
-   {
-    "sha": "6b61d4b",
-    "date": "2026-11-27T15:13:16+01:00",
-    "author": "Alpha",
-    "subject": "fix: allow vertical scrolling in sixpack app frame"
    }
   ],
   "activity": [
-   {
-    "day": "2026-11-17",
-    "n": 0
-   },
    {
     "day": "2026-11-18",
     "n": 0
@@ -234,28 +230,62 @@
    {
     "day": "2026-12-07",
     "n": 4
+   },
+   {
+    "day": "2026-12-08",
+    "n": 1
    }
   ],
   "workflows": [
+   {
+    "name": "Org-Bot (PR anlegen & mergen)",
+    "branch": "codex/org-bot-cursor-prefix",
+    "event": "pull_request_target",
+    "status": "completed",
+    "conclusion": "startup_failure",
+    "created_at": "2026-12-08T07:48:08Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48013774771",
+    "sha": "124e3c2"
+   },
    {
     "name": "Check (6Pack)",
     "branch": "master",
     "event": "push",
     "status": "in_progress",
     "conclusion": null,
-    "created_at": "2026-12-07T22:28:27Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47934426170",
-    "sha": "477830e"
+    "created_at": "2026-12-08T07:48:05Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48013767644",
+    "sha": "f5c5840"
    },
    {
     "name": "Org-Bot (PR anlegen & mergen)",
     "branch": "master",
     "event": "workflow_run",
     "status": "completed",
-    "conclusion": "skipped",
-    "created_at": "2026-12-07T13:18:15Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47829089672",
-    "sha": "5481316"
+    "conclusion": "success",
+    "created_at": "2026-12-08T07:47:51Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48013733469",
+    "sha": "477830e"
+   },
+   {
+    "name": "Check (6Pack)",
+    "branch": "codex/org-bot-cursor-prefix",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-08T07:47:00Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48013609032",
+    "sha": "124e3c2"
+   },
+   {
+    "name": "CI-Heilung (rote Läufe wiederholen)",
+    "branch": "master",
+    "event": "schedule",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-08T00:00:00Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47949644905",
+    "sha": "477830e"
    },
    {
     "name": "Org-Bot (PR anlegen & mergen)",
@@ -266,16 +296,6 @@
     "created_at": "2026-12-07T13:17:34Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47828967426",
     "sha": "564d506"
-   },
-   {
-    "name": "CI-Heilung (rote Läufe wiederholen)",
-    "branch": "master",
-    "event": "schedule",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-07T10:29:32Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47800666977",
-    "sha": "8be8368"
    },
    {
     "name": "Org-Bot (PR anlegen & mergen)",
@@ -386,26 +406,6 @@
     "created_at": "2026-12-04T05:33:29Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47274739415",
     "sha": "d76d078"
-   },
-   {
-    "name": "Org-Bot (PR anlegen & mergen)",
-    "branch": "codex/org-bot-vercel-scope",
-    "event": "pull_request_target",
-    "status": "completed",
-    "conclusion": "startup_failure",
-    "created_at": "2026-12-03T22:19:54Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47216203177",
-    "sha": "4e409a1"
-   },
-   {
-    "name": "Check (6Pack)",
-    "branch": "codex/org-bot-vercel-scope",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-03T22:18:33Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47215967746",
-    "sha": "4e409a1"
    }
   ],
   "issues": [
