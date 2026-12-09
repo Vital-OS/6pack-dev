@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-12-08T15:54:14+00:00",
+  "generated_at": "2026-12-09T18:24:43+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-08T07:48:30Z",
+   "pushed_at": "2026-12-08T15:54:23Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -152,10 +152,6 @@
   ],
   "activity": [
    {
-    "day": "2026-11-18",
-    "n": 0
-   },
-   {
     "day": "2026-11-19",
     "n": 0
    },
@@ -234,6 +230,10 @@
    {
     "day": "2026-12-08",
     "n": 1
+   },
+   {
+    "day": "2026-12-09",
+    "n": 0
    }
   ],
   "workflows": [
@@ -243,8 +243,8 @@
     "event": "schedule",
     "status": "completed",
     "conclusion": "success",
-    "created_at": "2026-12-08T14:21:01Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48080357671",
+    "created_at": "2026-12-09T12:44:47Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48304785852",
     "sha": "f5c5840"
    },
    {
@@ -253,8 +253,8 @@
     "event": "schedule",
     "status": "completed",
     "conclusion": "success",
-    "created_at": "2026-12-08T10:50:09Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48043739165",
+    "created_at": "2026-12-09T07:05:49Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48249084875",
     "sha": "f5c5840"
    },
    {
@@ -396,16 +396,6 @@
     "created_at": "2026-12-07T06:43:11Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47765996892",
     "sha": "8efe708"
-   },
-   {
-    "name": "Org-Bot (PR anlegen & mergen)",
-    "branch": "dependabot/npm_and_yarn/minor-and-patch-bba3566570",
-    "event": "pull_request_target",
-    "status": "completed",
-    "conclusion": "startup_failure",
-    "created_at": "2026-12-04T05:33:29Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47274739415",
-    "sha": "d76d078"
    }
   ],
   "issues": [
