@@ -58,7 +58,7 @@ detailButton.props.onClick();
 tree = render();
 const detail = nodes(tree, node => node.type === Detail)[0];
 assert(detail.props.exercise?.id);
-assert.equal(detail.props.backLabel, 'Workout');
+assert.equal(detail.props.backLabel, 'Day');
 assert.equal(detail.props.item.seconds, exerciseRow.props.item.seconds);
 assert.equal(nodes(tree, node => node.type?.name === 'RunnerScreen').length, 0, 'opening details never starts the workout');
 assert(nodes(tree, node => node.type === app.DayScreen).length, 'preview stays mounted');
