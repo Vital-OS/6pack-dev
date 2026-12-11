@@ -2,8 +2,9 @@
 
 ## Verhalten
 
-- Verwendet ausschließlich den vorhandenen, beschreibbaren Kalender mit dem
-  exakten Namen **Fitness**. Kein neuer Kalender, kein Fallback auf „primary“.
+- Verwendet den beschreibbaren Kalender mit dem exakten Namen **Fitness**.
+  Fehlt er, legt die Cloud Function ihn beim Verbinden an (kein Fallback auf
+  „primary“). Mehrere Kalender gleichen Namens bleiben ein Fehler.
 - Genau **ein kommender 6Pack-Termin pro Konto**, keine Terminserie und keine
   vorausgefüllten Wochen. Nach Abschluss eines Programm-Workouts verschiebt
   die App denselben Termin auf den nächsten Trainingstag gemäß Track.
@@ -40,7 +41,7 @@ Die neuen Firebase Functions liegen hier in `functions/`, Codebase
 
 - `sixpackCalendarBegin`: authentifizierter Start, einmaliger State, PKCE.
 - `sixpackCalendarCallback`: OAuth-Code austauschen, Google-Konto prüfen,
-  vorhandenen Fitness-Kalender auswählen, ersten Termin aktualisieren.
+  Fitness-Kalender auswählen oder anlegen, ersten Termin aktualisieren.
 - `sixpackCalendarOnTrack`: Firestore-Trigger, liest stets den neuesten Track.
 - `sixpackCalendarDisconnect`: eigenen Termin entfernen und Token vergessen.
 
@@ -91,9 +92,10 @@ Framework-Start und die anonymen Auth-/OAuth-Sperren.
    https://europe-west1-fitness-aos.cloudfunctions.net/sixpackCalendarCallback
    ```
 
-2. OAuth-Consent für die Scopes `openid`,
-   `https://www.googleapis.com/auth/calendar.calendarlist.readonly` und
-   `https://www.googleapis.com/auth/calendar.events` konfigurieren.
+2. OAuth-Consent für die Scopes `openid` und
+   `https://www.googleapis.com/auth/calendar` konfigurieren (Liste, Termine und
+   Anlegen eines fehlenden Fitness-Kalenders). Bereits verbundene Konten müssen
+   die Freigabe einmal erneuern, damit der erweiterte Scope greift.
    Im OAuth-Testmodus nur Testnutzer; Google kann Refresh-Tokens dort nach
    sieben Tagen ablaufen lassen. Für dauerhafte Nutzung den passenden
    Publishing-/Verifizierungsstatus in Google Auth Platform herstellen.
@@ -115,8 +117,8 @@ Framework-Start und die anonymen Auth-/OAuth-Sperren.
    aktivieren, damit nicht abgeschlossene Anmeldeversuche automatisch bereinigt
    werden. Die Gültigkeit von zehn Minuten wird unabhängig davon serverseitig geprüft.
 6. Danach den regulär freigegebenen 6Pack-Web-Release durchführen und mit einem
-   Testkonto verbinden. Es muss genau ein beschreibbarer Kalender **Fitness**
-   vorhanden sein. Bei fehlendem oder mehrdeutigem Namen wird kein Kalender angelegt.
+   Testkonto verbinden. Fehlt **Fitness**, wird er angelegt; bei mehrdeutigem
+   Namen schlägt die Verbindung fehl.
 
 ## Prüfungen
 
@@ -144,4 +146,5 @@ Production-Einrichtung steht noch aus.
 
 Quellen: [Google Web-Server OAuth](https://developers.google.com/identity/protocols/oauth2/web-server),
 [Calendar Scopes](https://developers.google.com/workspace/calendar/api/auth),
+[Calendars.insert](https://developers.google.com/workspace/calendar/api/v3/reference/calendars/insert),
 [Calendar Events API](https://developers.google.com/workspace/calendar/api/v3/reference/events).

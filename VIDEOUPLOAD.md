@@ -173,6 +173,10 @@ Die veröffentlichte Firebase-App bleibt unabhängig davon.
   Teamdateien anderer Konten können hier nicht gelöscht werden.
 - `pending` und `approved` sind für angemeldete Konten abspielbar. Eine Freigabe
   ändert den Prüfstatus, nicht die Leserechte.
+- **Verschieben:** eigene Clips auf eine freie Zielübung umhängen. Dafür muss der
+  Browser die Datei lesen dürfen (`getBlob`). Bucket-CORS steht in
+  `storage.cors.json` (localhost :9150/:5173, Tailscale `:8443`, Hosting).
+  Neu setzen: `gsutil cors set storage.cors.json gs://fitness-aos.firebasestorage.app`.
 
 Der Build-Modus `video-control` ist separat. Das normale `pnpm run build`
 liefert das Control-Panel nicht an Firebase Hosting aus. Das Panel nutzt dieselben Firebase-Rechte.

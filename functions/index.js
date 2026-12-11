@@ -131,7 +131,7 @@ export const sixpackCalendarCallback = onRequest({ region, timeoutSeconds: 120, 
     if (!profileResponse.ok || profile.sub !== session.googleUid) throw new Error('Bitte dasselbe Google-Konto wie in 6Pack verwenden.');
     const scopes = new Set(String(tokens.scope || '').split(' '));
     if (!CALENDAR_SCOPES.filter(scope => scope !== 'openid').every(scope => scopes.has(scope))) throw new Error('Bitte die angefragte Kalenderfreigabe vollständig erlauben.');
-    const calendar = await createCalendarApi(tokens.access_token).fitnessCalendar();
+    const calendar = await createCalendarApi(tokens.access_token).fitnessCalendar(session.timeZone);
     await db.runTransaction(async tx => {
       const ref = privateRef(session.uid);
       const existing = (await tx.get(ref)).data();
@@ -143,7 +143,7 @@ export const sixpackCalendarCallback = onRequest({ region, timeoutSeconds: 120, 
     });
     await publish(session.uid, { connected: true, needsReconnect: false, error: '' });
     await sync(session.uid);
-    response.type('html').send('<!doctype html><meta charset="utf-8"><title>6Pack Kalender</title><p>Kalender „Fitness“ verbunden. Du kannst zu 6Pack zurückkehren.</p><script>window.close()</script>');
+    response.type('html').send('<!doctype html><meta charset="utf-8"><title>6Pack Kalender</title><p>Kalender „Fitness“ verbunden (vorhanden oder neu angelegt). Du kannst zu 6Pack zurückkehren.</p><script>window.close()</script>');
   } catch (error) {
     if (session) await publish(session.uid, { error: error.message });
     // Fixed text: neither codes, tokens nor Google responses enter HTML/logs.

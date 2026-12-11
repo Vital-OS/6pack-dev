@@ -17,6 +17,7 @@ assert.match(eventBaseId(uid), /^[0-9a-v]{5,1024}$/); // Google event IDs use ba
 
 const events = new Map();
 let connection = { enabled: true, calendarId: 'fitness@example.org', timeZone: zone };
+let calendars = [{ id: connection.calendarId, summary: 'Fitness', accessRole: 'owner' }];
 let inserts = 0;
 let lostResponse = false;
 const urls = [];
@@ -31,7 +32,13 @@ const fetchImpl = async (url, options) => {
   if (parsed.pathname.endsWith('/calendarList')) {
     assert.equal(parsed.searchParams.get('minAccessRole'), 'writer');
     if (!parsed.searchParams.has('pageToken')) return reply(200, { items: [{ id: 'private', summary: 'Personal' }], nextPageToken: 'page-2' });
-    return reply(200, { items: [{ id: connection.calendarId, summary: 'Fitness' }] });
+    return reply(200, { items: calendars });
+  }
+  if (parsed.pathname === '/calendar/v3/calendars' && options.method === 'POST') {
+    assert.equal(body.summary, 'Fitness');
+    const created = { id: 'fitness-created', summary: 'Fitness', timeZone: body.timeZone, accessRole: 'owner' };
+    calendars = [created];
+    return reply(200, created);
   }
   assert.equal(decodeURIComponent(parts[4]), connection.calendarId);
   const id = parts[6];
@@ -94,8 +101,31 @@ assert.equal(events.size, 0);
 assert(urls.every(url => !url.includes('/calendars/primary/')));
 console.log('Calendar: one Fitness event, completion/rest/time updates, no recurrence, pagination, DST/zone handling, stable retry IDs, account ownership and removal passed.');
 
-for (const items of [[], [{ id: 'a', summary: 'Fitness' }, { id: 'b', summary: 'Fitness' }]]) {
-  const invalid = createCalendarApi('mock', async () => ({ ok: true, status: 200, json: async () => ({ items }) }));
-  await assert.rejects(invalid.fitnessCalendar(), error => error.permanent === true);
+{
+  const ambiguous = createCalendarApi('mock', async () => ({
+    ok: true, status: 200, json: async () => ({ items: [{ id: 'a', summary: 'Fitness' }, { id: 'b', summary: 'Fitness' }] }),
+  }));
+  await assert.rejects(ambiguous.fitnessCalendar(), error => error.permanent === true && /Mehrere Kalender/.test(error.message));
 }
-console.log('Calendar selection: missing or ambiguous Fitness calendars fail without creating a calendar.');
+{
+  let created = false;
+  const creator = createCalendarApi('mock', async (url, options = {}) => {
+    const parsed = new URL(url);
+    const reply = (status, value) => ({ ok: true, status, json: async () => value });
+    if (parsed.pathname.endsWith('/calendarList')) {
+      return reply(200, { items: created ? [{ id: 'fitness-new', summary: 'Fitness', accessRole: 'owner' }] : [] });
+    }
+    if (parsed.pathname === '/calendar/v3/calendars' && options.method === 'POST') {
+      const body = JSON.parse(options.body);
+      assert.equal(body.summary, 'Fitness');
+      assert.equal(body.timeZone, zone);
+      created = true;
+      return reply(200, { id: 'fitness-new', summary: 'Fitness', timeZone: zone });
+    }
+    throw new Error(`unexpected create-path request: ${url}`);
+  });
+  const calendar = await creator.fitnessCalendar(zone);
+  assert.equal(calendar.id, 'fitness-new');
+  assert.equal(created, true);
+}
+console.log('Calendar selection: ambiguous Fitness fails; missing Fitness is created once.');

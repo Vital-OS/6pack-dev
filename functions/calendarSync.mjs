@@ -4,7 +4,7 @@ import { eventBaseId } from './calendarApi.mjs';
 // Called under the server's per-user lease. Persist the event ID BEFORE Google
 // insert, so retries and lost responses cannot create a second upcoming event.
 export async function syncNextWorkout({ uid, connection, program, api, saveConnection, now = new Date() }) {
-  const calendar = await api.fitnessCalendar();
+  const calendar = await api.fitnessCalendar(connection.timeZone);
   if (calendar.id !== connection.calendarId) throw Object.assign(new Error('Der Kalender „Fitness“ hat sich geändert. Bitte die Verbindung prüfen.'), { permanent: true });
   const next = program ? nextCalendarWorkout(program, connection.timeZone, now) : null;
   if (!next) {

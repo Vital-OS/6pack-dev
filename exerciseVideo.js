@@ -306,3 +306,40 @@ export function mapDeleteError(error) {
   }
   return 'Entfernen fehlgeschlagen. Erneut versuchen.';
 }
+
+// Ziel muss eine andere freie Übung sein. occupiedIds: Set oder Array der belegten IDs.
+export function planExerciseVideoMove({ fromId, toId, occupiedIds } = {}) {
+  if (!isExerciseId(fromId) || !isExerciseId(toId)) {
+    return { ok: false, error: 'Unbekannte Übung.' };
+  }
+  if (fromId === toId) return { ok: false, error: 'Ziel muss eine andere Übung sein.' };
+  const taken = occupiedIds instanceof Set
+    ? occupiedIds.has(toId)
+    : Array.isArray(occupiedIds) && occupiedIds.includes(toId);
+  if (taken) return { ok: false, error: 'Zielübung hat schon ein Video.' };
+  return { ok: true, fromId, toId };
+}
+
+export function mapMoveError(error) {
+  const code = error?.code || '';
+  const message = String(error?.message || '');
+  if (code === 'exercise-video/invalid') {
+    return String(error?.message || 'Verschieben nicht möglich.');
+  }
+  if (code === 'exercise-video/missing') return 'Quellvideo fehlt.';
+  if (code === 'exercise-video/target-taken') return 'Zielübung hat schon ein Video.';
+  if (code === 'exercise-video/taken' || code === 'permission-denied' || code === 'firestore/permission-denied') {
+    return 'Dieses Video gehört einem anderen Konto.';
+  }
+  if (code === 'storage/unauthenticated' || code === 'unauthenticated') {
+    return 'Bitte anmelden und erneut versuchen.';
+  }
+  if (code === 'storage/unauthorized' || /cors|access-control-allow-origin|failed to fetch|networkerror/i.test(message)) {
+    return 'Firebase Storage blockiert das Lesen (CORS). Bucket-CORS für diese Origin setzen (storage.cors.json).';
+  }
+  if (code === 'unavailable' || code === 'storage/retry-limit-exceeded') {
+    return 'Kein Netz. Verschieben später erneut versuchen.';
+  }
+  if (message && message.length < 180 && !/key|token|secret/i.test(message)) return message;
+  return 'Verschieben fehlgeschlagen. Erneut versuchen.';
+}

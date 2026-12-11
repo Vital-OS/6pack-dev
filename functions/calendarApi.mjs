@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 const permanentError = message => Object.assign(new Error(message), { permanent: true });
-export const CALENDAR_SCOPES = ['openid', 'https://www.googleapis.com/auth/calendar.calendarlist.readonly', 'https://www.googleapis.com/auth/calendar.events'];
+// Full calendar scope: list + events + create secondary calendars (Fitness if missing).
+export const CALENDAR_SCOPES = ['openid', 'https://www.googleapis.com/auth/calendar'];
 export const eventBaseId = uid => `6ac${createHash('sha256').update(uid).digest('hex').slice(0, 32)}`;
 export const isManagedEvent = (event, uid) => event?.extendedProperties?.private?.sixpackOwner === uid
   && event?.extendedProperties?.private?.sixpackKind === 'next-workout';
@@ -21,19 +22,34 @@ export function createCalendarApi(accessToken, fetchImpl = fetch) {
     return data;
   }
   const eventPath = (calendarId, eventId) => `calendars/${encodeURIComponent(calendarId)}/events${eventId ? `/${encodeURIComponent(eventId)}` : ''}`;
+  async function listFitness() {
+    const matches = [];
+    let pageToken;
+    do {
+      const query = new URLSearchParams({ minAccessRole: 'writer', showHidden: 'true', maxResults: '250' });
+      if (pageToken) query.set('pageToken', pageToken);
+      const page = await request(`users/me/calendarList?${query}`);
+      matches.push(...(page.items || []).filter(c => c.summary === 'Fitness' && !c.deleted));
+      pageToken = page.nextPageToken;
+    } while (pageToken);
+    return matches;
+  }
   return {
-    async fitnessCalendar() {
-      const matches = [];
-      let pageToken;
-      do {
-        const query = new URLSearchParams({ minAccessRole: 'writer', showHidden: 'true', maxResults: '250' });
-        if (pageToken) query.set('pageToken', pageToken);
-        const page = await request(`users/me/calendarList?${query}`);
-        matches.push(...(page.items || []).filter(c => c.summary === 'Fitness' && !c.deleted));
-        pageToken = page.nextPageToken;
-      } while (pageToken);
-      if (matches.length !== 1) throw permanentError(matches.length ? 'Mehrere Kalender heißen „Fitness“. Bitte einen eindeutigen Namen verwenden.' : 'Kein beschreibbarer Kalender „Fitness“ gefunden. Bitte in Google Kalender prüfen.');
-      return matches[0];
+    async fitnessCalendar(timeZone) {
+      const matches = await listFitness();
+      if (matches.length > 1) throw permanentError('Mehrere Kalender heißen „Fitness“. Bitte einen eindeutigen Namen verwenden.');
+      if (matches.length === 1) return matches[0];
+      const body = { summary: 'Fitness' };
+      if (timeZone) body.timeZone = timeZone;
+      const created = await request('calendars', 'POST', body);
+      const after = await listFitness();
+      if (after.length === 1) return after[0];
+      if (after.length > 1) {
+        const ours = after.find(item => item.id === created.id);
+        if (ours) return ours;
+        throw permanentError('Mehrere Kalender heißen „Fitness“. Bitte einen eindeutigen Namen verwenden.');
+      }
+      return { id: created.id, summary: created.summary || 'Fitness', accessRole: 'owner', timeZone: created.timeZone || timeZone || undefined };
     },
     async get(calendarId, eventId) {
       try { return await request(eventPath(calendarId, eventId)); }

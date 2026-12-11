@@ -11,10 +11,12 @@ import {
   formatTrimSeconds,
   initialTrim,
   mapDeleteError,
+  mapMoveError,
   mapUploadError,
   moveTrimHandle,
   parseExerciseVideoRecord,
   planExerciseClipUpload,
+  planExerciseVideoMove,
   resolveExercisePlayback,
   trimCoversFile,
   validateExerciseVideo,
@@ -183,6 +185,14 @@ assert.match(mapUploadError({ code: 'permission-denied' }), /anderen Kontos/);
 assert.match(mapDeleteError({ code: 'exercise-video/taken' }), /anderen Konto/);
 assert.match(mapDeleteError({ code: 'storage/unauthorized' }), /anmelden/);
 assert.equal(mapDeleteError({ message: 'secret token' }), 'Entfernen fehlgeschlagen. Erneut versuchen.');
+
+assert.equal(planExerciseVideoMove({ fromId: 'jackknifes', toId: 'v_ups' }).ok, true);
+assert.match(planExerciseVideoMove({ fromId: 'jackknifes', toId: 'jackknifes' }).error, /andere Übung/);
+assert.match(planExerciseVideoMove({ fromId: 'jackknifes', toId: 'v_ups', occupiedIds: ['v_ups'] }).error, /schon ein Video/);
+assert.match(planExerciseVideoMove({ fromId: 'Bad Id', toId: 'v_ups' }).error, /Unbekannte/);
+assert.match(mapMoveError({ code: 'exercise-video/target-taken' }), /schon ein Video/);
+assert.match(mapMoveError({ code: 'exercise-video/missing' }), /fehlt/);
+assert.match(mapMoveError({ message: 'CORS header Access-Control-Allow-Origin missing' }), /CORS/);
 
 const storageRules = readFileSync(new URL('../storage.exercise-videos.rules', import.meta.url), 'utf8');
 const firestoreRules = readFileSync(new URL('../firestore.exercise-videos.rules', import.meta.url), 'utf8');

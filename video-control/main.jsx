@@ -1,24 +1,68 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { RefreshCw, Video, ExternalLink, Check, Trash2 } from 'lucide-react';
+import { RefreshCw, Video, ExternalLink, Check, Trash2, ChevronDown, ArrowRightLeft } from 'lucide-react';
 import { loginEmail, loginGoogle, logoutPhotos, watchPhotoUser } from '../photoAuth.js';
-import { deleteExerciseVideo, uploadExerciseVideo } from '../exerciseVideoCloud.js';
+import { deleteExerciseVideo, moveExerciseVideo, uploadExerciseVideo } from '../exerciseVideoCloud.js';
 import ExerciseVideoUpload from '../ExerciseVideoUpload.jsx';
 import ProClipEditor from './ProClipEditor.jsx';
 import ExerciseClipEditor from '../ExerciseClipEditor.jsx';
 import { takeSharedVideo, registerWorker, useTouchLayout } from './pwa.js';
-import { SIXPACK_EXERCISE_DETAILS } from '../sixpackData.generated.js';
+import { SIXPACK_EXERCISE_DETAILS, SIXPACK_VERIFIED_WORKOUTS } from '../sixpackData.generated.js';
 import { canManageTeam, setVideoStatus, setVideoClip, videoUrl, watchVideos } from './cloud.js';
 import '../styles.css';
 import './style.css';
 
+const DAYS_PER_WEEK = 7;
 const nameOf = id => SIXPACK_EXERCISE_DETAILS[id]?.name || id;
 const formatDate = value => value ? new Date(value).toLocaleString('de-AT') : 'Zeitstempel fehlt';
+
+/** Programm-Tage in Reihenfolge, Übungen einmal pro Tag (Workout-Reihenfolge). */
+const PROGRAM_DAYS = Object.keys(SIXPACK_VERIFIED_WORKOUTS)
+  .map(Number)
+  .sort((a, b) => a - b)
+  .map(day => {
+    const exerciseIds = [];
+    const seen = new Set();
+    for (const item of SIXPACK_VERIFIED_WORKOUTS[String(day)].items) {
+      if (item.type !== 'exercise' || !item.exerciseId || seen.has(item.exerciseId)) continue;
+      seen.add(item.exerciseId);
+      exerciseIds.push(item.exerciseId);
+    }
+    return { day, week: Math.floor((day - 1) / DAYS_PER_WEEK) + 1, exerciseIds };
+  });
+
+function dayLabel(day, week) {
+  return `Tag ${day} · Woche ${week}`;
+}
+
 function problem(error) {
   if (error?.code?.includes('permission-denied') || error?.code === 'storage/unauthorized') return 'Zugriff verweigert. Anmeldung und Kontorechte prüfen.';
   if (error?.code === 'storage/object-not-found') return 'Die Zuordnung existiert, aber die Videodatei fehlt im Storage.';
   if (error?.code === 'auth/unauthorized-domain') return 'Google-Anmeldung ist für diese Adresse nicht freigeschaltet. Mit E-Mail anmelden oder http://localhost:9150/videos/ öffnen.';
   return error?.message || 'Laden fehlgeschlagen. Bitte erneut versuchen.';
+}
+
+function statusBadge(record) {
+  if (!record) return <span className="badge missing">Kein Video</span>;
+  if (!record.valid) return <span className="badge invalid">Ungültig</span>;
+  if (record.status === 'approved') return <span className="badge approved">Freigegeben</span>;
+  return <span className="badge">Ausstehend</span>;
+}
+
+/** Offen bei ausstehenden/ungültigen Clips. Zu ohne Videos oder nur Freigegebene. */
+function dayDefaultOpen(rows) {
+  return rows.some(row => row.record && (row.record.status === 'pending' || !row.record.valid));
+}
+
+function movePhaseLabel(phase, ratio) {
+  if (phase === 'reading') return 'Quelldatei wird gelesen …';
+  if (phase === 'uploading') {
+    const percent = Number.isFinite(ratio) ? Math.round(ratio * 100) : null;
+    return percent == null ? 'Datei wird zur Zielübung kopiert …' : `Datei wird kopiert … ${percent} %`;
+  }
+  if (phase === 'saving') return 'Neue Zuordnung wird gespeichert …';
+  if (phase === 'cleaning') return 'Alte Zuordnung wird entfernt …';
+  return 'Verschieben läuft …';
 }
 
 function Login() {
@@ -44,12 +88,16 @@ function Login() {
   </section>;
 }
 
-function Inspector({ record, user, teamManager, Editor }) {
+function Inspector({ record, user, teamManager, Editor, freeTargets, onMoved, onFlash }) {
   const [attempt, setAttempt] = useState(0);
   const [media, setMedia] = useState({ phase: 'loading', url: '', error: '' });
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [moveOpen, setMoveOpen] = useState(false);
+  const [moveTarget, setMoveTarget] = useState('');
+  const [moveProgress, setMoveProgress] = useState(null);
+  const [moveError, setMoveError] = useState('');
   const [trim, setTrim] = useState(null);
   const [trimError, setTrimError] = useState('');
   const [trimStatus, setTrimStatus] = useState('');
@@ -108,7 +156,12 @@ function Inspector({ record, user, teamManager, Editor }) {
       {mine && media.url && <button disabled={busy} onClick={() => {
         setTrimError(''); setTrimStatus(''); setTrim({ start: record.clipStart ?? 0, end: record.clipEnd ?? record.duration });
       }}>Ausschnitt bearbeiten</button>}
-      {mine && <button disabled={busy} onClick={() => setConfirmDelete(value => !value)}><Trash2 size={15} /> Entfernen …</button>}
+      {mine && <button disabled={busy} onClick={() => {
+        setConfirmDelete(false); setMoveOpen(value => !value); setMoveTarget(''); setMoveProgress(null); setMoveError('');
+      }}><ArrowRightLeft size={15} /> Verschieben …</button>}
+      {mine && <button disabled={busy} onClick={() => {
+        setMoveOpen(false); setConfirmDelete(value => !value);
+      }}><Trash2 size={15} /> Entfernen …</button>}
     </div>}
     {trim && <Editor url={media.url} duration={record.duration} start={trim.start} end={trim.end}
       exerciseName={nameOf(record.id)} submitLabel="Ausschnitt speichern" busy={busy} error={trimError}
@@ -118,6 +171,49 @@ function Inspector({ record, user, teamManager, Editor }) {
         try { await setVideoClip(record, trim.start, trim.end, { onProgress: setTrimStatus }); setAttempt(value => value + 1); setTrim(null); setNotice('Gekürzte Videodatei gespeichert. Entfernte Teile sind gelöscht; Freigabe erneut prüfen.'); }
         catch (error) { setTrimError(problem(error)); } finally { setBusy(false); }
       }} />}
+    {moveOpen && <div className="confirmation move" aria-busy={busy || undefined}>
+      <p>Video einer anderen Übung zuordnen. Quelle wird geleert; Status und Ausschnitt bleiben.</p>
+      <label>Zielübung<select value={moveTarget} onChange={event => {
+        setMoveTarget(event.target.value); setMoveError('');
+      }} disabled={busy}>
+        <option value="">Übung wählen …</option>
+        {freeTargets.map(({ day, week, exerciseIds }) => <optgroup key={day} label={dayLabel(day, week)}>
+          {exerciseIds.map(id => <option key={`${day}:${id}`} value={id}>{nameOf(id)}</option>)}
+        </optgroup>)}
+      </select></label>
+      {moveTarget && <p className="move-preview" role="status">
+        <span>{nameOf(record.id)}</span>
+        <ArrowRightLeft size={14} aria-hidden />
+        <span>{nameOf(moveTarget)}</span>
+      </p>}
+      {!freeTargets.some(section => section.exerciseIds.length) && <p className="muted small">Keine freie Zielübung — erst ein anderes Video entfernen.</p>}
+      {busy && moveProgress && <div className="move-progress" role="status">
+        <p>{movePhaseLabel(moveProgress.phase, moveProgress.ratio)}</p>
+        {moveProgress.phase === 'uploading' && Number.isFinite(moveProgress.ratio) && (
+          <progress max={1} value={Math.max(0, Math.min(1, moveProgress.ratio))} />
+        )}
+      </div>}
+      {moveError && <p role="alert" className="error">{moveError}</p>}
+      <button className="primary" disabled={busy || !moveTarget} onClick={async () => {
+        setBusy(true); setMoveError(''); setNotice(''); setMoveProgress({ phase: 'reading', ratio: null });
+        try {
+          await moveExerciseVideo(record.id, moveTarget, {
+            onProgress: progress => setMoveProgress(progress),
+          });
+          const toId = moveTarget;
+          const text = `Video verschoben: ${nameOf(record.id)} → ${nameOf(toId)}`;
+          setMoveOpen(false); setMoveProgress(null);
+          onFlash?.({ kind: 'ok', text });
+          onMoved?.(toId);
+        } catch (error) {
+          setMoveError(problem(error));
+          setMoveProgress(null);
+        } finally {
+          setBusy(false);
+        }
+      }}>{busy ? 'Verschiebe …' : 'Jetzt verschieben'}</button>
+      <button disabled={busy} onClick={() => { setMoveOpen(false); setMoveError(''); setMoveProgress(null); }}>Abbrechen</button>
+    </div>}
     {confirmDelete && <div className="confirmation">
       <p>Dein Video und die Zuordnung zu dieser Übung entfernen? Danach läuft wieder das Standardvideo.</p>
       <button className="danger" disabled={busy} onClick={() => change(() => deleteExerciseVideo(record.id), 'Video entfernt.')}>Video endgültig entfernen</button>
@@ -126,6 +222,17 @@ function Inspector({ record, user, teamManager, Editor }) {
     {notice && <p role="status">{notice}</p>}
     <p className="muted small">Freigeben ändert den Prüfstatus. Es behebt keine Lade- oder Verbindungsfehler auf anderen Geräten.</p>
   </aside>;
+}
+
+function matchesFilters(id, record, query, filter, userUid) {
+  const haystack = `${nameOf(id)} ${id} ${record?.uploaderUid || ''}`.toLowerCase();
+  if (!haystack.includes(query.toLowerCase())) return false;
+  if (filter === 'all') return true;
+  if (filter === 'missing') return !record;
+  if (!record) return false;
+  if (filter === 'invalid') return !record.valid;
+  if (filter === 'mine') return record.uploaderUid === userUid;
+  return record.status === filter;
 }
 
 export function VideoControlPanel() {
@@ -138,10 +245,13 @@ export function VideoControlPanel() {
   const [retry, setRetry] = useState(0);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
-  const [selected, setSelected] = useState('bent_knee_windshield_wipers');
+  const [dayFilter, setDayFilter] = useState('all');
+  const [dayOpen, setDayOpen] = useState({});
+  const [selected, setSelected] = useState('hands_back_tucks');
   const [uploadId, setUploadId] = useState('');
   const [source, setSource] = useState(null);
   const [shared, setShared] = useState(null);
+  const [flash, setFlash] = useState(null);
   const touch = useTouchLayout();
   const Editor = touch ? ExerciseClipEditor : ProClipEditor;
   useEffect(() => { takeSharedVideo().then(file => { if (file) setShared(file); }).catch(() => {}); }, []);
@@ -151,7 +261,7 @@ export function VideoControlPanel() {
     document.querySelector('.upload')?.scrollIntoView({ behavior: 'smooth' });
   }, [session.user, shared]);
   useEffect(() => watchPhotoUser(user => {
-    setSession({ ready: true, user }); setRecords([]); setSource(null); setUploadId('');
+    setSession({ ready: true, user }); setRecords([]); setSource(null); setUploadId(''); setDayOpen({}); setFlash(null);
   }, err => { setError(problem(err)); setSession({ ready: true, user: null }); }), []);
   useEffect(() => {
     setTeamManager(false);
@@ -165,11 +275,43 @@ export function VideoControlPanel() {
     }, err => { if (active) { setError(problem(err)); setLoading(false); } });
     return () => { active = false; stop(); };
   }, [session.user, retry]);
-  const videos = records.filter(record => {
-    const matches = `${nameOf(record.id)} ${record.id} ${record.uploaderUid}`.toLowerCase().includes(query.toLowerCase());
-    return matches && (filter === 'all' || (filter === 'invalid' ? !record.valid : filter === 'mine' ? record.uploaderUid === session.user?.uid : record.status === filter));
-  }).sort((a, b) => nameOf(a.id).localeCompare(nameOf(b.id)));
-  const record = videos.find(item => item.id === selected) || videos[0];
+
+  const byId = new Map(records.map(item => [item.id, item]));
+  const daySections = PROGRAM_DAYS
+    .filter(section => dayFilter === 'all' || section.day === Number(dayFilter))
+    .map(section => ({
+      ...section,
+      rows: section.exerciseIds
+        .filter(id => matchesFilters(id, byId.get(id), query, filter, session.user?.uid))
+        .map(id => ({ id, record: byId.get(id) || null })),
+    }))
+    .filter(section => section.rows.length > 0);
+
+  const visibleIds = daySections.flatMap(section => section.rows.map(row => row.id));
+  const selectedId = visibleIds.includes(selected) ? selected : visibleIds[0] || '';
+  const record = selectedId ? byId.get(selectedId) || null : null;
+  const withVideo = records.length;
+  const visibleWithVideo = daySections.reduce((count, section) => count + section.rows.filter(row => row.record).length, 0);
+  const freeTargets = PROGRAM_DAYS.map(section => ({
+    ...section,
+    exerciseIds: section.exerciseIds.filter(id => id !== selectedId && !byId.has(id)),
+  })).filter(section => section.exerciseIds.length > 0);
+
+  function selectExercise(id) {
+    setSelected(id);
+    if (!byId.get(id)) setUploadId(id);
+  }
+
+  function isDayOpen(day, rows) {
+    if (dayFilter !== 'all' && Number(dayFilter) === day) return true;
+    if (Object.hasOwn(dayOpen, day)) return dayOpen[day];
+    return dayDefaultOpen(rows);
+  }
+
+  function toggleDay(day, rows) {
+    setDayOpen(current => ({ ...current, [day]: !isDayOpen(day, rows) }));
+  }
+
   return <main>
     <header><div><h1><Video size={27} /> Video-Control</h1><p>6Pack · Übungsvideos verwalten</p></div>
       <a href="https://vos-6pack.web.app" target="_blank" rel="noreferrer">Standalone-App öffnen <ExternalLink size={14} /></a>
@@ -180,26 +322,82 @@ export function VideoControlPanel() {
       </section>
       <div className="toolbar">
         <label className="search">Suche<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Übung, ID oder Konto" /></label>
-        <label>Auswahl<select value={filter} onChange={event => setFilter(event.target.value)}><option value="all">Alle Videos</option><option value="pending">Ausstehend</option><option value="approved">Freigegeben</option><option value="mine">Meine Videos</option><option value="invalid">Ungültige Zuordnung</option></select></label>
+        <label>Tag<select value={dayFilter} onChange={event => setDayFilter(event.target.value)}>
+          <option value="all">Alle Tage</option>
+          {PROGRAM_DAYS.map(({ day, week }) => <option key={day} value={day}>{dayLabel(day, week)}</option>)}
+        </select></label>
+        <label>Status<select value={filter} onChange={event => setFilter(event.target.value)}>
+          <option value="all">Alle Übungen</option>
+          <option value="missing">Ohne Video</option>
+          <option value="pending">Ausstehend</option>
+          <option value="approved">Freigegeben</option>
+          <option value="mine">Meine Videos</option>
+          <option value="invalid">Ungültige Zuordnung</option>
+        </select></label>
         <button onClick={() => setRetry(value => value + 1)}><RefreshCw size={16} /> Aktualisieren</button>
       </div>
-      <p className="sync" role="status">{loading ? 'Videoliste wird geladen …' : `${videos.length} von ${records.length} Videos · ${fromCache ? 'Lokaler Cache · Serverbestätigung steht aus' : 'Live mit Firebase verbunden'}`}</p>
+      <p className="sync" role="status">{loading ? 'Videoliste wird geladen …' : `${visibleWithVideo}/${withVideo} Videos sichtbar · ${visibleIds.length} Übungen · ${fromCache ? 'Lokaler Cache · Serverbestätigung steht aus' : 'Live mit Firebase verbunden'}`}</p>
       {error && <p role="alert" className="error">{error}</p>}
+      {flash && <div className={`flash ${flash.kind === 'err' ? 'err' : 'ok'}`} role="status">
+        <p>{flash.text}</p>
+        <button type="button" onClick={() => setFlash(null)} aria-label="Meldung schließen">Schließen</button>
+      </div>}
       <div className="workspace">
-        <section aria-label="Videoliste" className="list">
-          {videos.length ? <table><thead><tr><th>Übung</th><th>Status</th><th>Dauer</th></tr></thead><tbody>{videos.map(item => <tr key={item.id} data-selected={item.id === record?.id}>
-            <td><button className="row-link" aria-pressed={item.id === record?.id} onClick={() => setSelected(item.id)}>{nameOf(item.id)}<small>{item.uploaderUid === session.user.uid ? 'Dein Video' : 'Teamvideo'} · {(Number(item.sizeBytes || 0) / 1048576).toFixed(1)} MiB</small></button></td>
-            <td><span className={`badge ${!item.valid ? 'invalid' : item.status}`}>{!item.valid ? 'Ungültig' : item.status === 'approved' ? 'Freigegeben' : 'Ausstehend'}</span></td>
-            <td>{Number(item.duration || 0).toFixed(1)} s</td>
-          </tr>)}</tbody></table> : !loading && <p className="empty">{records.length ? 'Keine Videos für diese Suche. Filter ändern oder Suche leeren.' : 'Noch keine Videos vorhanden. Unten eine Übung wählen und den ersten Clip hochladen.'}</p>}
+        <section aria-label="Übungen nach Tag" className="list">
+          {daySections.length ? daySections.map(section => {
+            const open = isDayOpen(section.day, section.rows);
+            const withClip = section.rows.filter(row => row.record).length;
+            const pending = section.rows.filter(row => row.record && (row.record.status === 'pending' || !row.record.valid)).length;
+            return <div key={section.day} className="day-block" data-open={open}>
+              <h3 className="day-heading">
+                <button type="button" className="day-toggle" aria-expanded={open} onClick={() => toggleDay(section.day, section.rows)}>
+                  <ChevronDown size={18} className="day-chevron" aria-hidden />
+                  <span>{dayLabel(section.day, section.week)}</span>
+                </button>
+                <small>{withClip}/{section.rows.length} mit Video{pending ? ` · ${pending} ausstehend` : ''}</small>
+              </h3>
+              {open && <table><thead><tr><th>Übung</th><th>Status</th><th>Dauer</th></tr></thead>
+                <tbody>{section.rows.map(row => <tr key={`${section.day}:${row.id}`} data-selected={row.id === selectedId}>
+                  <td><button className="row-link" aria-pressed={row.id === selectedId} onClick={() => selectExercise(row.id)}>
+                    {nameOf(row.id)}
+                    <small>{row.record
+                      ? `${row.record.uploaderUid === session.user.uid ? 'Dein Video' : 'Teamvideo'} · ${(Number(row.record.sizeBytes || 0) / 1048576).toFixed(1)} MiB`
+                      : 'Noch kein Clip · Klick setzt Upload-Ziel'}</small>
+                  </button></td>
+                  <td>{statusBadge(row.record)}</td>
+                  <td>{row.record ? `${Number(row.record.duration || 0).toFixed(1)} s` : '—'}</td>
+                </tr>)}</tbody>
+              </table>}
+            </div>;
+          }) : !loading && <p className="empty">{withVideo || query || filter !== 'all' || dayFilter !== 'all'
+            ? 'Keine Übungen für diese Suche. Filter ändern oder Suche leeren.'
+            : 'Programm-Tage fehlen in den Daten.'}</p>}
         </section>
-        {record && <Inspector key={`${session.user.uid}:${record.id}`} record={record} user={session.user} teamManager={teamManager} Editor={Editor} />}
+        {record
+          ? <Inspector key={`${session.user.uid}:${record.id}`} record={record} user={session.user} teamManager={teamManager}
+            Editor={Editor} freeTargets={freeTargets} onMoved={selectExercise} onFlash={setFlash} />
+          : selectedId && <aside className="inspector" aria-label="Kein Video">
+            <h2>{nameOf(selectedId)}</h2>
+            <p className="muted">{selectedId}</p>
+            {flash?.kind === 'ok'
+              ? <p role="status">Zuordnung wird übernommen. Sobald Firebase bestätigt, erscheint das Video hier.</p>
+              : <p>Für diese Übung liegt noch kein Cloud-Video. Unten als Ziel wählen und den ersten Clip hochladen.</p>}
+            <button className="primary" onClick={() => {
+              setUploadId(selectedId);
+              document.querySelector('.upload')?.scrollIntoView({ behavior: 'smooth' });
+            }}>Zum Upload</button>
+          </aside>}
       </div>
       <section className="upload"><h2>Video hochladen oder ersetzen</h2>
         {shared && source?.file === shared && <p role="status" className="shared">Geteiltes Video bereit: {shared.name}. Zielübung wählen, dann „Weiteren Clip schneiden“.</p>}
-        <label>Zielübung<select value={uploadId} onChange={event => setUploadId(event.target.value)}><option value="">Übung wählen …</option>{Object.values(SIXPACK_EXERCISE_DETAILS).sort((a,b) => a.name.localeCompare(b.name)).map(exercise => <option key={exercise.id} value={exercise.id}>{exercise.name}</option>)}</select></label>
+        <label>Zielübung<select value={uploadId} onChange={event => setUploadId(event.target.value)}>
+          <option value="">Übung wählen …</option>
+          {PROGRAM_DAYS.map(({ day, week, exerciseIds }) => <optgroup key={day} label={dayLabel(day, week)}>
+            {exerciseIds.map(id => <option key={`${day}:${id}`} value={id}>{nameOf(id)}</option>)}
+          </optgroup>)}
+        </select></label>
         {uploadId && <ExerciseVideoUpload key={`${session.user.uid}:${uploadId}`} exerciseId={uploadId} exerciseName={nameOf(uploadId)} signedIn
-          ownership={records.some(item => item.id === uploadId) ? records.find(item => item.id === uploadId).uploaderUid === session.user.uid ? 'mine' : 'other' : 'none'}
+          ownership={byId.has(uploadId) ? byId.get(uploadId).uploaderUid === session.user.uid ? 'mine' : 'other' : 'none'}
           onUpload={uploadExerciseVideo} onDelete={deleteExerciseVideo} Editor={Editor} exactCut videoSource={source} onVideoSourceChange={setSource} />}
       </section>
     </>}

@@ -26,12 +26,13 @@ globalThis.__videoControlTest = {
   setVideoClip: async (record, start, end) => { calls.push(['clip', record.id, start, end]); },
   setVideoStatus: async (id, status) => { calls.push(['status', id, status]); },
   deleteExerciseVideo: async id => { calls.push(['delete', id]); },
+  moveExerciseVideo: async (fromId, toId) => { calls.push(['move', fromId, toId]); },
   uploadExerciseVideo: () => { throw new Error('No real uploads in tests'); },
 };
 const modules = {
   '../photoAuth.js': ['watchPhotoUser', 'loginGoogle', 'loginEmail', 'logoutPhotos'],
   './cloud.js': ['canManageTeam', 'watchVideos', 'videoUrl', 'setVideoStatus', 'setVideoClip'],
-  '../exerciseVideoCloud.js': ['deleteExerciseVideo', 'uploadExerciseVideo'],
+  '../exerciseVideoCloud.js': ['deleteExerciseVideo', 'moveExerciseVideo', 'uploadExerciseVideo'],
 };
 const output = await build({ entryPoints: ['video-control/main.jsx'], bundle: true, write: false, platform: 'node', format: 'cjs', packages: 'external', jsx: 'automatic', loader: { '.css': 'empty' }, plugins: [{ name: 'isolated-firebase', setup(builder) {
   builder.onResolve({ filter: /photoAuth\.js$|\.\/cloud\.js$|exerciseVideoCloud\.js$/ }, args => ({ path: args.path, namespace: 'fake' }));
@@ -50,6 +51,19 @@ assert.match(text(), /Mit deinem 6Pack-Konto anmelden/);
 assert.doesNotMatch(text(), /owner/);
 await act(async () => authListener({ uid: 'owner', email: 'test@example.invalid' }));
 assert.match(text(), /Live mit Firebase verbunden/);
+assert.match(text(), /Tag 1 · Woche 1/);
+assert.match(text(), /Tag 2 · Woche 1/);
+const dayToggles = [...document.querySelectorAll('.day-toggle')];
+const day1 = dayToggles.find(button => button.textContent.includes('Tag 1'));
+const day2 = dayToggles.find(button => button.textContent.includes('Tag 2'));
+assert.equal(day1.getAttribute('aria-expanded'), 'false', 'Day without videos starts collapsed');
+assert.equal(day2.getAttribute('aria-expanded'), 'true', 'Day with pending videos starts expanded');
+assert.equal([...document.querySelectorAll('.row-link')].some(button => button.textContent.includes('Hands Back Tucks')), false);
+const ownerButton = [...document.querySelectorAll('.row-link')].find(button => button.textContent.includes('Bent Knee Windshield Wipers'));
+assert.ok(ownerButton, 'Pending day must list Bent Knee Windshield Wipers');
+// Nur freigegebene Clips (Jackknifes am selben Tag wie pending) bleiben in der offenen Liste sichtbar.
+assert.ok([...document.querySelectorAll('.row-link')].some(button => button.textContent.includes('Jackknifes')));
+await act(async () => ownerButton.click());
 assert.match(text(), /Bent Knee Windshield Wipers/);
 assert.equal(document.querySelector('video').getAttribute('src'), 'https://example.invalid/bent_knee_windshield_wipers.mp4');
 assert.match(text(), /auch bei „pending“/);
@@ -63,6 +77,22 @@ await click('Entfernen …');
 assert.equal(calls.some(call => Array.isArray(call) && call[0] === 'delete'), false, 'Opening confirmation must not delete');
 await click('Behalten');
 assert.equal(calls.some(call => Array.isArray(call) && call[0] === 'delete'), false);
+await click('Verschieben …');
+assert.match(text(), /Video einer anderen Übung zuordnen/);
+const moveSelect = document.querySelector('.confirmation.move select');
+assert.ok(moveSelect, 'Move target select missing');
+assert.equal([...moveSelect.options].some(option => option.value === 'bent_knee_windshield_wipers'), false, 'Source must not be a move target');
+assert.equal([...moveSelect.options].some(option => option.value === 'jackknifes'), false, 'Occupied exercise must not be a move target');
+assert.ok([...moveSelect.options].some(option => option.value === 'hands_back_tucks'), 'Free exercise must be selectable');
+await act(async () => {
+  moveSelect.value = 'hands_back_tucks';
+  moveSelect.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+});
+await click('Jetzt verschieben');
+assert.deepEqual(calls.at(-1), ['move', 'bent_knee_windshield_wipers', 'hands_back_tucks']);
+assert.match(text(), /Hands Back Tucks/);
+assert.match(document.querySelector('.flash.ok')?.textContent || '', /Video verschoben:.*Hands Back Tucks/);
+assert.match(text(), /Zuordnung wird übernommen/);
 const teamButton = [...document.querySelectorAll('.row-link')].find(button => button.textContent.includes('Jackknifes'));
 assert.ok(teamButton);
 await act(async () => teamButton.click());
@@ -75,12 +105,21 @@ assert.match(document.querySelector('[role="alert"]').textContent, /Zugriff verw
 await act(async () => snapshotError({ code: 'permission-denied' }));
 assert.match(text(), /Zugriff verweigert/);
 await act(async () => snapshots([], { fromCache: false }));
-assert.match(text(), /Noch keine Videos vorhanden/);
+assert.match(text(), /Tag 1 · Woche 1/);
+assert.equal(document.querySelector('.day-toggle[aria-expanded="true"]'), null, 'Days without videos collapse');
+assert.equal([...document.querySelectorAll('.row-link')].length, 0);
+const closedDay1 = [...document.querySelectorAll('.day-toggle')].find(button => button.textContent.includes('Tag 1'));
+await act(async () => closedDay1.click());
+assert.equal(closedDay1.getAttribute('aria-expanded'), 'true');
+assert.match(text(), /Hands Back Tucks/);
+assert.match(text(), /Noch kein Clip/);
+const daySelect = document.querySelector('label select');
+assert.ok([...daySelect.options].some(option => option.textContent.includes('Tag 1')));
 await click('Abmelden');
 assert.match(text(), /Mit deinem 6Pack-Konto anmelden/);
 assert.doesNotMatch(text(), /test@example.invalid/);
 assert.ok(calls.includes('unsubscribe'));
-console.log('Video-Control: login gate, live list, preview, approval, delete confirmation, owner boundary, errors, empty state and logout passed.');
+console.log('Video-Control: login gate, collapsible days, preview, approval, move, delete confirmation, owner boundary, errors, empty videos and logout passed.');
 
 await import('./test-video-control-cloud.mjs');
 await import('./test-video-timeline.mjs');

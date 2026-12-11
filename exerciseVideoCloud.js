@@ -4,7 +4,7 @@
 import { getApps } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { collection, deleteDoc, doc, getDoc, getFirestore, onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore';
-import { deleteObject, getDownloadURL, getStorage, ref, uploadBytesResumable } from 'firebase/storage';
+import { deleteObject, getBlob, getDownloadURL, getStorage, ref, uploadBytesResumable } from 'firebase/storage';
 import { resolveVideoDownloadUrl } from './videoCache.js';
 import { config } from './firebaseConfig.js';
 import {
@@ -13,8 +13,10 @@ import {
   contentTypeForFile,
   exerciseVideoStoragePath,
   mapDeleteError,
+  mapMoveError,
   mapUploadError,
   parseExerciseVideoRecord,
+  planExerciseVideoMove,
 } from './exerciseVideo.js';
 
 const BUCKET = `gs://${config.storageBucket}`;
@@ -160,6 +162,97 @@ export function uploadExerciseVideo({
       try { task?.cancel(); } catch { /* Der Task ist schon fertig. */ }
     },
   };
+}
+
+// Verschiebt die eigene Zuordnung auf eine freie Zielübung: Storage kopieren,
+// neues Dokument anlegen, Quelle löschen. Status und Ausschnitt bleiben.
+// onProgress({ phase, ratio }): reading | uploading | saving | cleaning.
+export async function moveExerciseVideo(fromId, toId, { onProgress } = {}) {
+  const report = (phase, ratio = null) => {
+    try { onProgress?.({ phase, ratio }); } catch { /* UI-Callback darf den Move nicht abbrechen. */ }
+  };
+  try {
+    const live = services();
+    if (!live) {
+      const error = new Error('Firebase ist in dieser Ansicht nicht bereit.');
+      error.code = 'storage/unauthenticated';
+      throw error;
+    }
+    if (live.auth.authStateReady) await live.auth.authStateReady();
+    const uid = live.auth.currentUser?.uid;
+    if (!uid) {
+      const error = new Error('Bitte anmelden und erneut versuchen.');
+      error.code = 'storage/unauthenticated';
+      throw error;
+    }
+    const plan = planExerciseVideoMove({ fromId, toId });
+    if (!plan.ok) {
+      const error = new Error(plan.error);
+      error.code = 'exercise-video/invalid';
+      throw error;
+    }
+    report('reading');
+    const fromRef = doc(live.db, EXERCISE_VIDEO_COLLECTION, fromId);
+    const toRef = doc(live.db, EXERCISE_VIDEO_COLLECTION, toId);
+    const [fromSnap, toSnap] = await Promise.all([getDoc(fromRef), getDoc(toRef)]);
+    if (!fromSnap.exists()) {
+      const error = new Error('Quellvideo fehlt.');
+      error.code = 'exercise-video/missing';
+      throw error;
+    }
+    const data = fromSnap.data();
+    if (data?.uploaderUid !== uid) {
+      const error = new Error('Dieses Video gehört einem anderen Konto.');
+      error.code = 'exercise-video/taken';
+      throw error;
+    }
+    if (toSnap.exists()) {
+      const error = new Error('Zielübung hat schon ein Video.');
+      error.code = 'exercise-video/target-taken';
+      throw error;
+    }
+    const storagePath = exerciseVideoStoragePath(toId, uid);
+    const built = buildExerciseVideoRecord({
+      exerciseId: toId,
+      storagePath,
+      uploaderUid: uid,
+      contentType: data.contentType,
+      sizeBytes: data.sizeBytes,
+      durationSeconds: data.duration,
+      clipStart: data.clipStart,
+      clipEnd: data.clipEnd,
+      status: data.status || 'pending',
+    });
+    if (!built.ok) {
+      const error = new Error(built.error);
+      error.code = 'exercise-video/invalid';
+      throw error;
+    }
+    const blob = await getBlob(ref(live.storage, data.storagePath));
+    report('uploading', 0);
+    const task = uploadBytesResumable(ref(live.storage, storagePath), blob, {
+      contentType: built.data.contentType,
+      customMetadata: { uploaderUid: uid },
+    });
+    await waitForTask(task, progress => report('uploading', progress.ratio));
+    report('saving');
+    try {
+      await setDoc(toRef, { ...built.data, createdAt: serverTimestamp() });
+    } catch (error) {
+      await deleteObject(task.snapshot.ref).catch(() => {});
+      throw error;
+    }
+    report('cleaning');
+    await deleteDoc(fromRef);
+    await deleteObject(ref(live.storage, data.storagePath)).catch((error) => {
+      if (error?.code !== 'storage/object-not-found') throw error;
+    });
+    return { fromId, toId };
+  } catch (error) {
+    const wrapped = new Error(mapMoveError(error));
+    wrapped.code = error?.code || 'exercise-video/failed';
+    throw wrapped;
+  }
 }
 
 // Entfernt die eigene Zuordnung und die Datei. Erst das Dokument, damit

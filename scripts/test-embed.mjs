@@ -8,6 +8,7 @@ import * as exerciseMedia from '../exerciseMedia.js';
 import * as exerciseVideo from '../exerciseVideo.js';
 import * as programSync from '../programSync.js';
 import * as reminder from '../reminder.js';
+import * as workoutEquipment from '../workoutEquipment.js';
 
 const mutations = [];
 const location = {
@@ -212,7 +213,7 @@ async function compile(file, requireExtra = {}) {
   const module = { exports: {} };
   const sandbox = {
     module, exports: module.exports, h, Fragment: 'fragment', window, document, history, location, URL, URLSearchParams, console, Notification: { permission: 'default' },
-    require: name => requireExtra[name] || (name === 'react' ? React : name === 'react-dom' ? { createPortal } : name === './sixpackData.js' ? data : name === './exerciseMedia.js' ? exerciseMedia : name === './exerciseVideo.js' ? exerciseVideo : name === './programSync.js' ? programSync : name === './reminder.js' ? reminder : name === './push.js' ? pushModule : name === './videoCache.js' ? { cacheVideos: () => Promise.resolve(), getCachedVideoBlobUrl: async () => null, isCacheableVideo: () => false } : moduleStub()),
+    require: name => requireExtra[name] || (name === 'react' ? React : name === 'react-dom' ? { createPortal } : name === './sixpackData.js' ? data : name === './exerciseMedia.js' ? exerciseMedia : name === './exerciseVideo.js' ? exerciseVideo : name === './programSync.js' ? programSync : name === './reminder.js' ? reminder : name === './workoutEquipment.js' ? workoutEquipment : name === './push.js' ? pushModule : name === './videoCache.js' ? { cacheVideos: () => Promise.resolve(), getCachedVideoBlobUrl: async () => null, isCacheableVideo: () => false } : moduleStub()),
   };
   vm.runInNewContext(code, sandbox);
   return module.exports;
@@ -248,10 +249,21 @@ function clickLabel(tree, label) {
 
 test('screenFromRoute reads shell paths', () => {
   const route = value => JSON.parse(JSON.stringify(app.screenFromRoute(value)));
-  assert.deepEqual(route(''), { screen: 'home', day: null, skillId: null, routeKind: 'home' });
-  assert.deepEqual(route('track'), { screen: 'track', day: null, skillId: null, routeKind: 'track' });
-  assert.deepEqual(route('skills/planche'), { screen: 'learn', day: null, skillId: 'planche', routeKind: 'skills' });
+  assert.equal(route('').routeKind, 'home');
+  assert.equal(route('track').routeKind, 'track');
+  assert.equal(route('track/3').week, 3);
+  assert.deepEqual(
+    { screen: route('skills/planche').screen, skillId: route('skills/planche').skillId, routeKind: route('skills/planche').routeKind },
+    { screen: 'learn', skillId: 'planche', routeKind: 'skills' },
+  );
   assert.equal(route('day/4').day, 4);
+  assert.equal(route('day/4/exercise/hands_back_tucks').exerciseId, 'hands_back_tucks');
+  assert.equal(route('day/4/exercise/hands_back_tucks').returnScreen, 'day');
+  assert.equal(route('learn/note/abc').noteId, 'abc');
+  assert.equal(route('shuffle/exercise/v_ups').returnScreen, 'shuffle');
+  assert.equal(app.routeFromState({ screen: 'track', trackWeek: 2 }), 'track/2');
+  assert.equal(app.routeFromState({ screen: 'day', viewDay: 5 }), 'day/5');
+  assert.equal(app.routeFromState({ screen: 'exercise', viewDay: 5, viewExerciseId: 'v_ups', exerciseReturnScreen: 'day' }), 'day/5/exercise/v_ups');
 });
 
 test('embed leaves document, theme-color and hash alone; Eat calls onNavigate(fuel)', () => {

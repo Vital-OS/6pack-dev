@@ -41,8 +41,8 @@ export default function CalendarReminderSettings({ uid }) {
   return <div className="px-4 py-4" style={{ background: '#111', borderTop: '1px solid #333' }}>
     <h2 className="text-sm font-bold text-white">Google Kalender · Fitness</h2>
     <p className="pt-2 text-[11px]" style={{ color: 'var(--dim)' }}>
-      Genau ein kommender Workout-Termin in deinem vorhandenen Kalender „Fitness“.
-      Nach jedem abgeschlossenen Workout wird er auf das nächste Training verschoben; Ruhetage werden übersprungen.
+      Genau ein kommender Workout-Termin im Kalender „Fitness“. Fehlt er, legt 6Pack ihn beim Verbinden an.
+      Nach jedem abgeschlossenen Workout wird der Termin auf das nächste Training verschoben; Ruhetage werden übersprungen.
       Die Uhrzeit oben gilt auch für den Kalender, unabhängig vom Push-Schalter.
     </p>
     {!loggedIn && <p className="pt-2 text-[11px]">Bitte mit deinem Google-Konto anmelden.</p>}

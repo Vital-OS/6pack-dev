@@ -1,0 +1,29 @@
+[
+  {
+    "origin": [
+      "http://localhost:9150",
+      "http://127.0.0.1:9150",
+      "http://localhost:5173",
+      "http://127.0.0.1:5173",
+      "https://ideapad.tail7a15d6.ts.net:8443",
+      "https://ideapad.tail7a15d6.ts.net",
+      "https://vos-6pack.web.app",
+      "https://vos-6pack.firebaseapp.com",
+      "https://fitness-aos.web.app",
+      "https://fitness-aos.firebaseapp.com",
+      "https://vitalos.web.app",
+      "https://vitalos.firebaseapp.com"
+    ],
+    "method": ["GET", "HEAD", "PUT", "POST", "DELETE", "OPTIONS"],
+    "responseHeader": [
+      "Content-Type",
+      "Content-Length",
+      "Content-Range",
+      "Accept-Ranges",
+      "Authorization",
+      "x-goog-resumable",
+      "x-firebase-storage-download-tokens"
+    ],
+    "maxAgeSeconds": 3600
+  }
+]

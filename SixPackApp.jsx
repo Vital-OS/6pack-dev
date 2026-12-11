@@ -118,29 +118,78 @@ function normalizeRoute(value) {
   return String(value ?? '').replace(/^\/+|\/+$/g, '');
 }
 
-// Route der Shell: '' | 'skills' | 'skills/<skillId>' | bestehende Screens.
-// 'skills/…' bleibt in der Learn-Liste; die Shell zeigt den Skill selbst.
-const PUBLISHED_SCREENS = new Set(['settings', 'track', 'learn', 'favorites', 'selfies', 'shuffle']);
-const ROUTE_SCREENS = new Set([...PUBLISHED_SCREENS, 'eat', 'day', 'exercise', 'note', 'runner']);
+// Route der Shell / Standalone-Hash:
+// '' | track | track/<week> | day/<n> | day/<n>/exercise/<id>
+// learn | learn/exercise/<id> | learn/note/<id>
+// shuffle[/exercise/<id>] | favorites[/exercise/<id>]
+// settings | selfies | eat | skills[/<skillId>]
+// Runner bleibt absichtlich ohne Hash (kein Reload mitten im Workout).
+const PUBLISHED_SCREENS = new Set(['settings', 'track', 'learn', 'favorites', 'selfies', 'shuffle', 'eat']);
+const EMPTY_ROUTE = {
+  screen: 'home', day: null, week: null, skillId: null, exerciseId: null, noteId: null, routeKind: 'home', returnScreen: null,
+};
+
+function positiveInt(value) {
+  const n = Number(value);
+  return Number.isInteger(n) && n > 0 ? n : null;
+}
 
 export function screenFromRoute(route) {
   const path = normalizeRoute(route);
-  if (!path) return { screen: 'home', day: null, skillId: null, routeKind: 'home' };
-  const [head, ...rest] = path.split('/');
+  if (!path) return { ...EMPTY_ROUTE };
+  const parts = path.split('/').filter(Boolean);
+  const [head, a, b, c] = parts;
+
   if (head === 'skills') {
-    return { screen: 'learn', day: null, skillId: rest.join('/') || null, routeKind: 'skills' };
+    return { ...EMPTY_ROUTE, screen: 'learn', skillId: parts.slice(1).join('/') || null, routeKind: 'skills' };
+  }
+  if (head === 'track') {
+    const week = a ? positiveInt(a) : null;
+    return { ...EMPTY_ROUTE, screen: 'track', week: week && week <= PROGRAM_WEEKS ? week : null, routeKind: 'track' };
   }
   if (head === 'day') {
-    const day = Number(rest[0]);
-    return { screen: 'day', day: Number.isInteger(day) && day > 0 ? day : null, skillId: null, routeKind: 'day' };
+    const day = positiveInt(a);
+    if (b === 'exercise' && c) {
+      return { ...EMPTY_ROUTE, screen: 'exercise', day, exerciseId: c, routeKind: 'exercise', returnScreen: 'day' };
+    }
+    return { ...EMPTY_ROUTE, screen: 'day', day, routeKind: 'day' };
   }
-  if (ROUTE_SCREENS.has(head)) return { screen: head, day: null, skillId: null, routeKind: head };
-  return { screen: 'home', day: null, skillId: null, routeKind: 'home' };
+  if (head === 'learn' && a === 'note' && b) {
+    return { ...EMPTY_ROUTE, screen: 'note', noteId: b, routeKind: 'note', returnScreen: 'learn' };
+  }
+  if ((head === 'learn' || head === 'shuffle' || head === 'favorites') && a === 'exercise' && b) {
+    return { ...EMPTY_ROUTE, screen: 'exercise', exerciseId: b, routeKind: 'exercise', returnScreen: head };
+  }
+  if (head === 'exercise' && a) {
+    return { ...EMPTY_ROUTE, screen: 'exercise', exerciseId: a, routeKind: 'exercise', returnScreen: 'learn' };
+  }
+  if (head === 'note' && a) {
+    return { ...EMPTY_ROUTE, screen: 'note', noteId: a, routeKind: 'note', returnScreen: 'learn' };
+  }
+  if (PUBLISHED_SCREENS.has(head) && !a) {
+    return { ...EMPTY_ROUTE, screen: head, routeKind: head };
+  }
+  return { ...EMPTY_ROUTE };
 }
 
 function initialEmbeddedScreen(route) {
   const parsed = screenFromRoute(route);
   return parsed.routeKind === 'skills' ? 'learn' : parsed.screen;
+}
+
+export function routeFromState({ screen, viewDay, trackWeek, viewExerciseId, viewNoteId, exerciseReturnScreen }) {
+  if (screen === 'home' || screen === 'runner') return '';
+  if (screen === 'track') return trackWeek ? `track/${trackWeek}` : 'track';
+  if (screen === 'day' && viewDay) return `day/${viewDay}`;
+  if (screen === 'exercise' && viewExerciseId) {
+    const from = exerciseReturnScreen || 'learn';
+    if (from === 'day' && viewDay) return `day/${viewDay}/exercise/${viewExerciseId}`;
+    if (from === 'learn' || from === 'shuffle' || from === 'favorites') return `${from}/exercise/${viewExerciseId}`;
+    return `exercise/${viewExerciseId}`;
+  }
+  if (screen === 'note' && viewNoteId) return `learn/note/${viewNoteId}`;
+  if (PUBLISHED_SCREENS.has(screen)) return screen;
+  return '';
 }
 
 function dayInWeek(day) {
@@ -705,9 +754,27 @@ function SettingsScreen({ uid, reminder, onChange, onBack, enablePush, pushState
   );
 }
 
-function TrackScreen({ program, onBack, onOpenDay }) {
-  const [week, setWeek] = useState(weekOf(program.currentDay));
-  const days = Array.from({ length: DAYS_PER_WEEK }, (_, i) => (week - 1) * DAYS_PER_WEEK + i + 1);
+function dayTrackStatus(program, day) {
+  const rest = isRestDay(day);
+  const done = program.completedDays?.includes(day);
+  const current = day === program.currentDay;
+  if (rest) return { rest: true, done: false, current, label: storeText('Rest', 'Ruhetag'), tone: 'rest' };
+  if (done) return { rest: false, done: true, current, label: storeText('Done', 'Erledigt'), tone: 'done' };
+  if (current) return { rest: false, done: false, current: true, label: storeText('Today', 'Aktuell'), tone: 'current' };
+  if (day < program.currentDay) return { rest: false, done: false, current: false, label: storeText('Open', 'Offen'), tone: 'open' };
+  return { rest: false, done: false, current: false, label: storeText('Upcoming', 'Geplant'), tone: 'upcoming' };
+}
+
+function TrackScreen({ program, week, onWeekChange, onBack, onOpenDay }) {
+  const currentWeek = weekOf(program.currentDay);
+  const activeWeek = week || currentWeek;
+  const days = Array.from({ length: DAYS_PER_WEEK }, (_, i) => (activeWeek - 1) * DAYS_PER_WEEK + i + 1);
+  const trainDays = days.filter(day => !isRestDay(day));
+  const doneCount = trainDays.filter(day => program.completedDays?.includes(day)).length;
+  const weekSeconds = trainDays.reduce((sum, day) => {
+    const workout = getVerifiedWorkout(day) || program.workouts?.[day];
+    return sum + (workout?.items ? workoutTotalSeconds(workout.items) : 0);
+  }, 0);
 
   return (
     <div className="h-full overflow-y-auto">
@@ -719,34 +786,80 @@ function TrackScreen({ program, onBack, onOpenDay }) {
         <div style={{ width: 60 }} />
       </div>
 
+      <div className="px-4 py-3" style={{ background: '#0e0e0e', borderBottom: '1px solid #222' }}>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <div className="text-sm font-black text-fit-ink">{storeText(`Week ${activeWeek}`, `Woche ${activeWeek}`)}</div>
+            <div className="text-[11px] font-bold mt-0.5" style={{ color: 'var(--dim)' }}>
+              {doneCount}/{trainDays.length} {storeText('sessions', 'Einheiten')}
+              {weekSeconds ? ` · ${formatSeconds(weekSeconds)}` : ''}
+            </div>
+          </div>
+          {activeWeek !== currentWeek && (
+            <button type="button" onClick={() => onWeekChange(currentWeek)} className="text-[11px] font-bold underline" style={{ color: '#e2001a' }}>
+              {storeText('Current week', 'Aktuelle Woche')}
+            </button>
+          )}
+        </div>
+        <div className="mt-2 h-1.5 rounded-full overflow-hidden" style={{ background: '#222' }} aria-hidden>
+          <div className="h-full rounded-full" style={{ width: `${trainDays.length ? (doneCount / trainDays.length) * 100 : 0}%`, background: '#e2001a' }} />
+        </div>
+      </div>
+
       <div className="flex overflow-x-auto" style={{ background: '#0e0e0e' }}>
-        {Array.from({ length: PROGRAM_WEEKS }, (_, i) => i + 1).map(w => (
-          <button
-            key={w}
-            onClick={() => setWeek(w)}
-            className="flex-1 shrink-0 px-3 py-2.5 text-xs font-black uppercase tracking-[0.08em]"
-            style={{ color: w === week ? '#e2001a' : 'var(--dim)', borderBottom: w === week ? '2px solid #e2001a' : '2px solid transparent' }}
-          >
-            Week {w}
-          </button>
-        ))}
+        {Array.from({ length: PROGRAM_WEEKS }, (_, i) => i + 1).map(w => {
+          const weekDays = Array.from({ length: DAYS_PER_WEEK }, (_, i) => (w - 1) * DAYS_PER_WEEK + i + 1).filter(day => !isRestDay(day));
+          const weekDone = weekDays.filter(day => program.completedDays?.includes(day)).length;
+          const selected = w === activeWeek;
+          return (
+            <button
+              key={w}
+              type="button"
+              onClick={() => onWeekChange(w)}
+              className="relative flex-1 shrink-0 px-2 py-2.5 text-xs font-black uppercase tracking-[0.08em]"
+              style={{ color: selected ? '#e2001a' : 'var(--dim)', borderBottom: selected ? '2px solid #e2001a' : '2px solid transparent' }}
+              aria-current={selected ? 'true' : undefined}
+              aria-label={`Woche ${w}, ${weekDone} von ${weekDays.length} erledigt`}
+            >
+              <span className="block">W{w}</span>
+              <span className="mt-1 flex justify-center gap-0.5" aria-hidden>
+                {weekDays.map(day => (
+                  <span key={day} className="block h-1 w-1 rounded-full" style={{ background: program.completedDays?.includes(day) ? '#e2001a' : '#333' }} />
+                ))}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       <div>
         {days.map(day => {
-          const rest = isRestDay(day);
-          const current = day === program.currentDay;
+          const status = dayTrackStatus(program, day);
+          const workout = !status.rest ? (getVerifiedWorkout(day) || program.workouts?.[day]) : null;
+          const seconds = workout?.items ? workoutTotalSeconds(workout.items) : 0;
+          const doneOn = program.completedOn?.[day];
+          const bg = status.tone === 'current' ? '#e2001a' : status.tone === 'done' ? '#1a1515' : '#1a1a1a';
           return (
-            <div key={day} className="flex items-stretch" style={{ background: current ? '#e2001a' : '#1a1a1a', borderBottom: '1px solid #000' }}>
+            <div key={day} className="flex items-stretch" style={{ background: bg, borderBottom: '1px solid #000' }}>
               <button
-                onClick={() => !rest && onOpenDay(day)}
-                disabled={rest}
-                className="flex-1 px-4 py-3.5 flex items-center justify-between disabled:cursor-default"
+                type="button"
+                onClick={() => !status.rest && onOpenDay(day)}
+                disabled={status.rest}
+                className="flex-1 px-4 py-3.5 flex items-center gap-3 disabled:cursor-default text-left"
               >
-                <span className="text-sm font-bold" style={{ color: '#fff' }}>{storeText('Day', 'Tag')} {dayInWeek(day)}</span>
-                {rest ? (
-                  <span className="text-xs font-black uppercase tracking-[0.1em]" style={{ color: '#fff', opacity: 0.7 }}>{storeText('Rest', 'Ruhetag')}</span>
-                ) : null}
+                <span className="w-8 text-center text-sm font-black tabular-nums" style={{ color: '#fff' }}>{dayInWeek(day)}</span>
+                <span className="flex-1 min-w-0">
+                  <span className="block text-sm font-bold" style={{ color: '#fff' }}>
+                    {status.rest ? storeText('Rest Day', 'Ruhetag') : `${storeText('Day', 'Tag')} ${dayInWeek(day)}`}
+                  </span>
+                  <span className="block text-[11px] font-bold mt-0.5" style={{ color: status.tone === 'current' ? 'rgba(255,255,255,.85)' : 'var(--dim)' }}>
+                    {status.label}
+                    {!status.rest && seconds ? ` · ${formatSeconds(seconds)}` : ''}
+                    {doneOn ? ` · ${doneOn}` : ''}
+                  </span>
+                </span>
+                {status.done && <Check size={16} color="#fff" aria-hidden />}
+                {!status.rest && !status.done && <ChevronRight size={16} color={status.tone === 'current' ? '#fff' : '#666'} aria-hidden />}
               </button>
             </div>
           );
@@ -763,9 +876,9 @@ function DayScreen({ ownVideos = {}, day, workout, onBack, onStart, isFavorite, 
     <div className="h-full overflow-y-auto">
       <div className="px-4 py-3 flex items-center gap-3 sticky top-0 z-10" style={{ background: '#111' }}>
         <button onClick={onBack} className="text-[#e2001a] flex items-center gap-1 text-sm font-bold">
-          <ChevronLeft size={18} /> Train
+          <ChevronLeft size={18} /> {storeText('Track', 'Verlauf')}
         </button>
-        <div className="flex-1 text-center text-sm font-black text-fit-ink">Day {dayInWeek(day)}</div>
+        <div className="flex-1 text-center text-sm font-black text-fit-ink">{storeText('Day', 'Tag')} {dayInWeek(day)}</div>
         <div style={{ width: 60 }} />
       </div>
 
@@ -1734,18 +1847,20 @@ export default function SixPackPromiseCard({ onSubNav, coachingNotes = [], uid, 
     return () => window.clearTimeout(timer);
   }, [program, uid, saveRemoteProgram]);
 
-  const [screen, setScreen] = useState(() => (embedded ? initialEmbeddedScreen(route) : 'home'));
-  const [viewDay, setViewDay] = useState(() => (embedded ? screenFromRoute(route).day : null));
-  const routeMirror = useRef(embedded ? normalizeRoute(route) : '');
+  const bootRoute = screenFromRoute(route);
+  const [screen, setScreen] = useState(() => (embedded || route ? initialEmbeddedScreen(route) : 'home'));
+  const [viewDay, setViewDay] = useState(() => bootRoute.day);
+  const [trackWeek, setTrackWeek] = useState(() => bootRoute.week || weekOf(bootRoute.day || 1));
+  const routeMirror = useRef(normalizeRoute(route));
   // Store-Build ohne Push-/Offline-Erinnerung des Hosts: kein Schalter, der nur eine Fehlermeldung liefert.
   const reminderAvailable = !IS_STORE_BUILD || Boolean(enablePush || localReminders);
   const hasSettings = reminderAvailable || Boolean(setupContent);
   const [adhocWorkout, setAdhocWorkout] = useState(null);
-  const [viewExerciseId, setViewExerciseId] = useState(null);
-  const [viewExerciseItem, setViewExerciseItem] = useState(null);
-  const [exerciseReturnScreen, setExerciseReturnScreen] = useState('learn');
+  const [viewExerciseId, setViewExerciseId] = useState(() => bootRoute.exerciseId);
+  const [viewExerciseItem, setViewExerciseItem] = useState(() => (bootRoute.exerciseId ? { exerciseId: bootRoute.exerciseId } : null));
+  const [exerciseReturnScreen, setExerciseReturnScreen] = useState(() => bootRoute.returnScreen || 'learn');
   const exerciseTrigger = useRef(null);
-  const [viewNoteId, setViewNoteId] = useState(null);
+  const [viewNoteId, setViewNoteId] = useState(() => bootRoute.noteId);
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -1779,59 +1894,85 @@ export default function SixPackPromiseCard({ onSubNav, coachingNotes = [], uid, 
     return workout;
   }
 
-  function routeForScreen(next) {
-    if (next === 'home') return '';
-    if (next === 'day' && viewDay) return `day/${viewDay}`;
-    if (PUBLISHED_SCREENS.has(next)) return next;
-    return null;
-  }
-
   function publishRoute(next) {
-    if (!embedded) return;
+    // Nur Hosts mit onRouteChange (Standalone-Root / Shell-Embed) schreiben die URL.
+    // Legacy onSubNav ohne Route-Prop bleibt beim bisherigen Hash (z. B. #sixpack?skill=…).
+    if (!onRouteChange) return;
     const value = normalizeRoute(next);
     if (value === routeMirror.current) return;
     routeMirror.current = value;
-    onRouteChange?.(value);
+    onRouteChange(value);
   }
 
-  function showScreen(next, explicitRoute) {
+  function showScreen(next, explicitRoute, patch = {}) {
+    const nextDay = patch.viewDay !== undefined ? patch.viewDay : viewDay;
+    const nextWeek = patch.trackWeek !== undefined ? patch.trackWeek : trackWeek;
+    const nextExerciseId = patch.viewExerciseId !== undefined ? patch.viewExerciseId : viewExerciseId;
+    const nextNoteId = patch.viewNoteId !== undefined ? patch.viewNoteId : viewNoteId;
+    const nextReturn = patch.exerciseReturnScreen !== undefined ? patch.exerciseReturnScreen : exerciseReturnScreen;
+    if (patch.viewDay !== undefined) setViewDay(patch.viewDay);
+    if (patch.trackWeek !== undefined) setTrackWeek(patch.trackWeek);
+    if (patch.viewExerciseId !== undefined) setViewExerciseId(patch.viewExerciseId);
+    if (patch.viewExerciseItem !== undefined) setViewExerciseItem(patch.viewExerciseItem);
+    if (patch.exerciseReturnScreen !== undefined) setExerciseReturnScreen(patch.exerciseReturnScreen);
+    if (patch.viewNoteId !== undefined) setViewNoteId(patch.viewNoteId);
     setScreen(next);
-    if (!embedded) return;
-    const nextRoute = explicitRoute !== undefined ? explicitRoute : routeForScreen(next);
-    if (nextRoute === null) return;
+    if (next === 'runner') return; // kein Hash mitten im Workout
+    if (!onRouteChange && !embedded) return;
+    const nextRoute = explicitRoute !== undefined ? explicitRoute : routeFromState({
+      screen: next, viewDay: nextDay, trackWeek: nextWeek, viewExerciseId: nextExerciseId, viewNoteId: nextNoteId, exerciseReturnScreen: nextReturn,
+    });
     publishRoute(nextRoute);
   }
 
+  function applyParsedRoute(parsed) {
+    if (parsed.routeKind === 'skills') {
+      setScreen('learn');
+      return;
+    }
+    if (parsed.day) {
+      getWorkout(parsed.day);
+      setViewDay(parsed.day);
+      setTrackWeek(weekOf(parsed.day));
+      setAdhocWorkout(null);
+    }
+    if (parsed.week) setTrackWeek(parsed.week);
+    if (parsed.exerciseId) {
+      setViewExerciseId(parsed.exerciseId);
+      setViewExerciseItem({ exerciseId: parsed.exerciseId });
+      setExerciseReturnScreen(parsed.returnScreen || 'learn');
+    }
+    if (parsed.noteId) setViewNoteId(parsed.noteId);
+    if (parsed.routeKind === 'track' && !parsed.week) setTrackWeek(weekOf(program.currentDay));
+    setScreen(parsed.screen);
+  }
+
   function handleNav(id) {
-    if (embedded && id === 'eat') {
+    if (id === 'eat' && (embedded || onNavigate)) {
       onNavigate?.('fuel');
+      return;
+    }
+    if (id === 'track') {
+      const week = weekOf(program.currentDay);
+      showScreen('track', `track/${week}`, { trackWeek: week });
       return;
     }
     showScreen(id);
   }
 
   useEffect(() => {
-    if (!embedded) return undefined;
+    if (!onRouteChange && !embedded) return undefined;
     const incoming = normalizeRoute(route);
     if (incoming === routeMirror.current) return undefined;
     routeMirror.current = incoming;
-    const parsed = screenFromRoute(incoming);
-    if (parsed.routeKind === 'day' && parsed.day) {
-      getWorkout(parsed.day);
-      setViewDay(parsed.day);
-      setAdhocWorkout(null);
-      setScreen('day');
-      return undefined;
-    }
-    setScreen(parsed.routeKind === 'skills' ? 'learn' : parsed.screen);
+    applyParsedRoute(screenFromRoute(incoming));
     return undefined;
-  }, [embedded, route]);
+  }, [route, embedded, onRouteChange]);
 
   function openDay(day) {
     getWorkout(day);
-    setViewDay(day);
     setAdhocWorkout(null);
-    showScreen('day', `day/${day}`);
+    showScreen('day', `day/${day}`, { viewDay: day, trackWeek: weekOf(day) });
   }
 
   // Track-View: Antippen macht den Tag zum aktuellen und zeigt dessen Übungsliste.
@@ -1841,7 +1982,11 @@ export default function SixPackPromiseCard({ onSubNav, coachingNotes = [], uid, 
   }
 
   function goHome() {
-    showScreen('home');
+    showScreen('home', '');
+  }
+
+  function goTrack(week = trackWeek || weekOf(program.currentDay)) {
+    showScreen('track', `track/${week}`, { trackWeek: week });
   }
 
   const reminder = getReminder(program);
@@ -1937,20 +2082,23 @@ export default function SixPackPromiseCard({ onSubNav, coachingNotes = [], uid, 
     exerciseTrigger.current = trigger;
     const item = typeof value === 'string' ? { exerciseId: value } : value;
     const exercise = SIXPACK_EXERCISE_DETAILS[item.exerciseId] || Object.values(SIXPACK_EXERCISE_DETAILS).find(ex => ex.name === item.name);
-    setViewExerciseId(exercise?.id || null);
-    setViewExerciseItem(item);
-    setExerciseReturnScreen(returnScreen);
-    showScreen('exercise');
+    const id = exercise?.id || null;
+    showScreen('exercise', undefined, {
+      viewExerciseId: id,
+      viewExerciseItem: item,
+      exerciseReturnScreen: returnScreen,
+      viewDay: returnScreen === 'day' ? viewDay : viewDay,
+    });
   }
 
   function closeExercise() {
-    showScreen(exerciseReturnScreen);
+    if (exerciseReturnScreen === 'day' && viewDay) showScreen('day', `day/${viewDay}`);
+    else showScreen(exerciseReturnScreen || 'learn');
     window.requestAnimationFrame?.(() => exerciseTrigger.current?.focus?.({ preventScroll: true }));
   }
 
   function openNote(noteId) {
-    setViewNoteId(noteId);
-    showScreen('note');
+    showScreen('note', `learn/note/${noteId}`, { viewNoteId: noteId, exerciseReturnScreen: 'learn' });
   }
 
   function startAdhoc(workout, returnScreen = 'shuffle') {
@@ -2040,7 +2188,7 @@ export default function SixPackPromiseCard({ onSubNav, coachingNotes = [], uid, 
         {screen === 'home' && <HomeScreen program={program} onOpenToday={() => openDay(program.currentDay)} onNav={handleNav} eatInApp={embedded || !onSubNav} hasSettings={hasSettings} />}
         {screen === 'settings' && <SettingsScreen uid={uid} reminder={reminder} onChange={changeReminder} onBack={goHome} enablePush={registerPush} pushState={pushState} localReminders={localReminders} setupContent={setupContent} reminderAvailable={reminderAvailable} />}
 
-        {screen === 'track' && <TrackScreen program={program} onBack={goHome} onOpenDay={openTrackDay} />}
+        {screen === 'track' && <TrackScreen program={program} week={trackWeek} onWeekChange={week => goTrack(week)} onBack={goHome} onOpenDay={openTrackDay} />}
         {screen === 'learn' && <LearnScreen onBack={goHome} onOpenSkill={embedded || onSubNav ? openSkill : null} onOpenExercise={openExercise} onOpenNote={openNote} coachingNotes={coachingNotes} ownVideos={ownVideos} />}
         {screen === 'exercise' && (
           <ExerciseDetailScreen
@@ -2054,14 +2202,14 @@ export default function SixPackPromiseCard({ onSubNav, coachingNotes = [], uid, 
             onVideoSourceChange={source => setVideoSource(source ? { ...source, uid } : null)}
             onUploadExerciseVideo={uploadExerciseVideo}
             onDeleteExerciseVideo={deleteExerciseVideo}
-            backLabel={exerciseReturnScreen === 'learn' ? storeText('Learn', 'Lernen') : 'Workout'}
+            backLabel={exerciseReturnScreen === 'learn' ? storeText('Learn', 'Lernen') : exerciseReturnScreen === 'day' ? storeText('Day', 'Tag') : 'Workout'}
             onBack={closeExercise}
           />
         )}
         {screen === 'note' && (
           <NoteDetailScreen
             note={coachingNotes.find((n) => n.id === viewNoteId)}
-            onBack={() => showScreen('learn')}
+            onBack={() => showScreen('learn', 'learn')}
           />
         )}
         {(screen === 'favorites' || (screen === 'exercise' && exerciseReturnScreen === 'favorites')) && <div hidden={screen !== 'favorites'} className="h-full"><FavoritesScreen ownVideos={ownVideos} favorites={favorites} onBack={goHome} onStart={workout => startAdhoc(workout, 'favorites')} onRemove={removeFavorite} onOpenExercise={(item, trigger) => openExercise(item, 'favorites', trigger)} /></div>}
@@ -2072,17 +2220,17 @@ export default function SixPackPromiseCard({ onSubNav, coachingNotes = [], uid, 
           <div hidden={screen !== 'day'} className="h-full">{
           activeWorkout.rest ? (
             <div className="p-6 text-center">
-              <button onClick={goHome} className="text-[#e2001a] flex items-center gap-1 text-sm font-bold mb-6">
-                <ChevronLeft size={18} /> Home
+              <button onClick={() => goTrack(weekOf(viewDay || program.currentDay))} className="text-[#e2001a] flex items-center gap-1 text-sm font-bold mb-6">
+                <ChevronLeft size={18} /> {storeText('Track', 'Verlauf')}
               </button>
               <div className="text-lg font-black text-fit-ink">{storeText('Rest Day', 'Ruhetag')}</div>
             </div>
           ) : (
-            <DayScreen ownVideos={ownVideos} day={viewDay} workout={activeWorkout} onBack={goHome} onStart={startWorkout} onOpenExercise={(item, trigger) => openExercise(item, 'day', trigger)} isFavorite={favorites.some(favorite => favorite.id === workoutFavoriteId(activeWorkout))} onToggleFavorite={toggleFavorite} />
+            <DayScreen ownVideos={ownVideos} day={viewDay} workout={activeWorkout} onBack={() => goTrack(weekOf(viewDay || program.currentDay))} onStart={startWorkout} onOpenExercise={(item, trigger) => openExercise(item, 'day', trigger)} isFavorite={favorites.some(favorite => favorite.id === workoutFavoriteId(activeWorkout))} onToggleFavorite={toggleFavorite} />
           )}</div>
         )}
         {screen === 'runner' && activeWorkout && (
-          <RunnerScreen contained={embedded} autoStart ownVideos={ownVideos} workout={activeWorkout} onBack={() => showScreen(adhocWorkout ? adhocReturnScreen : 'day')} onFinish={finishWorkout} onCamera={IS_STORE_BUILD ? undefined : () => showScreen('selfies')} />
+          <RunnerScreen contained={embedded} autoStart ownVideos={ownVideos} workout={activeWorkout} onBack={() => showScreen(adhocWorkout ? adhocReturnScreen : 'day', adhocWorkout ? adhocReturnScreen : (viewDay ? `day/${viewDay}` : 'track'))} onFinish={finishWorkout} onCamera={IS_STORE_BUILD ? undefined : () => showScreen('selfies', 'selfies')} />
 
         )}
     </section>
