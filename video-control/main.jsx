@@ -70,6 +70,22 @@ function UploadDialog({ onClose, children }) {
   </dialog>;
 }
 
+function InspectorSheet({ title, onClose, children }) {
+  const dialog = useRef(null);
+  useEffect(() => {
+    const element = dialog.current;
+    if (element && !element.open) element.showModal();
+  }, []);
+  return <dialog ref={dialog} className="inspector-sheet" aria-label={`Übung: ${title}`} onClose={onClose}
+    onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+    <div className="inspector-sheet-head">
+      <h2>{title}</h2>
+      <button type="button" aria-label="Schließen" onClick={() => dialog.current.close()}><X size={20} /></button>
+    </div>
+    <div className="inspector-sheet-body">{children}</div>
+  </dialog>;
+}
+
 function movePhaseLabel(phase, ratio) {
   if (phase === 'reading') return 'Quelldatei wird gelesen …';
   if (phase === 'uploading') {
@@ -266,6 +282,7 @@ export function VideoControlPanel() {
   const [selected, setSelected] = useState('hands_back_tucks');
   const [uploadId, setUploadId] = useState('');
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [sheetFor, setSheetFor] = useState('');
   const [source, setSource] = useState(null);
   const [shared, setShared] = useState(null);
   const [flash, setFlash] = useState(null);
@@ -318,6 +335,7 @@ export function VideoControlPanel() {
   function selectExercise(id) {
     setSelected(id);
     if (!byId.get(id)) setUploadId(id);
+    setSheetFor(id);
   }
 
   function openUpload(id, force = false) {
@@ -349,6 +367,18 @@ export function VideoControlPanel() {
   function toggleDay(day, rows) {
     setDayOpen(current => ({ ...current, [day]: !isDayOpen(day, rows) }));
   }
+
+  const inspector = record
+    ? <Inspector key={`${session.user.uid}:${record.id}`} record={record} user={session.user} teamManager={teamManager}
+      Editor={Editor} freeTargets={freeTargets} onMoved={selectExercise} onFlash={setFlash} />
+    : selectedId && <aside className="inspector" aria-label="Kein Video">
+      <h2>{nameOf(selectedId)}</h2>
+      <p className="muted">{selectedId}</p>
+      {flash?.kind === 'ok'
+        ? <p role="status">Zuordnung wird übernommen. Sobald Firebase bestätigt, erscheint das Video hier.</p>
+        : <p>Für diese Übung liegt noch kein Cloud-Video. Unten als Ziel wählen und den ersten Clip hochladen.</p>}
+      <button className="primary" onClick={() => openUpload(selectedId)}>Zum Upload</button>
+    </aside>;
 
   return <main>
     <header><div><h1><Video size={27} /> Video-Control</h1><p>6Pack · Übungsvideos verwalten</p></div>
@@ -411,18 +441,9 @@ export function VideoControlPanel() {
             ? 'Keine Übungen für diese Suche. Filter ändern oder Suche leeren.'
             : 'Programm-Tage fehlen in den Daten.'}</p>}
         </section>
-        {record
-          ? <Inspector key={`${session.user.uid}:${record.id}`} record={record} user={session.user} teamManager={teamManager}
-            Editor={Editor} freeTargets={freeTargets} onMoved={selectExercise} onFlash={setFlash} />
-          : selectedId && <aside className="inspector" aria-label="Kein Video">
-            <h2>{nameOf(selectedId)}</h2>
-            <p className="muted">{selectedId}</p>
-            {flash?.kind === 'ok'
-              ? <p role="status">Zuordnung wird übernommen. Sobald Firebase bestätigt, erscheint das Video hier.</p>
-              : <p>Für diese Übung liegt noch kein Cloud-Video. Unten als Ziel wählen und den ersten Clip hochladen.</p>}
-            <button className="primary" onClick={() => openUpload(selectedId)}>Zum Upload</button>
-          </aside>}
+        <div className="inspector-inline">{inspector}</div>
       </div>
+      {touch && sheetFor === selectedId && selectedId && <InspectorSheet title={nameOf(selectedId)} onClose={() => setSheetFor('')}>{inspector}</InspectorSheet>}
       <section className="upload"><h2>Video hochladen oder ersetzen</h2>
         {shared && source?.file === shared && <p role="status" className="shared">Geteiltes Video bereit: {shared.name}. Zielübung wählen, dann „Weiteren Clip schneiden“.</p>}
         {uploadPanel()}

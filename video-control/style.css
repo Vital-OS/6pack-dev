@@ -149,3 +149,12 @@ footer { margin-top:48px; padding-top:20px; border-top:1px solid var(--line); co
   .upload { display:none; }
   .upload-fab { display:flex; position:fixed; right:16px; bottom:16px; z-index:40; align-items:center; gap:8px; padding:14px 18px; border:0; border-radius:999px; background:#e2001a; color:#fff; font-size:14px; font-weight:900; box-shadow:0 6px 20px rgba(0,0,0,.5); max-width:calc(100vw - 32px); } .upload-fab span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 }
+
+/* Mobiles Bottom-Sheet fuer den Inspector der ausgewaehlten Uebung */
+.inspector-sheet { width:100%; max-width:100vw; max-height:88dvh; margin:auto 0 0; padding:0; background:#111; color:#fff; border:1px solid var(--line); border-bottom:0; border-radius:16px 16px 0 0; overflow:auto; }
+.inspector-sheet::backdrop { background:rgba(0,0,0,.75); }
+.inspector-sheet-head { position:sticky; top:0; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 16px; background:#111; border-bottom:1px solid var(--line); }
+.inspector-sheet-head h2 { font-size:16px; font-weight:900; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.inspector-sheet-head button { padding:10px; }
+.inspector-sheet-body { padding:4px 16px 24px; }
+@media(max-width:900px) { .inspector-inline { display:none; } }
