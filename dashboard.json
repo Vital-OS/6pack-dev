@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-12-11T23:16:27+00:00",
+  "generated_at": "2026-12-11T23:27:13+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-11T23:16:09Z",
+   "pushed_at": "2026-12-11T23:26:53Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -18,17 +18,23 @@
   "branches": {
    "main": "master",
    "has_dev": true,
-   "dev_behind": 30,
+   "dev_behind": 31,
    "dev_ahead": 0,
    "oldest_unpromoted": null,
    "dev_head": "241dfde 2026-11-30T06:48:50Z",
-   "master_head": "29290b3 2026-12-12T00:16:05+01:00"
+   "master_head": "e513a0e 2026-12-12T00:26:50+01:00"
   },
   "work": {
    "branch": "master",
-   "sha": "29290b382def7651585f4d2d100ceba7f865bc48"
+   "sha": "e513a0e801a62ae7f0599401898949587374ac18"
   },
   "commits": [
+   {
+    "sha": "e513a0e",
+    "date": "2026-12-12T00:26:50+01:00",
+    "author": "nimmsel23",
+    "subject": "fix(app): API-Poll nur noch bei Fokus/Tab-Wechsel + 60s-Fallback statt alle 15s"
+   },
    {
     "sha": "29290b3",
     "date": "2026-12-12T00:16:05+01:00",
@@ -142,12 +148,6 @@
     "date": "2026-12-07T07:11:25Z",
     "author": "nimmsel23",
     "subject": "ci: hebe websocket-driver in functions und zeige auf Vital-OS/dashboards (#74)"
-   },
-   {
-    "sha": "6d5f10b",
-    "date": "2026-12-07T06:54:27Z",
-    "author": "vitalos-org-bot[bot]",
-    "subject": "ci: hebe transitive minimatch, tar und websocket-driver an (#73)"
    }
   ],
   "activity": [
@@ -243,9 +243,9 @@
     "event": "push",
     "status": "in_progress",
     "conclusion": null,
-    "created_at": "2026-12-11T23:16:11Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48896380385",
-    "sha": "29290b3"
+    "created_at": "2026-12-11T23:26:56Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48897907455",
+    "sha": "e513a0e"
    },
    {
     "name": "Check (6Pack)",
@@ -253,9 +253,9 @@
     "event": "push",
     "status": "in_progress",
     "conclusion": null,
-    "created_at": "2026-12-11T23:16:11Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48896380324",
-    "sha": "29290b3"
+    "created_at": "2026-12-11T23:26:56Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48897907454",
+    "sha": "e513a0e"
    },
    {
     "name": "Org-Bot (PR anlegen & mergen)",
@@ -263,9 +263,9 @@
     "event": "workflow_run",
     "status": "completed",
     "conclusion": "skipped",
-    "created_at": "2026-12-11T23:06:22Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48894955651",
-    "sha": "b8a2cc6"
+    "created_at": "2026-12-11T23:17:01Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48896499688",
+    "sha": "29290b3"
    },
    {
     "name": "CI-Heilung (rote Läufe wiederholen)",
