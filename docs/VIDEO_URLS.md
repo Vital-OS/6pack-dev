@@ -8,7 +8,7 @@ häufige Fehler und einen Video-Player. Pausen bleiben einfache Listeneinträge.
 
 ## Gemeinsame Datenquelle
 
-`catalog/exercise-videos.yml` ordnet öffentliche Autor-Demos nach Übungs-ID zu.
+`kb/exercise-videos.yml` ordnet öffentliche Autor-Demos nach Übungs-ID zu.
 `catalogContent.mjs` wird von beiden Generatoren verwendet; keine zweite
 Video-Zuordnung in Fitness pflegen. Ein explizites `video_url` am KB-Eintrag hat
 Vorrang. Stand 2026-10-17: 20 von 21 Übungen haben eine Demo. Für
@@ -19,8 +19,8 @@ in der Anleitung. Videos sind externe Einbettungen/Dateien, keine offline
 mitgelieferten Clips. Verfügbarkeit und Einbettbarkeit können sich ändern.
 
 Muskel-IDs und `viz.body_muscles` kommen aus der Fitness-KB. Standalone verwendet
-die sechs benötigten Snapshots in `catalog/muscles/`; Fitness liest direkt aus
-`fitness/catalog/kb/muscles/`. Nach KB-Änderungen Snapshots aktualisieren.
+die sechs benötigten Snapshots in `kb/muscles/`; Fitness liest direkt aus
+`fitness/kb/kb/muscles/`. Nach KB-Änderungen Snapshots aktualisieren.
 `muscleGeometry.js` enthält unveränderte Geometrie aus body-muscles 1.0.0;
 Lizenz und NOTICE liegen unter `public/licenses/`. Die Farbzuordnung kommt aus
 den KB-Regionen. Tief liegende Muskeln werden über ihrer Körperregion markiert.
@@ -121,7 +121,7 @@ ein realer Gerätecheck der neuen Detailansicht steht noch aus.
 Eigene Aufnahmen ersetzen die fremde Demo pro Übung, ohne Katalog- oder Code-Änderung:
 Datei als `public/videos/<exercise_id>.mp4` (alternativ `.webm`) ablegen, `node build-data.mjs`
 bzw. ein normaler Build (`predev`/`prebuild`) erledigt den Rest. Vorrang: explizites `video_url`
-am Übungseintrag > eigener Clip > `catalog/exercise-videos.yml`. Fehlt ein Clip, bleibt die
+am Übungseintrag > eigener Clip > `kb/exercise-videos.yml`. Fehlt ein Clip, bleibt die
 bisherige Demo. Die URL bekommt einen Inhalts-Hash (`./videos/<id>.mp4?v=<hash>`): ein
 ersetzter Clip gilt damit als neue Datei und wird nicht aus dem Video-Cache (`sixpack-videos-v1`,
 Schlüssel = URL) oder dem Browser-Cache veraltet abgespielt. Eigene Clips sind same-origin und

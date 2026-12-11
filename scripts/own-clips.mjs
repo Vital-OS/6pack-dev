@@ -19,7 +19,7 @@ const MAX_MB = 4;
 function dayExerciseIds(day) {
   const week = Math.floor((day - 1) / 7) + 1;
   const dayInWeek = ((day - 1) % 7) + 1;
-  const file = join(ROOT, `catalog/6pack/week${week}_workouts.yml`);
+  const file = join(ROOT, `kb/6pack/week${week}_workouts.yml`);
   if (!existsSync(file)) throw new Error(`Kein Programm für Tag ${day} (${file} fehlt)`);
   const items = yamlLoad(readFileSync(file, 'utf8')).verified_days?.[dayInWeek]?.items;
   if (!items) throw new Error(`Tag ${day} ist nicht im Programm hinterlegt`);
@@ -62,7 +62,7 @@ function status(day) {
 
 function importClip(id, input) {
   if (!id || !input) throw new Error('Aufruf: import <exercise_id> <datei>');
-  if (!existsSync(join(ROOT, `catalog/6pack/${id}.yml`))) throw new Error(`Unbekannte Übung "${id}" (catalog/6pack/${id}.yml fehlt)`);
+  if (!existsSync(join(ROOT, `kb/6pack/${id}.yml`))) throw new Error(`Unbekannte Übung "${id}" (kb/6pack/${id}.yml fehlt)`);
   if (!existsSync(input)) throw new Error(`Datei nicht gefunden: ${input}`);
   mkdirSync(CLIPS, { recursive: true });
   const target = join(CLIPS, `${id}.mp4`);

@@ -29,7 +29,7 @@ Stand: 2026-10-23. Woche 2 enthält 26 verschiedene Übungen. Dieser Plan priori
 ## Ins Repo übernehmen
 
 1. Eigene Clips unter `public/videos/week2/<dateiname>` ablegen.
-2. Im passenden Übungseintrag unter `catalog/6pack/<exercise_id>.yml` `video_url: ./videos/week2/<dateiname>` setzen. Der lokale Clip überschreibt dann die bisherige Katalogzuordnung und kann vom Runner offline vorgeladen werden.
+2. Im passenden Übungseintrag unter `kb/6pack/<exercise_id>.yml` `video_url: ./videos/week2/<dateiname>` setzen. Der lokale Clip überschreibt dann die bisherige Katalogzuordnung und kann vom Runner offline vorgeladen werden.
 3. `Any Ball BTB Pass` hat aktuell keinen passenden öffentlichen Katalogclip; für diese Übung den neuen Eintrag ebenfalls dort ergänzen.
 
 Bereits gegen die Bewegung geprüft und daher nicht in der Aufnahmepflicht: **Starfish Crunch**, **Cross Knee Planks** und **Frog Crunches**. Die übrigen Übungen der Woche haben bereits verknüpfte Demos; für sie ist in dieser Liste kein bekannter Video-Fehler dokumentiert.

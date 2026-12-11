@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* eslint-env node */
 // Generiert sixpackData.generated.js aus dem lokalen Katalog.
-// catalog/6pack/ + catalog/calisthenics/ sind die Datenquelle,
+// kb/6pack/ + kb/calisthenics/ sind die Datenquelle,
 // dieses Skript ist der einzige Ort, der KB-Inhalte in JS dupliziert. Läuft
 // vor jedem Dev-Start und Build (predev/prebuild in package.json), damit neue
 // Exercises/Workouts/Skills ohne Code-Änderung auftauchen, sobald sie in der
@@ -15,8 +15,8 @@ import { validateWorkoutProgram } from './scripts/workout-validation.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = __dirname;
-const SIXPACK_DIR = join(REPO_ROOT, 'catalog/6pack');
-const CALISTHENICS_DIR = join(REPO_ROOT, 'catalog/calisthenics');
+const SIXPACK_DIR = join(REPO_ROOT, 'kb/6pack');
+const CALISTHENICS_DIR = join(REPO_ROOT, 'kb/calisthenics');
 const OUT_FILE = join(REPO_ROOT, 'sixpackData.generated.js');
 
 // Tag → grobe Learn/Shuffle-Kategorie. Neue Tags fallen auf 'lower' zurück
@@ -66,7 +66,7 @@ function spokenNameFromAliases(ex) {
 }
 
 function buildExercises() {
-  const muscles = loadMuscles(join(REPO_ROOT, 'catalog/muscles'));
+  const muscles = loadMuscles(join(REPO_ROOT, 'kb/muscles'));
   const files = readdirSync(SIXPACK_DIR).filter((f) => f.endsWith('.yml') && !isProgramFile(f));
   const exercises = {};
   const coaching = {};
@@ -175,7 +175,7 @@ const exerciseDetails = Object.fromEntries(
 );
 
 const banner = `// AUTO-GENERATED — nicht manuell editieren.
-// Quelle: catalog/6pack/ + catalog/calisthenics/.
+// Quelle: kb/6pack/ + kb/calisthenics/.
 // Neu erzeugen: npm run build:sixpack-data (läuft automatisch vor dev/build).
 `;
 

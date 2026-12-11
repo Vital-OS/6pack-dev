@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { load as yamlLoad } from 'js-yaml';
 
 // Eigene Clips: public/videos/<exercise_id>.mp4|webm. Liegt eine Datei dort, ersetzt sie die
-// fremde Demo aus catalog/exercise-videos.yml (ein explizites video_url am Eintrag bleibt vorrangig).
+// fremde Demo aus kb/exercise-videos.yml (ein explizites video_url am Eintrag bleibt vorrangig).
 // ?v=<Hash> macht die URL pro Dateiinhalt eindeutig, damit ein ersetzter Clip nicht aus dem
 // Video-Cache (Cache Storage, Schlüssel = URL) oder dem Browser-Cache veraltet ausgespielt wird.
 const CLIP_EXTENSIONS = ['mp4', 'webm'];
@@ -36,7 +36,7 @@ export function loadMuscles(directory) {
   return records;
 }
 
-const videos = yamlLoad(readFileSync(new URL('./catalog/exercise-videos.yml', import.meta.url), 'utf8')) || {};
+const videos = yamlLoad(readFileSync(new URL('./kb/exercise-videos.yml', import.meta.url), 'utf8')) || {};
 
 export function exerciseContent(exercise, muscles, clipsDir) {
   const describe = id => {
