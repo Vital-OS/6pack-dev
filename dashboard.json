@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-12-10T20:11:10+00:00",
+  "generated_at": "2026-12-11T16:52:18+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-09T18:24:51Z",
+   "pushed_at": "2026-12-11T16:51:56Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -18,17 +18,23 @@
   "branches": {
    "main": "master",
    "has_dev": true,
-   "dev_behind": 15,
+   "dev_behind": 16,
    "dev_ahead": 0,
    "oldest_unpromoted": null,
    "dev_head": "241dfde 2026-11-30T06:48:50Z",
-   "master_head": "f5c5840 2026-12-08T07:48:02Z"
+   "master_head": "72b2b7b 2026-12-11T17:51:53+01:00"
   },
   "work": {
    "branch": "master",
-   "sha": "f5c584015f08f2f7caa8e8ec57d7c08a5d49b445"
+   "sha": "72b2b7b5916e067cb9225de234ad1225b60c6771"
   },
   "commits": [
+   {
+    "sha": "72b2b7b",
+    "date": "2026-12-11T17:51:53+01:00",
+    "author": "nimmsel23",
+    "subject": "feat(web): Google-Kalender-Sync + Video-Control-Verbesserungen"
+   },
    {
     "sha": "f5c5840",
     "date": "2026-12-08T07:48:02Z",
@@ -142,22 +148,12 @@
     "date": "2026-11-28T08:17:21+01:00",
     "author": "Alpha",
     "subject": "docs(video-control): Tailnet-Domain in Firebase Auth freigeschaltet"
-   },
-   {
-    "sha": "8368943",
-    "date": "2026-11-27T18:35:53+01:00",
-    "author": "Alpha",
-    "subject": "feat(video-control): PWA „6Pack Videos“ mit Teilen-Ziel, Offline-Shell und Touch-Editor am Handy"
    }
   ],
   "activity": [
    {
-    "day": "2026-11-20",
-    "n": 0
-   },
-   {
     "day": "2026-11-21",
-    "n": 9
+    "n": 8
    },
    {
     "day": "2026-11-22",
@@ -234,17 +230,31 @@
    {
     "day": "2026-12-10",
     "n": 0
+   },
+   {
+    "day": "2026-12-11",
+    "n": 1
    }
   ],
   "workflows": [
+   {
+    "name": "Check (6Pack)",
+    "branch": "master",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": null,
+    "created_at": "2026-12-11T16:51:59Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48829787966",
+    "sha": "72b2b7b"
+   },
    {
     "name": "Org-Bot (PR anlegen & mergen)",
     "branch": "master",
     "event": "schedule",
     "status": "completed",
     "conclusion": "success",
-    "created_at": "2026-12-10T18:57:00Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48622282293",
+    "created_at": "2026-12-11T09:42:57Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48756703067",
     "sha": "f5c5840"
    },
    {
@@ -253,8 +263,8 @@
     "event": "schedule",
     "status": "completed",
     "conclusion": "success",
-    "created_at": "2026-12-10T10:46:51Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48528568841",
+    "created_at": "2026-12-11T04:20:25Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48712478323",
     "sha": "f5c5840"
    },
    {
@@ -266,16 +276,6 @@
     "created_at": "2026-12-08T07:48:08Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48013774771",
     "sha": "124e3c2"
-   },
-   {
-    "name": "Check (6Pack)",
-    "branch": "master",
-    "event": "push",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-08T07:48:05Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48013767644",
-    "sha": "f5c5840"
    },
    {
     "name": "Check (6Pack)",
@@ -399,6 +399,15 @@
    }
   ],
   "issues": [
+   {
+    "number": 77,
+    "title": "Experiment: Zahlungsbereitschaft für das 4-Wochen-6Pack-Programm testen",
+    "created_at": "2026-12-11T13:57:39Z",
+    "updated_at": "2026-12-11T13:57:39Z",
+    "labels": [],
+    "url": "https://github.com/Vital-OS/6pack-dev/issues/77",
+    "author": "nimmdaniel"
+   },
    {
     "number": 75,
     "title": "Dashboard-Lage: rot",
