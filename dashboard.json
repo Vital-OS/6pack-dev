@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-12-11T23:05:42+00:00",
+  "generated_at": "2026-12-11T23:16:27+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-11T23:05:23Z",
+   "pushed_at": "2026-12-11T23:16:09Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -18,17 +18,23 @@
   "branches": {
    "main": "master",
    "has_dev": true,
-   "dev_behind": 29,
+   "dev_behind": 30,
    "dev_ahead": 0,
    "oldest_unpromoted": null,
    "dev_head": "241dfde 2026-11-30T06:48:50Z",
-   "master_head": "b8a2cc6 2026-12-12T00:05:15+01:00"
+   "master_head": "29290b3 2026-12-12T00:16:05+01:00"
   },
   "work": {
    "branch": "master",
-   "sha": "b8a2cc678e769d1f560b95aadb0d3b909b7624b7"
+   "sha": "29290b382def7651585f4d2d100ceba7f865bc48"
   },
   "commits": [
+   {
+    "sha": "29290b3",
+    "date": "2026-12-12T00:16:05+01:00",
+    "author": "nimmsel23",
+    "subject": "feat(app): exerciseVideos auf localhost über coach-api (/videos/api/exercise-videos) statt Direkt-Firestore"
+   },
    {
     "sha": "b8a2cc6",
     "date": "2026-12-12T00:05:15+01:00",
@@ -142,12 +148,6 @@
     "date": "2026-12-07T06:54:27Z",
     "author": "vitalos-org-bot[bot]",
     "subject": "ci: hebe transitive minimatch, tar und websocket-driver an (#73)"
-   },
-   {
-    "sha": "08d5525",
-    "date": "2026-12-04T05:33:21Z",
-    "author": "dependabot[bot]",
-    "subject": "deps: bump the minor-and-patch group across 1 directory with 2 updates (#64)"
    }
   ],
   "activity": [
@@ -238,24 +238,24 @@
   ],
   "workflows": [
    {
-    "name": "Check (6Pack)",
-    "branch": "master",
-    "event": "push",
-    "status": "in_progress",
-    "conclusion": null,
-    "created_at": "2026-12-11T23:05:25Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48894821512",
-    "sha": "b8a2cc6"
-   },
-   {
     "name": "6Pack deploy (preview + standalone)",
     "branch": "master",
     "event": "push",
     "status": "in_progress",
     "conclusion": null,
-    "created_at": "2026-12-11T23:05:25Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48894821451",
-    "sha": "b8a2cc6"
+    "created_at": "2026-12-11T23:16:11Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48896380385",
+    "sha": "29290b3"
+   },
+   {
+    "name": "Check (6Pack)",
+    "branch": "master",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": null,
+    "created_at": "2026-12-11T23:16:11Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48896380324",
+    "sha": "29290b3"
    },
    {
     "name": "Org-Bot (PR anlegen & mergen)",
@@ -263,9 +263,9 @@
     "event": "workflow_run",
     "status": "completed",
     "conclusion": "skipped",
-    "created_at": "2026-12-11T22:29:05Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48889383701",
-    "sha": "d0b722d"
+    "created_at": "2026-12-11T23:06:22Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48894955651",
+    "sha": "b8a2cc6"
    },
    {
     "name": "CI-Heilung (rote Läufe wiederholen)",
