@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-12-11T19:48:12+00:00",
+  "generated_at": "2026-12-11T20:34:40+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-11T19:47:46Z",
+   "pushed_at": "2026-12-11T20:34:20Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -18,17 +18,23 @@
   "branches": {
    "main": "master",
    "has_dev": true,
-   "dev_behind": 22,
+   "dev_behind": 23,
    "dev_ahead": 0,
    "oldest_unpromoted": null,
    "dev_head": "241dfde 2026-11-30T06:48:50Z",
-   "master_head": "c5367b6 2026-12-11T20:47:43+01:00"
+   "master_head": "aeed4d5 2026-12-11T21:34:08+01:00"
   },
   "work": {
    "branch": "master",
-   "sha": "c5367b6269829aa468e199a4d0a455f60169cd64"
+   "sha": "aeed4d5f3069c969feb1a75da82ce0b8099a7753"
   },
   "commits": [
+   {
+    "sha": "aeed4d5",
+    "date": "2026-12-11T21:34:08+01:00",
+    "author": "nimmsel23",
+    "subject": "feat(video-control): Build landet in public/videos und wird mit dist/ auf Firebase deployt"
+   },
    {
     "sha": "c5367b6",
     "date": "2026-12-11T20:47:43+01:00",
@@ -142,18 +148,12 @@
     "date": "2026-12-01T11:18:05+01:00",
     "author": "Alpha",
     "subject": "fix(video-control): apply exact trimming to new uploads too"
-   },
-   {
-    "sha": "145ccef",
-    "date": "2026-12-01T11:18:05+01:00",
-    "author": "Alpha",
-    "subject": "fix(media): cache exercise videos offline and physically trim saved clips"
    }
   ],
   "activity": [
    {
     "day": "2026-11-21",
-    "n": 4
+    "n": 1
    },
    {
     "day": "2026-11-22",
@@ -233,28 +233,38 @@
    },
    {
     "day": "2026-12-11",
-    "n": 7
+    "n": 8
    }
   ],
   "workflows": [
-   {
-    "name": "Org-Bot (PR anlegen & mergen)",
-    "branch": "master",
-    "event": "workflow_run",
-    "status": "completed",
-    "conclusion": "skipped",
-    "created_at": "2026-12-11T19:47:54Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48861992204",
-    "sha": "c5367b6"
-   },
    {
     "name": "Check (6Pack)",
     "branch": "master",
     "event": "push",
     "status": "in_progress",
     "conclusion": null,
-    "created_at": "2026-12-11T19:47:49Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48861977525",
+    "created_at": "2026-12-11T20:34:22Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48870210046",
+    "sha": "aeed4d5"
+   },
+   {
+    "name": "6Pack deploy (preview + standalone)",
+    "branch": "master",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": null,
+    "created_at": "2026-12-11T20:34:22Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48870209994",
+    "sha": "aeed4d5"
+   },
+   {
+    "name": "Org-Bot (PR anlegen & mergen)",
+    "branch": "master",
+    "event": "workflow_run",
+    "status": "completed",
+    "conclusion": "skipped",
+    "created_at": "2026-12-11T19:48:37Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48862113317",
     "sha": "c5367b6"
    },
    {
