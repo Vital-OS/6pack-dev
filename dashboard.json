@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-12-11T19:47:23+00:00",
+  "generated_at": "2026-12-11T19:48:12+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-11T19:47:01Z",
+   "pushed_at": "2026-12-11T19:47:46Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -18,17 +18,23 @@
   "branches": {
    "main": "master",
    "has_dev": true,
-   "dev_behind": 21,
+   "dev_behind": 22,
    "dev_ahead": 0,
    "oldest_unpromoted": null,
    "dev_head": "241dfde 2026-11-30T06:48:50Z",
-   "master_head": "2093aa5 2026-12-11T20:46:58+01:00"
+   "master_head": "c5367b6 2026-12-11T20:47:43+01:00"
   },
   "work": {
    "branch": "master",
-   "sha": "2093aa51f5d75e460c9e7ddd3b9a168a02fe26c1"
+   "sha": "c5367b6269829aa468e199a4d0a455f60169cd64"
   },
   "commits": [
+   {
+    "sha": "c5367b6",
+    "date": "2026-12-11T20:47:43+01:00",
+    "author": "nimmsel23",
+    "subject": "ci: Deploy-Workflow wieder aktiviert (war seit 01.12. manuell deaktiviert)"
+   },
    {
     "sha": "2093aa5",
     "date": "2026-12-11T20:46:58+01:00",
@@ -142,12 +148,6 @@
     "date": "2026-12-01T11:18:05+01:00",
     "author": "Alpha",
     "subject": "fix(media): cache exercise videos offline and physically trim saved clips"
-   },
-   {
-    "sha": "fba8c84",
-    "date": "2026-11-30T21:53:46Z",
-    "author": "nimmsel23",
-    "subject": "ci: remove Dependabot swift entry for generated CapApp-SPM (#65)"
    }
   ],
   "activity": [
@@ -233,29 +233,29 @@
    },
    {
     "day": "2026-12-11",
-    "n": 6
+    "n": 7
    }
   ],
   "workflows": [
-   {
-    "name": "Check (6Pack)",
-    "branch": "master",
-    "event": "push",
-    "status": "in_progress",
-    "conclusion": null,
-    "created_at": "2026-12-11T19:47:04Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48861850781",
-    "sha": "2093aa5"
-   },
    {
     "name": "Org-Bot (PR anlegen & mergen)",
     "branch": "master",
     "event": "workflow_run",
     "status": "completed",
     "conclusion": "skipped",
-    "created_at": "2026-12-11T17:27:55Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48836533043",
-    "sha": "479440f"
+    "created_at": "2026-12-11T19:47:54Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48861992204",
+    "sha": "c5367b6"
+   },
+   {
+    "name": "Check (6Pack)",
+    "branch": "master",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": null,
+    "created_at": "2026-12-11T19:47:49Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48861977525",
+    "sha": "c5367b6"
    },
    {
     "name": "CI-Heilung (rote Läufe wiederholen)",
