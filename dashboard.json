@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-12-11T21:24:00+00:00",
+  "generated_at": "2026-12-11T21:35:31+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-11T20:34:46Z",
+   "pushed_at": "2026-12-11T21:35:11Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -18,17 +18,41 @@
   "branches": {
    "main": "master",
    "has_dev": true,
-   "dev_behind": 23,
+   "dev_behind": 27,
    "dev_ahead": 0,
    "oldest_unpromoted": null,
    "dev_head": "241dfde 2026-11-30T06:48:50Z",
-   "master_head": "aeed4d5 2026-12-11T21:34:08+01:00"
+   "master_head": "bff4db9 2026-12-11T22:35:06+01:00"
   },
   "work": {
    "branch": "master",
-   "sha": "aeed4d5f3069c969feb1a75da82ce0b8099a7753"
+   "sha": "bff4db9be6bbcb627ac7b4fcd99ea358eb867bdf"
   },
   "commits": [
+   {
+    "sha": "bff4db9",
+    "date": "2026-12-11T22:35:06+01:00",
+    "author": "nimmsel23",
+    "subject": "fix(video-control): Modal/Sheet als fixed div statt <dialog> — Clip-Editor (portal nach body, z-250) war hinter dem dialog-Top-Layer verschwunden"
+   },
+   {
+    "sha": "06cc6d6",
+    "date": "2026-12-11T22:24:06+01:00",
+    "author": "nimmsel23",
+    "subject": "docs(todo): Baustelle Calisthenics-Muskeln + Skill-Progressionen"
+   },
+   {
+    "sha": "db86f03",
+    "date": "2026-12-11T22:13:28+01:00",
+    "author": "nimmsel23",
+    "subject": "fix: fehlende Muskel-Definitionen (105, 301, 304) aus der Haupt-KB ergänzt — 6pack-Übungen referenzieren 9 Muskeln, definiert waren nur 6"
+   },
+   {
+    "sha": "0bc7a93",
+    "date": "2026-12-11T22:13:02+01:00",
+    "author": "nimmsel23",
+    "subject": "refactor: catalog/ heißt jetzt kb/ (eigener 6pack-Katalog bleibt in 6pack-dev)"
+   },
    {
     "sha": "aeed4d5",
     "date": "2026-12-11T21:34:08+01:00",
@@ -124,30 +148,6 @@
     "date": "2026-12-03T21:05:52Z",
     "author": "nimmsel23",
     "subject": "ci(org-bot): Dependabot minor/patch automatisch mergen (#68)"
-   },
-   {
-    "sha": "a68a390",
-    "date": "2026-12-01T12:13:40Z",
-    "author": "vitalos-org-bot[bot]",
-    "subject": "ci: keep transitive cross-spawn 7 on the patched 7.1 line (#66)"
-   },
-   {
-    "sha": "1613cea",
-    "date": "2026-12-01T11:21:53+01:00",
-    "author": "Alpha",
-    "subject": "ci(skills): own independent Skills releases in shared 6Pack repo"
-   },
-   {
-    "sha": "6a11fca",
-    "date": "2026-12-01T11:18:15+01:00",
-    "author": "Alpha",
-    "subject": "fix(pwa): sync canonical auth navigation safeguards"
-   },
-   {
-    "sha": "91bb227",
-    "date": "2026-12-01T11:18:05+01:00",
-    "author": "Alpha",
-    "subject": "fix(video-control): apply exact trimming to new uploads too"
    }
   ],
   "activity": [
@@ -233,10 +233,30 @@
    },
    {
     "day": "2026-12-11",
-    "n": 8
+    "n": 12
    }
   ],
   "workflows": [
+   {
+    "name": "Check (6Pack)",
+    "branch": "master",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": null,
+    "created_at": "2026-12-11T21:35:13Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48880699247",
+    "sha": "bff4db9"
+   },
+   {
+    "name": "6Pack deploy (preview + standalone)",
+    "branch": "master",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": null,
+    "created_at": "2026-12-11T21:35:13Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48880699090",
+    "sha": "bff4db9"
+   },
    {
     "name": "CI-Heilung (rote Läufe wiederholen)",
     "branch": "master",
@@ -255,26 +275,6 @@
     "conclusion": "skipped",
     "created_at": "2026-12-11T20:35:02Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48870324401",
-    "sha": "aeed4d5"
-   },
-   {
-    "name": "Check (6Pack)",
-    "branch": "master",
-    "event": "push",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-11T20:34:22Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48870210046",
-    "sha": "aeed4d5"
-   },
-   {
-    "name": "6Pack deploy (preview + standalone)",
-    "branch": "master",
-    "event": "push",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-11T20:34:22Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48870209994",
     "sha": "aeed4d5"
    },
    {
@@ -386,29 +386,20 @@
     "created_at": "2026-12-07T06:43:18Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47766012721",
     "sha": "b05c8d2"
-   },
-   {
-    "name": "Check (6Pack)",
-    "branch": "dependabot/github_actions/actions-87f636adcc",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-07T06:43:12Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47765998552",
-    "sha": "8efe708"
-   },
-   {
-    "name": "Org-Bot (PR anlegen & mergen)",
-    "branch": "dependabot/github_actions/actions-87f636adcc",
-    "event": "pull_request_target",
-    "status": "completed",
-    "conclusion": "startup_failure",
-    "created_at": "2026-12-07T06:43:11Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47765996892",
-    "sha": "8efe708"
    }
   ],
   "issues": [
+   {
+    "number": 78,
+    "title": "Baustelle: Calisthenics-Skills — Muskel-Zuordnung + Skill-Progressionen",
+    "created_at": "2026-12-11T21:30:35Z",
+    "updated_at": "2026-12-11T21:30:35Z",
+    "labels": [
+     "enhancement"
+    ],
+    "url": "https://github.com/Vital-OS/6pack-dev/issues/78",
+    "author": "nimmdaniel"
+   },
    {
     "number": 77,
     "title": "Experiment: Zahlungsbereitschaft für das 4-Wochen-6Pack-Programm testen",
