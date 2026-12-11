@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-12-11T17:23:18+00:00",
+  "generated_at": "2026-12-11T17:26:11+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-11T17:23:00Z",
+   "pushed_at": "2026-12-11T17:25:52Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -18,17 +18,23 @@
   "branches": {
    "main": "master",
    "has_dev": true,
-   "dev_behind": 18,
+   "dev_behind": 19,
    "dev_ahead": 0,
    "oldest_unpromoted": null,
    "dev_head": "241dfde 2026-11-30T06:48:50Z",
-   "master_head": "33b551e 2026-12-11T18:22:57+01:00"
+   "master_head": "8e702e3 2026-12-11T18:25:50+01:00"
   },
   "work": {
    "branch": "master",
-   "sha": "33b551e743de693c901d524ef3550ae21fc820c7"
+   "sha": "8e702e308ce425e74d134b78f51524baa0ee42fd"
   },
   "commits": [
+   {
+    "sha": "8e702e3",
+    "date": "2026-12-11T18:25:50+01:00",
+    "author": "nimmsel23",
+    "subject": "feat(video-control): FAB zeigt naechste Uebung ohne Video und waehlt sie als Upload-Ziel"
+   },
    {
     "sha": "33b551e",
     "date": "2026-12-11T18:22:57+01:00",
@@ -142,12 +148,6 @@
     "date": "2026-11-30T06:48:50Z",
     "author": "dependabot[bot]",
     "subject": "deps: bump lucide-react"
-   },
-   {
-    "sha": "2c0d652",
-    "date": "2026-11-29T22:12:39Z",
-    "author": "dependabot[bot]",
-    "subject": "deps: bump the minor-and-patch group across 1 directory with 4 updates"
    }
   ],
   "activity": [
@@ -233,7 +233,7 @@
    },
    {
     "day": "2026-12-11",
-    "n": 3
+    "n": 4
    }
   ],
   "workflows": [
@@ -243,9 +243,9 @@
     "event": "push",
     "status": "in_progress",
     "conclusion": null,
-    "created_at": "2026-12-11T17:23:02Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48835622907",
-    "sha": "33b551e"
+    "created_at": "2026-12-11T17:25:55Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48836164528",
+    "sha": "8e702e3"
    },
    {
     "name": "Org-Bot (PR anlegen & mergen)",
@@ -253,9 +253,9 @@
     "event": "workflow_run",
     "status": "completed",
     "conclusion": "skipped",
-    "created_at": "2026-12-11T16:52:29Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48829880735",
-    "sha": "72b2b7b"
+    "created_at": "2026-12-11T17:23:31Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48835715068",
+    "sha": "33b551e"
    },
    {
     "name": "CI-Heilung (rote Läufe wiederholen)",
