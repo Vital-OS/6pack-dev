@@ -67,8 +67,11 @@ function watchExerciseVideosViaApi(live, onChange) {
     try { onChange(await fetchExerciseVideosViaApi(live)); } catch { /* letzter Stand bleibt. */ }
   };
   poll();
-  const timer = setInterval(poll, 15000);
-  return () => { active = false; clearInterval(timer); };
+  const timer = setInterval(poll, 60000);
+  const onFocus = () => poll();
+  globalThis.addEventListener?.('focus', onFocus);
+  document.addEventListener?.('visibilitychange', onFocus);
+  return () => { active = false; clearInterval(timer); globalThis.removeEventListener?.('focus', onFocus); document.removeEventListener?.('visibilitychange', onFocus); };
 }
 
 export function watchExerciseVideos(onChange) {
