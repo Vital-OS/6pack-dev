@@ -54,36 +54,33 @@ function dayDefaultOpen(rows) {
   return rows.some(row => row.record && (row.record.status === 'pending' || !row.record.valid));
 }
 
+// Kein <dialog>: ExerciseClipEditor portaled per createPortal nach document.body
+// und wuerde hinter dem Top-Layer eines <dialog> verschwinden. Als fixed div mit
+// z-index unter dem Editor (250) bleibt der Clip-Editor sichtbar.
 function UploadDialog({ onClose, children }) {
-  const dialog = useRef(null);
-  useEffect(() => {
-    const element = dialog.current;
-    if (element && !element.open) element.showModal();
-  }, []);
-  return <dialog ref={dialog} className="upload-dialog" aria-label="Video hochladen oder ersetzen" onClose={onClose}
-    onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
-    <div className="upload-dialog-head">
-      <h2>Video hochladen oder ersetzen</h2>
-      <button type="button" aria-label="Schließen" onClick={() => dialog.current.close()}><X size={20} /></button>
+  return <div className="upload-dialog" role="dialog" aria-modal="true" aria-label="Video hochladen oder ersetzen"
+    onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
+    <div className="upload-dialog-card">
+      <div className="upload-dialog-head">
+        <h2>Video hochladen oder ersetzen</h2>
+        <button type="button" aria-label="Schließen" onClick={onClose}><X size={20} /></button>
+      </div>
+      <div className="upload-dialog-body">{children}</div>
     </div>
-    <div className="upload-dialog-body">{children}</div>
-  </dialog>;
+  </div>;
 }
 
 function InspectorSheet({ title, onClose, children }) {
-  const dialog = useRef(null);
-  useEffect(() => {
-    const element = dialog.current;
-    if (element && !element.open) element.showModal();
-  }, []);
-  return <dialog ref={dialog} className="inspector-sheet" aria-label={`Übung: ${title}`} onClose={onClose}
-    onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
-    <div className="inspector-sheet-head">
-      <h2>{title}</h2>
-      <button type="button" aria-label="Schließen" onClick={() => dialog.current.close()}><X size={20} /></button>
+  return <div className="inspector-sheet" role="dialog" aria-modal="true" aria-label={`Übung: ${title}`}
+    onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
+    <div className="inspector-sheet-card">
+      <div className="inspector-sheet-head">
+        <h2>{title}</h2>
+        <button type="button" aria-label="Schließen" onClick={onClose}><X size={20} /></button>
+      </div>
+      <div className="inspector-sheet-body">{children}</div>
     </div>
-    <div className="inspector-sheet-body">{children}</div>
-  </dialog>;
+  </div>;
 }
 
 function movePhaseLabel(phase, ratio) {
