@@ -32,12 +32,52 @@ function services() {
   return { app, db: getFirestore(app), storage: getStorage(app, BUCKET), auth: getAuth(app) };
 }
 
+// Auf localhost/Tailnet liest die App die Zuordnungen über die coach-api
+// (app <- coach-api <- Firestore) statt direkt per Firestore-Subscription.
+function isLocalHost() {
+  const host = typeof location !== 'undefined' ? location.hostname : '';
+  return host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
+}
+
+async function fetchExerciseVideosViaApi(live) {
+  if (live.auth.authStateReady) await live.auth.authStateReady();
+  const user = live.auth.currentUser;
+  if (!user) throw new Error('Bitte anmelden.');
+  const token = await user.getIdToken();
+  const response = await fetch('/videos/api/exercise-videos', { headers: { Authorization: `Bearer ${token}` } });
+  if (!response.ok) throw new Error(`coach-api ${response.status}`);
+  const { videos } = await response.json();
+  const entries = await Promise.all((videos || []).map(async (item) => {
+    const record = parseExerciseVideoRecord(item.id, item);
+    if (!record) return null;
+    try {
+      const url = await resolveVideoDownloadUrl(record, () => getDownloadURL(ref(live.storage, record.storagePath)));
+      return [record.exerciseId, { ...record, url }];
+    } catch {
+      return [record.exerciseId, { ...record, url: '' }];
+    }
+  }));
+  return Object.fromEntries(entries.filter(Boolean));
+}
+
+function watchExerciseVideosViaApi(live, onChange) {
+  let active = true;
+  const poll = async () => {
+    if (!active) return;
+    try { onChange(await fetchExerciseVideosViaApi(live)); } catch { /* letzter Stand bleibt. */ }
+  };
+  poll();
+  const timer = setInterval(poll, 15000);
+  return () => { active = false; clearInterval(timer); };
+}
+
 export function watchExerciseVideos(onChange) {
   const live = services();
   if (!live) {
     onChange({});
     return () => {};
   }
+  if (isLocalHost()) return watchExerciseVideosViaApi(live, onChange);
   let ticket = 0;
   return onSnapshot(collection(live.db, EXERCISE_VIDEO_COLLECTION), (snap) => {
     const mine = ++ticket;
