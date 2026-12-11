@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-12-11T17:27:46+00:00",
+  "generated_at": "2026-12-11T19:47:23+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-11T17:27:26Z",
+   "pushed_at": "2026-12-11T19:47:01Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -18,17 +18,23 @@
   "branches": {
    "main": "master",
    "has_dev": true,
-   "dev_behind": 20,
+   "dev_behind": 21,
    "dev_ahead": 0,
    "oldest_unpromoted": null,
    "dev_head": "241dfde 2026-11-30T06:48:50Z",
-   "master_head": "479440f 2026-12-11T18:27:23+01:00"
+   "master_head": "2093aa5 2026-12-11T20:46:58+01:00"
   },
   "work": {
    "branch": "master",
-   "sha": "479440f0c750adac6b8b18d6052b45d4edcf432d"
+   "sha": "2093aa51f5d75e460c9e7ddd3b9a168a02fe26c1"
   },
   "commits": [
+   {
+    "sha": "2093aa5",
+    "date": "2026-12-11T20:46:58+01:00",
+    "author": "nimmsel23",
+    "subject": "fix(test): backLabel aus Day-Screen ist 'Day' (Anpassung an 72b2b7b5)"
+   },
    {
     "sha": "479440f",
     "date": "2026-12-11T18:27:23+01:00",
@@ -142,18 +148,12 @@
     "date": "2026-11-30T21:53:46Z",
     "author": "nimmsel23",
     "subject": "ci: remove Dependabot swift entry for generated CapApp-SPM (#65)"
-   },
-   {
-    "sha": "2dffdb3",
-    "date": "2026-11-30T21:45:52Z",
-    "author": "nimmsel23",
-    "subject": "Trunk-basiert: master ist der einzige Hauptbranch (#63)"
    }
   ],
   "activity": [
    {
     "day": "2026-11-21",
-    "n": 8
+    "n": 4
    },
    {
     "day": "2026-11-22",
@@ -233,7 +233,7 @@
    },
    {
     "day": "2026-12-11",
-    "n": 5
+    "n": 6
    }
   ],
   "workflows": [
@@ -243,9 +243,9 @@
     "event": "push",
     "status": "in_progress",
     "conclusion": null,
-    "created_at": "2026-12-11T17:27:29Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48836451594",
-    "sha": "479440f"
+    "created_at": "2026-12-11T19:47:04Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48861850781",
+    "sha": "2093aa5"
    },
    {
     "name": "Org-Bot (PR anlegen & mergen)",
@@ -253,9 +253,9 @@
     "event": "workflow_run",
     "status": "completed",
     "conclusion": "skipped",
-    "created_at": "2026-12-11T17:26:30Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48836270748",
-    "sha": "8e702e3"
+    "created_at": "2026-12-11T17:27:55Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48836533043",
+    "sha": "479440f"
    },
    {
     "name": "CI-Heilung (rote Läufe wiederholen)",
