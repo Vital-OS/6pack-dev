@@ -124,3 +124,4 @@
 - [x] 2026-11-27: Woche 4 durch Nachlieferung vollständig; vormals offen: Tag 25 unteres Ende fehlt (30 s offen); Tag 26 und 27 fehlen. Teiltranskript: `catalog/workout-imports/week4-pending.yml`.
 
 - [x] 2026-11-27: Scrollen am Desktop: App-Rahmen lässt vertikalen Overflow zu.
+- [ ] 2026-12-11: **Baustelle Calisthenics-Skills:** `kb/calisthenics/` (14 Skills) — Muskel-Zuordnung unvollständig/unklar (nur 9 Muskel-IDs in kb/muscles definiert, davon 3 erst ergänzt), Skill-Progressionen (wann welcher Skill als nächstes) noch nicht modelliert. Siehe `kb/calisthenics/*.yml` + `build-data.mjs` (14 Skills).
