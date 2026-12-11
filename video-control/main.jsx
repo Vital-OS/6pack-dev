@@ -117,7 +117,7 @@ function Login() {
   </section>;
 }
 
-function Inspector({ record, user, teamManager, Editor, freeTargets, onMoved, onFlash }) {
+function Inspector({ record, user, teamManager, Editor, freeTargets, hasVideo, onMoved, onFlash }) {
   const [attempt, setAttempt] = useState(0);
   const [media, setMedia] = useState({ phase: 'loading', url: '', error: '' });
   const [notice, setNotice] = useState('');
@@ -201,21 +201,21 @@ function Inspector({ record, user, teamManager, Editor, freeTargets, onMoved, on
         catch (error) { setTrimError(problem(error)); } finally { setBusy(false); }
       }} />}
     {moveOpen && <div className="confirmation move" aria-busy={busy || undefined}>
-      <p>Video einer anderen Übung zuordnen. Quelle wird geleert; Status und Ausschnitt bleiben.</p>
+      <p>Video einer anderen Übung zuordnen. Quelle wird geleert; Status und Ausschnitt bleiben. Hat die Zielübung schon ein Video, wird dieses ersetzt.</p>
       <label>Zielübung<select value={moveTarget} onChange={event => {
         setMoveTarget(event.target.value); setMoveError('');
       }} disabled={busy}>
         <option value="">Übung wählen …</option>
         {freeTargets.map(({ day, week, exerciseIds }) => <optgroup key={day} label={dayLabel(day, week)}>
-          {exerciseIds.map(id => <option key={`${day}:${id}`} value={id}>{nameOf(id)}</option>)}
+          {exerciseIds.map(id => <option key={`${day}:${id}`} value={id}>{nameOf(id)}{hasVideo?.(id) ? ' · ersetzt vorhandenes Video' : ''}</option>)}
         </optgroup>)}
       </select></label>
       {moveTarget && <p className="move-preview" role="status">
         <span>{nameOf(record.id)}</span>
         <ArrowRightLeft size={14} aria-hidden />
-        <span>{nameOf(moveTarget)}</span>
+        <span>{nameOf(moveTarget)}{hasVideo?.(moveTarget) ? ' (überschreibt)' : ''}</span>
       </p>}
-      {!freeTargets.some(section => section.exerciseIds.length) && <p className="muted small">Keine freie Zielübung — erst ein anderes Video entfernen.</p>}
+      {!freeTargets.length && <p className="muted small">Keine andere Übung verfügbar.</p>}
       {busy && moveProgress && <div className="move-progress" role="status">
         <p>{movePhaseLabel(moveProgress.phase, moveProgress.ratio)}</p>
         {moveProgress.phase === 'uploading' && Number.isFinite(moveProgress.ratio) && (
@@ -326,7 +326,7 @@ export function VideoControlPanel() {
   const visibleWithVideo = daySections.reduce((count, section) => count + section.rows.filter(row => row.record).length, 0);
   const freeTargets = PROGRAM_DAYS.map(section => ({
     ...section,
-    exerciseIds: section.exerciseIds.filter(id => id !== selectedId && !byId.has(id)),
+    exerciseIds: section.exerciseIds.filter(id => id !== selectedId),
   })).filter(section => section.exerciseIds.length > 0);
 
   function selectExercise(id) {
@@ -367,7 +367,7 @@ export function VideoControlPanel() {
 
   const inspector = record
     ? <Inspector key={`${session.user.uid}:${record.id}`} record={record} user={session.user} teamManager={teamManager}
-      Editor={Editor} freeTargets={freeTargets} onMoved={selectExercise} onFlash={setFlash} />
+      Editor={Editor} freeTargets={freeTargets} hasVideo={id => byId.has(id)} onMoved={selectExercise} onFlash={setFlash} />
     : selectedId && <aside className="inspector" aria-label="Kein Video">
       <h2>{nameOf(selectedId)}</h2>
       <p className="muted">{selectedId}</p>

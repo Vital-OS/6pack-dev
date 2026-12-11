@@ -164,7 +164,7 @@ export function uploadExerciseVideo({
   };
 }
 
-// Verschiebt die eigene Zuordnung auf eine freie Zielübung: Storage kopieren,
+// Verschiebt die eigene Zuordnung auf eine Zielübung: Storage kopieren,
 // neues Dokument anlegen, Quelle löschen. Status und Ausschnitt bleiben.
 // onProgress({ phase, ratio }): reading | uploading | saving | cleaning.
 export async function moveExerciseVideo(fromId, toId, { onProgress } = {}) {
@@ -206,8 +206,9 @@ export async function moveExerciseVideo(fromId, toId, { onProgress } = {}) {
       error.code = 'exercise-video/taken';
       throw error;
     }
-    if (toSnap.exists()) {
-      const error = new Error('Zielübung hat schon ein Video.');
+    const replaced = toSnap.exists() ? toSnap.data() : null;
+    if (replaced && replaced.uploaderUid !== uid) {
+      const error = new Error('Zielübung hat schon ein Video eines anderen Kontos.');
       error.code = 'exercise-video/target-taken';
       throw error;
     }
@@ -237,9 +238,11 @@ export async function moveExerciseVideo(fromId, toId, { onProgress } = {}) {
     await waitForTask(task, progress => report('uploading', progress.ratio));
     report('saving');
     try {
-      await setDoc(toRef, { ...built.data, createdAt: serverTimestamp() });
+      await setDoc(toRef, { ...built.data, createdAt: replaced?.createdAt ?? serverTimestamp() });
     } catch (error) {
-      await deleteObject(task.snapshot.ref).catch(() => {});
+      // Beim Ersetzen liegt die neue Datei auf demselben Pfad wie die alte —
+      // beim Rollback nicht löschen, sonst ist das bisherige Video weg.
+      if (!replaced) await deleteObject(task.snapshot.ref).catch(() => {});
       throw error;
     }
     report('cleaning');

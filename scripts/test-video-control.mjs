@@ -82,7 +82,7 @@ assert.match(text(), /Video einer anderen Übung zuordnen/);
 const moveSelect = document.querySelector('.confirmation.move select');
 assert.ok(moveSelect, 'Move target select missing');
 assert.equal([...moveSelect.options].some(option => option.value === 'bent_knee_windshield_wipers'), false, 'Source must not be a move target');
-assert.equal([...moveSelect.options].some(option => option.value === 'jackknifes'), false, 'Occupied exercise must not be a move target');
+assert.ok([...moveSelect.options].some(option => option.value === 'jackknifes' && option.textContent.includes('ersetzt')), 'Occupied exercise must be a move target marked as replace');
 assert.ok([...moveSelect.options].some(option => option.value === 'hands_back_tucks'), 'Free exercise must be selectable');
 await act(async () => {
   moveSelect.value = 'hands_back_tucks';
