@@ -305,6 +305,7 @@ export function VideoControlPanel() {
     .filter(section => section.rows.length > 0);
 
   const visibleIds = daySections.flatMap(section => section.rows.map(row => row.id));
+  const nextMissing = PROGRAM_DAYS.flatMap(section => section.exerciseIds).find(id => !byId.has(id)) || '';
   const selectedId = visibleIds.includes(selected) ? selected : visibleIds[0] || '';
   const record = selectedId ? byId.get(selectedId) || null : null;
   const withVideo = records.length;
@@ -426,8 +427,8 @@ export function VideoControlPanel() {
         {shared && source?.file === shared && <p role="status" className="shared">Geteiltes Video bereit: {shared.name}. Zielübung wählen, dann „Weiteren Clip schneiden“.</p>}
         {uploadPanel()}
       </section>
-      <button type="button" className="upload-fab" onClick={() => setUploadOpen(true)} aria-label="Video hochladen öffnen">
-        <Video size={22} /> Video hochladen
+      <button type="button" className="upload-fab" onClick={() => openUpload(nextMissing || selectedId)} aria-label={nextMissing ? `Video hochladen für ${nameOf(nextMissing)}` : 'Video hochladen öffnen'}>
+        <Video size={22} /> <span>{nextMissing ? nameOf(nextMissing) : 'Video hochladen'}</span>
       </button>
       {uploadOpen && <UploadDialog onClose={() => setUploadOpen(false)}>{uploadPanel()}</UploadDialog>}
     </>}

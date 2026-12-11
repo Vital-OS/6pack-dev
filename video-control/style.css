@@ -147,5 +147,5 @@ footer { margin-top:48px; padding-top:20px; border-top:1px solid var(--line); co
 .upload-dialog-body { padding:0 16px 20px; }
 @media(max-width:900px) {
   .upload { display:none; }
-  .upload-fab { display:flex; position:fixed; right:16px; bottom:16px; z-index:40; align-items:center; gap:8px; padding:14px 18px; border:0; border-radius:999px; background:#e2001a; color:#fff; font-size:14px; font-weight:900; box-shadow:0 6px 20px rgba(0,0,0,.5); }
+  .upload-fab { display:flex; position:fixed; right:16px; bottom:16px; z-index:40; align-items:center; gap:8px; padding:14px 18px; border:0; border-radius:999px; background:#e2001a; color:#fff; font-size:14px; font-weight:900; box-shadow:0 6px 20px rgba(0,0,0,.5); max-width:calc(100vw - 32px); } .upload-fab span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 }
