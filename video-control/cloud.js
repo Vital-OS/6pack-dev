@@ -24,10 +24,31 @@ export function watchVideos(onChange, onError) {
   }, onError);
 }
 
+// Auf localhost werden Videos über den lokalen coach-api-Cache
+// (/videos/api/cache) ausgeliefert, statt bei jedem Aufruf Firebase neu zu laden.
+const localVideoCache = new Map();
+function isLocalHost() {
+  const host = typeof location !== 'undefined' ? location.hostname : '';
+  return host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
+}
+
 export function videoUrl(record) {
   if (!record.valid) return Promise.reject(new Error('Ungültige Zuordnung. Übungs-ID und Speicherpfad prüfen.'));
   const storage = getStorage(getApp(), `gs://${config.storageBucket}`);
-  return getDownloadURL(ref(storage, record.storagePath));
+  return getDownloadURL(ref(storage, record.storagePath)).then((url) => {
+    if (!isLocalHost()) return url;
+    if (localVideoCache.has(record.storagePath)) return localVideoCache.get(record.storagePath);
+    const local = fetch('/videos/api/cache', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url, name: record.id }),
+    }).then((response) => {
+      if (!response.ok) throw new Error('Lokaler Video-Cache nicht erreichbar.');
+      return response.json();
+    }).then(({ id }) => `/videos/api/cache/${id}`).catch(() => url);
+    localVideoCache.set(record.storagePath, local);
+    return local;
+  });
 }
 
 export async function setVideoStatus(id, status) {
