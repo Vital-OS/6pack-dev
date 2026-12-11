@@ -136,3 +136,16 @@ footer { margin-top:48px; padding-top:20px; border-top:1px solid var(--line); co
 .pce-actions { display:flex; justify-content:flex-end; gap:8px; }
 @media(max-width:700px) { .pce-keys { display:none; } .pce-bar { padding:8px; } .pce-point { padding:3px 7px; font-size:12px; } }
 .shared { padding:10px 12px; border:1px solid var(--accent); border-radius:8px; background:#211315; }
+
+/* Mobiles Upload-Modal statt Scrollen zur unteren Upload-Sektion */
+.upload-fab { display:none; }
+.upload-dialog { width:min(94vw,680px); max-height:88dvh; margin:auto; padding:0; background:#111; color:#fff; border:1px solid var(--line); border-radius:14px; overflow:auto; }
+.upload-dialog::backdrop { background:rgba(0,0,0,.75); }
+.upload-dialog-head { position:sticky; top:0; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 16px; background:#111; border-bottom:1px solid var(--line); }
+.upload-dialog-head h2 { font-size:16px; font-weight:900; }
+.upload-dialog-head button { padding:10px; }
+.upload-dialog-body { padding:0 16px 20px; }
+@media(max-width:900px) {
+  .upload { display:none; }
+  .upload-fab { display:flex; position:fixed; right:16px; bottom:16px; z-index:40; align-items:center; gap:8px; padding:14px 18px; border:0; border-radius:999px; background:#e2001a; color:#fff; font-size:14px; font-weight:900; box-shadow:0 6px 20px rgba(0,0,0,.5); }
+}

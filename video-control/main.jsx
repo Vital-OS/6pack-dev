@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { RefreshCw, Video, ExternalLink, Check, Trash2, ChevronDown, ArrowRightLeft } from 'lucide-react';
+import { RefreshCw, Video, ExternalLink, Check, Trash2, ChevronDown, ArrowRightLeft, X } from 'lucide-react';
 import { loginEmail, loginGoogle, logoutPhotos, watchPhotoUser } from '../photoAuth.js';
 import { deleteExerciseVideo, moveExerciseVideo, uploadExerciseVideo } from '../exerciseVideoCloud.js';
 import ExerciseVideoUpload from '../ExerciseVideoUpload.jsx';
@@ -52,6 +52,22 @@ function statusBadge(record) {
 /** Offen bei ausstehenden/ungültigen Clips. Zu ohne Videos oder nur Freigegebene. */
 function dayDefaultOpen(rows) {
   return rows.some(row => row.record && (row.record.status === 'pending' || !row.record.valid));
+}
+
+function UploadDialog({ onClose, children }) {
+  const dialog = useRef(null);
+  useEffect(() => {
+    const element = dialog.current;
+    if (element && !element.open) element.showModal();
+  }, []);
+  return <dialog ref={dialog} className="upload-dialog" aria-label="Video hochladen oder ersetzen" onClose={onClose}
+    onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+    <div className="upload-dialog-head">
+      <h2>Video hochladen oder ersetzen</h2>
+      <button type="button" aria-label="Schließen" onClick={() => dialog.current.close()}><X size={20} /></button>
+    </div>
+    <div className="upload-dialog-body">{children}</div>
+  </dialog>;
 }
 
 function movePhaseLabel(phase, ratio) {
@@ -249,6 +265,7 @@ export function VideoControlPanel() {
   const [dayOpen, setDayOpen] = useState({});
   const [selected, setSelected] = useState('hands_back_tucks');
   const [uploadId, setUploadId] = useState('');
+  const [uploadOpen, setUploadOpen] = useState(false);
   const [source, setSource] = useState(null);
   const [shared, setShared] = useState(null);
   const [flash, setFlash] = useState(null);
@@ -258,7 +275,7 @@ export function VideoControlPanel() {
   useEffect(() => {
     if (!session.user || !shared) return;
     setSource({ file: shared });
-    document.querySelector('.upload')?.scrollIntoView({ behavior: 'smooth' });
+    openUpload(uploadId || selected, true);
   }, [session.user, shared]);
   useEffect(() => watchPhotoUser(user => {
     setSession({ ready: true, user }); setRecords([]); setSource(null); setUploadId(''); setDayOpen({}); setFlash(null);
@@ -300,6 +317,26 @@ export function VideoControlPanel() {
   function selectExercise(id) {
     setSelected(id);
     if (!byId.get(id)) setUploadId(id);
+  }
+
+  function openUpload(id, force = false) {
+    if (id) setUploadId(id);
+    if (touch || force) setUploadOpen(true);
+    else document.querySelector('.upload')?.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function uploadPanel() {
+    return <>
+      <label>Zielübung<select value={uploadId} onChange={event => setUploadId(event.target.value)}>
+        <option value="">Übung wählen …</option>
+        {PROGRAM_DAYS.map(({ day, week, exerciseIds }) => <optgroup key={day} label={dayLabel(day, week)}>
+          {exerciseIds.map(id => <option key={`${day}:${id}`} value={id}>{nameOf(id)}</option>)}
+        </optgroup>)}
+      </select></label>
+      {uploadId && <ExerciseVideoUpload key={`${session.user.uid}:${uploadId}`} exerciseId={uploadId} exerciseName={nameOf(uploadId)} signedIn
+        ownership={byId.has(uploadId) ? byId.get(uploadId).uploaderUid === session.user.uid ? 'mine' : 'other' : 'none'}
+        onUpload={uploadExerciseVideo} onDelete={deleteExerciseVideo} Editor={Editor} exactCut videoSource={source} onVideoSourceChange={setSource} />}
+    </>;
   }
 
   function isDayOpen(day, rows) {
@@ -382,24 +419,17 @@ export function VideoControlPanel() {
             {flash?.kind === 'ok'
               ? <p role="status">Zuordnung wird übernommen. Sobald Firebase bestätigt, erscheint das Video hier.</p>
               : <p>Für diese Übung liegt noch kein Cloud-Video. Unten als Ziel wählen und den ersten Clip hochladen.</p>}
-            <button className="primary" onClick={() => {
-              setUploadId(selectedId);
-              document.querySelector('.upload')?.scrollIntoView({ behavior: 'smooth' });
-            }}>Zum Upload</button>
+            <button className="primary" onClick={() => openUpload(selectedId)}>Zum Upload</button>
           </aside>}
       </div>
       <section className="upload"><h2>Video hochladen oder ersetzen</h2>
         {shared && source?.file === shared && <p role="status" className="shared">Geteiltes Video bereit: {shared.name}. Zielübung wählen, dann „Weiteren Clip schneiden“.</p>}
-        <label>Zielübung<select value={uploadId} onChange={event => setUploadId(event.target.value)}>
-          <option value="">Übung wählen …</option>
-          {PROGRAM_DAYS.map(({ day, week, exerciseIds }) => <optgroup key={day} label={dayLabel(day, week)}>
-            {exerciseIds.map(id => <option key={`${day}:${id}`} value={id}>{nameOf(id)}</option>)}
-          </optgroup>)}
-        </select></label>
-        {uploadId && <ExerciseVideoUpload key={`${session.user.uid}:${uploadId}`} exerciseId={uploadId} exerciseName={nameOf(uploadId)} signedIn
-          ownership={byId.has(uploadId) ? byId.get(uploadId).uploaderUid === session.user.uid ? 'mine' : 'other' : 'none'}
-          onUpload={uploadExerciseVideo} onDelete={deleteExerciseVideo} Editor={Editor} exactCut videoSource={source} onVideoSourceChange={setSource} />}
+        {uploadPanel()}
       </section>
+      <button type="button" className="upload-fab" onClick={() => setUploadOpen(true)} aria-label="Video hochladen öffnen">
+        <Video size={22} /> Video hochladen
+      </button>
+      {uploadOpen && <UploadDialog onClose={() => setUploadOpen(false)}>{uploadPanel()}</UploadDialog>}
     </>}
     <footer>Firebase-Projekt fitness-aos · Lokales Werkzeug · Keine Admin-Zugangsdaten im Browser</footer>
   </main>;
