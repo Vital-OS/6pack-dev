@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-12-11T23:27:13+00:00",
+  "generated_at": "2026-12-12T20:04:36+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-11T23:26:53Z",
+   "pushed_at": "2026-12-11T23:27:19Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -152,10 +152,6 @@
   ],
   "activity": [
    {
-    "day": "2026-11-21",
-    "n": 0
-   },
-   {
     "day": "2026-11-22",
     "n": 0
    },
@@ -234,15 +230,39 @@
    {
     "day": "2026-12-11",
     "n": 13
+   },
+   {
+    "day": "2026-12-12",
+    "n": 3
    }
   ],
   "workflows": [
    {
+    "name": "Org-Bot (PR anlegen & mergen)",
+    "branch": "master",
+    "event": "schedule",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-12T18:06:13Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/49007836312",
+    "sha": "e513a0e"
+   },
+   {
+    "name": "CI-Heilung (rote Läufe wiederholen)",
+    "branch": "master",
+    "event": "schedule",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-12T11:28:32Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48968778251",
+    "sha": "e513a0e"
+   },
+   {
     "name": "6Pack deploy (preview + standalone)",
     "branch": "master",
     "event": "push",
-    "status": "in_progress",
-    "conclusion": null,
+    "status": "completed",
+    "conclusion": "success",
     "created_at": "2026-12-11T23:26:56Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48897907455",
     "sha": "e513a0e"
@@ -251,31 +271,11 @@
     "name": "Check (6Pack)",
     "branch": "master",
     "event": "push",
-    "status": "in_progress",
-    "conclusion": null,
+    "status": "completed",
+    "conclusion": "success",
     "created_at": "2026-12-11T23:26:56Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48897907454",
     "sha": "e513a0e"
-   },
-   {
-    "name": "Org-Bot (PR anlegen & mergen)",
-    "branch": "master",
-    "event": "workflow_run",
-    "status": "completed",
-    "conclusion": "skipped",
-    "created_at": "2026-12-11T23:17:01Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48896499688",
-    "sha": "29290b3"
-   },
-   {
-    "name": "CI-Heilung (rote Läufe wiederholen)",
-    "branch": "master",
-    "event": "schedule",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-11T21:21:59Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/48878436950",
-    "sha": "aeed4d5"
    },
    {
     "name": "Org-Bot (PR anlegen & mergen)",
@@ -345,26 +345,6 @@
     "conclusion": "startup_failure",
     "created_at": "2026-12-07T06:54:35Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47767523416",
-    "sha": "87aa8d4"
-   },
-   {
-    "name": ".github/workflows/dashboard.yml",
-    "branch": "master",
-    "event": "push",
-    "status": "completed",
-    "conclusion": "failure",
-    "created_at": "2026-12-07T06:54:31Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47767513736",
-    "sha": "6d5f10b"
-   },
-   {
-    "name": "Check (6Pack)",
-    "branch": "codex/ci-fix-6pack-dev-minimatch-tar-wsdriver",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-07T06:53:25Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47767371592",
     "sha": "87aa8d4"
    }
   ],
@@ -445,15 +425,8 @@
   }
  },
  "assessment": {
-  "status": "red",
-  "signals": [
-   {
-    "level": "red",
-    "key": "ci:.github/workflows/dashboard.yml:master",
-    "text": "„.github/workflows/dashboard.yml“ auf master ist rot (failure, 6d5f10b)",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/47767513736"
-   }
-  ],
+  "status": "green",
+  "signals": [],
   "ai": null,
   "ai_at": null
  },
