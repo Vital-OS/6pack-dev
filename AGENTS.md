@@ -170,3 +170,9 @@ Stand 2026-11-30. Entscheid: `nimmsel23/vos` `org/DECISIONS/2026-11-30-trunk-bas
 ## Gemeinsame Skills-Quelle (2026-11-26)
 
 Skills-Produktcode wird unter skills/ in diesem Repo gepflegt. Root CoreSkills.jsx ist der gemeinsame Host-Einstieg; embed.jsx bleibt SixPackEmbed. `pnpm run build:skills` erzeugt dist-skills/, `pnpm run test:skills` prüft Skills. Datenverträge unverändert; Migration und verbleibende Host-Umstellungen: skills/MIGRATION.md.
+
+## Commit-Nachrichten für das VOS-Changelog
+
+- Formuliere den Titel so, dass Nutzer die sichtbare Änderung ohne Commit-Diff verstehen. Nenne die betroffene Ansicht oder Aktion und das konkrete Ergebnis, etwa `fix(workout): Trainingsentwurf nach Reload wiederherstellen`.
+- Verwende `feat` für neue Funktionen und `fix` für Fehlerkorrekturen. Kennzeichne reine Technik- oder Doku-Änderungen entsprechend, damit sie aus dem Changelog herausgefiltert werden können.
+- Prüfe bei einem Squash den endgültigen Commit-Titel auf `master`. Der Changelog übernimmt die Titel der dort veröffentlichten Änderungen.
