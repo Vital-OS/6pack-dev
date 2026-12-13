@@ -1,19 +1,23 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RefreshCw, Video, ExternalLink, Check, Trash2, ChevronDown, ArrowRightLeft, X } from 'lucide-react';
-import { loginEmail, loginGoogle, logoutPhotos, watchPhotoUser } from '../photoAuth.js';
+import { loginEmail, loginGoogle, logoutPhotos } from '../photoAuth.js';
 import { deleteExerciseVideo, moveExerciseVideo, uploadExerciseVideo } from '../exerciseVideoCloud.js';
 import ExerciseVideoUpload from '../ExerciseVideoUpload.jsx';
 import ProClipEditor from './ProClipEditor.jsx';
 import ExerciseClipEditor from '../ExerciseClipEditor.jsx';
 import { takeSharedVideo, registerWorker, useTouchLayout } from './pwa.js';
-import { SIXPACK_EXERCISE_DETAILS, SIXPACK_VERIFIED_WORKOUTS } from '../sixpackData.generated.js';
-import { canManageTeam, setVideoStatus, setVideoClip, videoUrl, watchVideos } from './cloud.js';
+import { serverStatus } from './serverApi.js';
+import { SIXPACK_VERIFIED_WORKOUTS } from '../sixpackData.generated.js';
+import { setVideoStatus, setVideoClip, videoUrl } from './cloud.js';
+import { useVideoLibrary, problem } from './store.js';
+import { DOMAINS, activeDomain, nameIn } from './domains.js';
+import { useHashRoute } from './router.js';
+import GalleryView from './GalleryView.jsx';
 import '../styles.css';
 import './style.css';
 
 const DAYS_PER_WEEK = 7;
-const nameOf = id => SIXPACK_EXERCISE_DETAILS[id]?.name || id;
 const formatDate = value => value ? new Date(value).toLocaleString('de-AT') : 'Zeitstempel fehlt';
 
 /** Programm-Tage in Reihenfolge, Übungen einmal pro Tag (Workout-Reihenfolge). */
@@ -33,13 +37,6 @@ const PROGRAM_DAYS = Object.keys(SIXPACK_VERIFIED_WORKOUTS)
 
 function dayLabel(day, week) {
   return `Tag ${day} · Woche ${week}`;
-}
-
-function problem(error) {
-  if (error?.code?.includes('permission-denied') || error?.code === 'storage/unauthorized') return 'Zugriff verweigert. Anmeldung und Kontorechte prüfen.';
-  if (error?.code === 'storage/object-not-found') return 'Die Zuordnung existiert, aber die Videodatei fehlt im Storage.';
-  if (error?.code === 'auth/unauthorized-domain') return 'Google-Anmeldung ist für diese Adresse nicht freigeschaltet. Mit E-Mail anmelden oder http://localhost:9150/videos/ öffnen.';
-  return error?.message || 'Laden fehlgeschlagen. Bitte erneut versuchen.';
 }
 
 function statusBadge(record) {
@@ -117,7 +114,7 @@ function Login() {
   </section>;
 }
 
-function Inspector({ record, user, teamManager, Editor, freeTargets, hasVideo, onMoved, onFlash }) {
+function Inspector({ record, user, teamManager, Editor, freeTargets, hasVideo, onMoved, onFlash, nameOf }) {
   const [attempt, setAttempt] = useState(0);
   const [media, setMedia] = useState({ phase: 'loading', url: '', error: '' });
   const [notice, setNotice] = useState('');
@@ -253,7 +250,7 @@ function Inspector({ record, user, teamManager, Editor, freeTargets, hasVideo, o
   </aside>;
 }
 
-function matchesFilters(id, record, query, filter, userUid) {
+function matchesFilters(id, record, query, filter, userUid, nameOf) {
   const haystack = `${nameOf(id)} ${id} ${record?.uploaderUid || ''}`.toLowerCase();
   if (!haystack.includes(query.toLowerCase())) return false;
   if (filter === 'all') return true;
@@ -265,13 +262,7 @@ function matchesFilters(id, record, query, filter, userUid) {
 }
 
 export function VideoControlPanel() {
-  const [session, setSession] = useState({ ready: false, user: null });
-  const [teamManager, setTeamManager] = useState(false);
-  const [records, setRecords] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [fromCache, setFromCache] = useState(true);
-  const [error, setError] = useState('');
-  const [retry, setRetry] = useState(0);
+  const { session, teamManager, records, loading, fromCache, error, retry, refresh } = useVideoLibrary();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
   const [dayFilter, setDayFilter] = useState('all');
@@ -283,29 +274,28 @@ export function VideoControlPanel() {
   const [source, setSource] = useState(null);
   const [shared, setShared] = useState(null);
   const [flash, setFlash] = useState(null);
+  const [server, setServer] = useState(null);
+  const [domainId, setDomainId] = useState(() => new URLSearchParams(globalThis.location?.search || '').get('domain') || 'sixpack');
+  const domain = activeDomain(domainId);
+  const nameOf = id => nameIn(domain, id);
+  const [view, setView] = useHashRoute('list');
   const touch = useTouchLayout();
   const Editor = touch ? ExerciseClipEditor : ProClipEditor;
   useEffect(() => { takeSharedVideo().then(file => { if (file) setShared(file); }).catch(() => {}); }, []);
+  useEffect(() => {
+    let active = true;
+    serverStatus().then(value => { if (active) setServer(value); }).catch(() => {});
+    return () => { active = false; };
+  }, [retry]);
+  // Kontrollzustände zurücksetzen, wenn die Session wechselt (An-/Abmeldung).
+  useEffect(() => {
+    setSource(null); setUploadId(''); setDayOpen({}); setFlash(null);
+  }, [session.user]);
   useEffect(() => {
     if (!session.user || !shared) return;
     setSource({ file: shared });
     openUpload(uploadId || selected, true);
   }, [session.user, shared]);
-  useEffect(() => watchPhotoUser(user => {
-    setSession({ ready: true, user }); setRecords([]); setSource(null); setUploadId(''); setDayOpen({}); setFlash(null);
-  }, err => { setError(problem(err)); setSession({ ready: true, user: null }); }), []);
-  useEffect(() => {
-    setTeamManager(false);
-    if (!session.user) return undefined;
-    let active = true;
-    setLoading(true); setError('');
-    canManageTeam(session.user).then(value => { if (active) setTeamManager(value); }).catch(() => {});
-    const stop = watchVideos((next, metadata) => {
-      if (!active) return;
-      setRecords(next); setFromCache(metadata.fromCache); setLoading(false);
-    }, err => { if (active) { setError(problem(err)); setLoading(false); } });
-    return () => { active = false; stop(); };
-  }, [session.user, retry]);
 
   const byId = new Map(records.map(item => [item.id, item]));
   const daySections = PROGRAM_DAYS
@@ -313,7 +303,7 @@ export function VideoControlPanel() {
     .map(section => ({
       ...section,
       rows: section.exerciseIds
-        .filter(id => matchesFilters(id, byId.get(id), query, filter, session.user?.uid))
+        .filter(id => matchesFilters(id, byId.get(id), query, filter, session.user?.uid, nameOf))
         .map(id => ({ id, record: byId.get(id) || null })),
     }))
     .filter(section => section.rows.length > 0);
@@ -367,7 +357,7 @@ export function VideoControlPanel() {
 
   const inspector = record
     ? <Inspector key={`${session.user.uid}:${record.id}`} record={record} user={session.user} teamManager={teamManager}
-      Editor={Editor} freeTargets={freeTargets} hasVideo={id => byId.has(id)} onMoved={selectExercise} onFlash={setFlash} />
+      Editor={Editor} freeTargets={freeTargets} hasVideo={id => byId.has(id)} onMoved={selectExercise} onFlash={setFlash} nameOf={nameOf} />
     : selectedId && <aside className="inspector" aria-label="Kein Video">
       <h2>{nameOf(selectedId)}</h2>
       <p className="muted">{selectedId}</p>
@@ -379,14 +369,28 @@ export function VideoControlPanel() {
 
   return <main>
     <header><div><h1><Video size={27} /> Video-Control</h1><p>6Pack · Übungsvideos verwalten</p></div>
-      <a href="https://vos-6pack.web.app" target="_blank" rel="noreferrer">Standalone-App öffnen <ExternalLink size={14} /></a>
+      <div className="header-side">
+        <span className={`server-badge${server?.ffmpeg ? ' online' : ''}`} title={server ? 'Schnitt läuft auf dem Heimserver, ohne Firestore-Umweg' : 'Heimserver nicht erreichbar — Schnitt im Browser, Sync direkt über Firebase'}>
+          {server?.ffmpeg ? 'Server verbunden · Schnitt am PC' : 'Nur Cloud · Schnitt im Browser'}
+        </span>
+        <a href="https://vos-6pack.web.app" target="_blank" rel="noreferrer">Standalone-App öffnen <ExternalLink size={14} /></a>
+      </div>
     </header>
     {!session.ready ? <p role="status">Anmeldung wird geprüft …</p> : !session.user ? <Login /> : <>
       <section className="account" aria-label="Angemeldetes Konto"><span>{session.user.email || session.user.uid}<small>{teamManager ? 'Coach · Teamstatus bearbeiten' : 'Eigene Videos bearbeiten · Teamvideos ansehen'}</small></span>
-        <button onClick={() => logoutPhotos().catch(err => setError(problem(err)))}>Abmelden</button>
+        <button onClick={() => logoutPhotos().catch(err => setFlash({ kind: 'err', text: problem(err) }))}>Abmelden</button>
       </section>
       <div className="toolbar">
+        <div className="view-switch" role="group" aria-label="Ansicht">
+          <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}>Liste</button>
+          <button type="button" aria-pressed={view === 'grid'} onClick={() => setView('grid')}>Galerie</button>
+        </div>
         <label className="search">Suche<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Übung, ID oder Konto" /></label>
+        <label>Welt<select value={domainId} onChange={event => setDomainId(event.target.value)}>
+          {DOMAINS.map(entry => <option key={entry.id} value={entry.id} disabled={!entry.enabled}>
+            {entry.label}{entry.enabled ? '' : ' (ausstehend)'}
+          </option>)}
+        </select></label>
         <label>Tag<select value={dayFilter} onChange={event => setDayFilter(event.target.value)}>
           <option value="all">Alle Tage</option>
           {PROGRAM_DAYS.map(({ day, week }) => <option key={day} value={day}>{dayLabel(day, week)}</option>)}
@@ -399,7 +403,7 @@ export function VideoControlPanel() {
           <option value="mine">Meine Videos</option>
           <option value="invalid">Ungültige Zuordnung</option>
         </select></label>
-        <button onClick={() => setRetry(value => value + 1)}><RefreshCw size={16} /> Aktualisieren</button>
+        <button onClick={refresh}><RefreshCw size={16} /> Aktualisieren</button>
       </div>
       <p className="sync" role="status">{loading ? 'Videoliste wird geladen …' : `${visibleWithVideo}/${withVideo} Videos sichtbar · ${visibleIds.length} Übungen · ${fromCache ? 'Lokaler Cache · Serverbestätigung steht aus' : 'Live mit Firebase verbunden'}`}</p>
       {error && <p role="alert" className="error">{error}</p>}
@@ -407,7 +411,11 @@ export function VideoControlPanel() {
         <p>{flash.text}</p>
         <button type="button" onClick={() => setFlash(null)} aria-label="Meldung schließen">Schließen</button>
       </div>}
-      <div className="workspace">
+      {view === 'grid'
+        ? <GalleryView rows={daySections.flatMap(section => section.rows)} nameOf={nameOf}
+            statusBadge={statusBadge} selectedId={selectedId}
+            onOpen={id => { selectExercise(id); setView('list'); }} />
+        : <div className="workspace">
         <section aria-label="Übungen nach Tag" className="list">
           {daySections.length ? daySections.map(section => {
             const open = isDayOpen(section.day, section.rows);
@@ -439,8 +447,8 @@ export function VideoControlPanel() {
             : 'Programm-Tage fehlen in den Daten.'}</p>}
         </section>
         <div className="inspector-inline">{inspector}</div>
-      </div>
-      {touch && sheetFor === selectedId && selectedId && <InspectorSheet title={nameOf(selectedId)} onClose={() => setSheetFor('')}>{inspector}</InspectorSheet>}
+      </div>}
+      {touch && view === 'list' && sheetFor === selectedId && selectedId && <InspectorSheet title={nameOf(selectedId)} onClose={() => setSheetFor('')}>{inspector}</InspectorSheet>}
       <section className="upload"><h2>Video hochladen oder ersetzen</h2>
         {shared && source?.file === shared && <p role="status" className="shared">Geteiltes Video bereit: {shared.name}. Zielübung wählen, dann „Weiteren Clip schneiden“.</p>}
         {uploadPanel()}

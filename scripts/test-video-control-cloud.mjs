@@ -12,6 +12,7 @@ globalThis.__videoControlCloudTest = {
   updateDoc: async (_, data) => writes.push(data),
   getAuth: () => ({ currentUser: { uid: 'owner' }, authStateReady: async () => {} }),
   getFirestore: () => ({}), getStorage: () => ({}), doc: (...parts) => parts, ref: (...parts) => parts,
+  initializeFirestore: () => ({}), persistentLocalCache: () => ({}), persistentMultipleTabManager: () => ({}),
   getDoc: async () => existing,
   serverTimestamp: () => 'NEW_TIMESTAMP',
   setDoc: async (_, data) => writes.push(data),
@@ -31,7 +32,7 @@ const compiled = await build({ entryPoints: ['exerciseVideoCloud.js'], bundle: t
   builder.onLoad({ filter: /.*/, namespace: 'fake' }, args => {
     const names = {
       'firebase/app': ['getApps', 'getApp'], 'firebase/auth': ['getAuth'],
-      'firebase/firestore': ['collection', 'deleteDoc', 'doc', 'getDoc', 'getFirestore', 'onSnapshot', 'serverTimestamp', 'setDoc', 'updateDoc'],
+      'firebase/firestore': ['collection', 'deleteDoc', 'doc', 'getDoc', 'getFirestore', 'initializeFirestore', 'persistentLocalCache', 'persistentMultipleTabManager', 'onSnapshot', 'serverTimestamp', 'setDoc', 'updateDoc'],
       'firebase/storage': ['deleteObject', 'getBlob', 'getDownloadURL', 'getStorage', 'ref', 'uploadBytesResumable'],
     }[args.path];
     return { contents: names.map(name => `export const ${name} = (...args) => globalThis.__videoControlCloudTest.${name}(...args);`).join('\n') };
@@ -102,7 +103,7 @@ const panelBuild = await build({ entryPoints: ['video-control/cloud.js'], bundle
   builder.onLoad({ filter: /.*/, namespace: 'cut' }, () => ({ contents: 'export const cutExerciseClip = (...args) => globalThis.__videoControlCloudTest.cut(...args);' }));
   builder.onLoad({ filter: /.*/, namespace: 'fake' }, args => {
     const names = { 'firebase/app': ['getApp', 'getApps'], 'firebase/auth': ['getAuth'],
-      'firebase/firestore': ['collection', 'doc', 'getDoc', 'getFirestore', 'onSnapshot', 'updateDoc', 'setDoc', 'serverTimestamp', 'deleteDoc'],
+      'firebase/firestore': ['collection', 'doc', 'getDoc', 'getFirestore', 'initializeFirestore', 'persistentLocalCache', 'persistentMultipleTabManager', 'onSnapshot', 'updateDoc', 'setDoc', 'serverTimestamp', 'deleteDoc'],
       'firebase/storage': ['getBlob', 'getDownloadURL', 'getStorage', 'ref', 'uploadBytesResumable', 'deleteObject'] }[args.path];
     return { contents: names.map(name => `export const ${name} = (...args) => globalThis.__videoControlCloudTest.${name}(...args);`).join('\n') };
   });
@@ -136,3 +137,32 @@ await assert.rejects(panel.exports.setVideoClip(own, 2, 12), /Encoding unavailab
 assert.equal(writes.length, count);
 assert.equal(uploads.length, uploadCount, 'No replacement on failed cutting');
 console.log('Video-Control trim: physical replacement, exact mode, updated metadata, ownership and no upload on cut failure passed.');
+
+// Server-Pfad: ein gesunder Heimserver (Tailnet) übernimmt den Schnitt — das
+// Vollvideo bleibt am Rechner, der Browser lädt nur den fertigen Clip. Jede
+// Störung fällt auf den lokalen Worker-Schnitt zurück.
+globalThis.location = new URL('http://localhost:9150/videos/');
+globalThis.__videoControlCloudTest.getBlob = async () => { throw new Error('Vollvideo sollte am Server bleiben'); };
+globalThis.__videoControlCloudTest.cut = async () => { throw new Error('Lokaler Schnitt sollte entfallen'); };
+let serverCuts = 0;
+globalThis.fetch = async (input) => {
+  const path = new URL(input).pathname;
+  if (path.endsWith('/api/health')) return new Response(JSON.stringify({ ok: true, ffmpeg: true }), { headers: { 'Content-Type': 'application/json' } });
+  if (path.endsWith('/api/cut')) {
+    serverCuts += 1;
+    if (serverCuts === 1) return new Response(new Blob(['server cut video']), { headers: { 'X-Duration-Seconds': '10' } });
+    return new Response('ffmpeg kaputt', { status: 500 });
+  }
+  throw new Error('Unerwartete Route: ' + path);
+};
+await panel.exports.setVideoClip(own, 2, 12);
+assert.equal(serverCuts, 1, 'Healthy server must cut on the machine');
+assert.equal(await uploads.at(-1).text(), 'server cut video', 'Upload contains the server cut, never the source');
+assert.equal(writes.at(-1).duration, 10, 'Duration comes from the server probe header');
+// Fallback: gestörte Server-Route → lokaler Worker-Schnitt mit Quell-Download.
+globalThis.__videoControlCloudTest.getBlob = async () => new Blob(['full source video'], { type: 'video/mp4' });
+globalThis.__videoControlCloudTest.cut = async () => ({ file: new File(['local fallback cut'], 'clip.mp4', { type: 'video/mp4' }), durationSeconds: 10 });
+await panel.exports.setVideoClip(own, 2, 12);
+assert.equal(serverCuts, 2);
+assert.equal(await uploads.at(-1).text(), 'local fallback cut', 'Broken server route falls back to the browser worker');
+console.log('Video-Control server path: server-side cut without source download and fallback to the local worker passed.');

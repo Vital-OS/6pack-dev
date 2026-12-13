@@ -1,21 +1,27 @@
 import { getApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
-import { collection, doc, getDoc, getFirestore, onSnapshot, updateDoc } from 'firebase/firestore';
+import { collection, doc, getDoc, onSnapshot, updateDoc } from 'firebase/firestore';
 import { getBlob, getDownloadURL, getStorage, ref } from 'firebase/storage';
+import { firestoreDb } from '../firebaseDb.js';
 import { uploadExerciseVideo } from '../exerciseVideoCloud.js';
+import { serverCut, serverStatus } from './serverApi.js';
 import { config } from '../firebaseConfig.js';
 import { EXERCISE_VIDEO_COLLECTION, parseExerciseVideoRecord, normalizeClip, planExerciseClipUpload } from '../exerciseVideo.js';
 
 // photoAuth initialisiert dieselbe Default-App vor dem Aufruf dieser Funktionen.
+// Persistenter lokaler Cache: die Videoliste steht beim Öffnen sofort aus dem
+// IndexedDB-Cache da, statt bis zur Server-Antwort leer zu bleiben.
+const db = () => firestoreDb(getApp());
+
 export async function canManageTeam(user) {
   const token = await user.getIdTokenResult();
   if (token.claims.coach === true || user.uid === '59ole36uNpNwml5H6VDYCXyCME92') return true;
-  const role = await getDoc(doc(getFirestore(getApp()), 'roles', user.uid));
+  const role = await getDoc(doc(db(), 'roles', user.uid));
   return role.exists() && role.data()?.role === 'coach';
 }
 
 export function watchVideos(onChange, onError) {
-  return onSnapshot(collection(getFirestore(getApp()), EXERCISE_VIDEO_COLLECTION), { includeMetadataChanges: true }, snapshot => {
+  return onSnapshot(collection(db(), EXERCISE_VIDEO_COLLECTION), { includeMetadataChanges: true }, snapshot => {
     onChange(snapshot.docs.map(item => {
       const data = item.data();
       const parsed = parseExerciseVideoRecord(item.id, data);
@@ -54,23 +60,39 @@ export function videoUrl(record) {
 export async function setVideoStatus(id, status) {
   if (!getAuth(getApp()).currentUser) throw new Error('Bitte erneut anmelden.');
   if (!['pending', 'approved'].includes(status)) throw new Error('Ungültiger Status.');
-  await updateDoc(doc(getFirestore(getApp()), EXERCISE_VIDEO_COLLECTION, id), { status });
+  await updateDoc(doc(db(), EXERCISE_VIDEO_COLLECTION, id), { status });
 }
 
 // Replace the Storage object with a physically cut file; never save only a range.
+// Ist der Heimserver erreichbar (Tailnet/localhost), schneidet ffmpeg dort —
+// das Vollvideo wird dann nie aufs Handy geladen. Jede Störung fällt auf den
+// lokalen Worker-Schnitt im Browser zurück.
 export async function setVideoClip(record, start, end, { onProgress } = {}) {
   const user = getAuth(getApp()).currentUser;
   if (!user || user.uid !== record.uploaderUid) throw new Error('Nur eigene Videos können geschnitten werden.');
   const clip = normalizeClip(record.duration, start, end);
   if (clip.error || clip.start == null || clip.end == null) throw new Error(clip.error || 'Ungültiger Ausschnitt.');
-  onProgress?.('Videodatei wird geladen …');
   const storage = getStorage(getApp(), `gs://${config.storageBucket}`);
-  const source = await getBlob(ref(storage, record.storagePath));
-  onProgress?.('Clip wird geschnitten …');
-  const { cutExerciseClip } = await import('../exerciseClipWorkerClient.js');
-  const cut = await cutExerciseClip(source, clip.start, clip.end, ratio => {
-    onProgress?.(`Clip wird geschnitten … ${Math.round(ratio * 100)} %`);
-  }, { exact: true });
+  const fileRef = ref(storage, record.storagePath);
+  let cut = null;
+  const server = await serverStatus();
+  if (server?.ffmpeg) {
+    onProgress?.('Schnitt läuft auf dem Server …');
+    try {
+      cut = await serverCut({ url: await getDownloadURL(fileRef), start: clip.start, end: clip.end });
+    } catch {
+      onProgress?.('Server-Schnitt nicht erreichbar — Schnitt im Browser …');
+    }
+  }
+  if (!cut) {
+    onProgress?.('Videodatei wird geladen …');
+    const source = await getBlob(fileRef);
+    onProgress?.('Clip wird geschnitten …');
+    const { cutExerciseClip } = await import('../exerciseClipWorkerClient.js');
+    cut = await cutExerciseClip(source, clip.start, clip.end, ratio => {
+      onProgress?.(`Clip wird geschnitten … ${Math.round(ratio * 100)} %`);
+    }, { exact: true });
+  }
   const plan = planExerciseClipUpload({ durationSeconds: record.duration, start: clip.start, end: clip.end, cut });
   if (!plan.ok) throw new Error(plan.error);
   await uploadExerciseVideo({
