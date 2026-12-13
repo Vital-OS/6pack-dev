@@ -376,14 +376,21 @@ function HomeScreen({ program, onOpenToday, onNav, eatInApp, hasSettings = true 
 
 
 // Fuel-Schnelleinstieg "Shutter" (Build unter public/eat/, siehe scripts/import-fuel-eat.mjs).
-// Same-origin-iframe: teilt den Firebase-Login von 6Pack und darf die Kamera nutzen.
-function EatScreen({ onBack }) {
+// Der lokale Einstieg teilt die Firebase-Anmeldung von 6Pack.
+function EatScreen({ onBack, remote }) {
+  const [useLocal, setUseLocal] = useState(!remote);
+  const localUrl = `${import.meta.env.BASE_URL}eat/index.html`;
+  const src = useLocal ? localUrl : 'https://vos-fuel.web.app/embed/eat/index.html';
   return (
     <div className="h-full flex flex-col">
       <BackHeader label="Eat" onBack={onBack} />
+      <div className="flex shrink-0 flex-wrap justify-end gap-x-4 px-4 py-2 text-sm">
+        {!useLocal && <button type="button" className="underline" onClick={() => setUseLocal(true)}>Mit 6Pack-Anmeldung öffnen</button>}
+        <a href="https://fuel-vos.web.app/" className="underline">Fuel direkt öffnen</a>
+      </div>
       <iframe
         title="Eat"
-        src={`${import.meta.env.BASE_URL}eat/index.html`}
+        src={src}
         allow="camera; microphone"
         className="flex-1 min-h-0 w-full border-0"
         style={{ background: '#080b12' }}
@@ -1791,7 +1798,7 @@ function coreHiitActivity(items, runId) {
   };
 }
 
-export default function SixPackPromiseCard({ onSubNav, coachingNotes = [], uid, onWorkoutComplete, loadRemoteProgram, saveRemoteProgram, enablePush, localReminders, setupContent, embedded = false, route = '', onRouteChange, onNavigate }) {
+export default function SixPackPromiseCard({ onSubNav, coachingNotes = [], uid, onWorkoutComplete, loadRemoteProgram, saveRemoteProgram, enablePush, localReminders, setupContent, embedded = false, standaloneEat = false, route = '', onRouteChange, onNavigate }) {
   const [program, setProgram] = useState(() => loadProgram());
   const [favorites, setFavorites] = useState(loadFavorites);
   const [ownVideos, setOwnVideos] = useState({});
@@ -1948,7 +1955,7 @@ export default function SixPackPromiseCard({ onSubNav, coachingNotes = [], uid, 
   }
 
   function handleNav(id) {
-    if (id === 'eat' && (embedded || onNavigate)) {
+    if (id === 'eat' && !standaloneEat && (embedded || onNavigate)) {
       onNavigate?.('fuel');
       return;
     }
@@ -2213,7 +2220,7 @@ export default function SixPackPromiseCard({ onSubNav, coachingNotes = [], uid, 
           />
         )}
         {(screen === 'favorites' || (screen === 'exercise' && exerciseReturnScreen === 'favorites')) && <div hidden={screen !== 'favorites'} className="h-full"><FavoritesScreen ownVideos={ownVideos} favorites={favorites} onBack={goHome} onStart={workout => startAdhoc(workout, 'favorites')} onRemove={removeFavorite} onOpenExercise={(item, trigger) => openExercise(item, 'favorites', trigger)} /></div>}
-        {screen === 'eat' && <EatScreen onBack={goHome} />}
+        {screen === 'eat' && <EatScreen onBack={goHome} remote={standaloneEat} />}
         {screen === 'selfies' && !IS_STORE_BUILD && <SelfiesScreen key={uid} onBack={goHome} uid={uid} />}
         {(screen === 'shuffle' || (screen === 'exercise' && exerciseReturnScreen === 'shuffle')) && <div hidden={screen !== 'shuffle'} className="h-full"><ShuffleScreen ownVideos={ownVideos} onBack={goHome} onStart={startAdhoc} favorites={favorites} onToggleFavorite={toggleFavorite} onOpenExercise={(item, trigger) => openExercise(item, 'shuffle', trigger)} /></div>}
         {(screen === 'day' || (screen === 'exercise' && exerciseReturnScreen === 'day')) && activeWorkout && (

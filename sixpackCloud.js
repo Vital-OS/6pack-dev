@@ -158,15 +158,24 @@ export function enableSixpackPush(uid) {
 
 // FCM leitet Nachrichten bei sichtbarer App an die Seite weiter. Der Empfang
 // braucht dann denselben sichtbaren Hinweis wie der Hintergrund-Service-Worker.
-let stopPushMessages = null;
-let pushUserVersion = 0;
-onAuthStateChanged(auth, async (user) => {
-  const version = ++pushUserVersion;
-  stopPushMessages?.();
-  stopPushMessages = null;
-  if (!user || isNativeApp) return;
-  try {
-    if (!(await isSixpackPushSupported()) || version !== pushUserVersion) return;
-    stopPushMessages = listenForSixpackPush({ firebaseApp: app, auth, uid: user.uid });
-  } catch (err) { console.warn('[sixpack] Push-Empfang nicht verfügbar:', err); }
-});
+// Explicit standalone lifecycle: importing the shared UI in a host must not
+// install a second foreground notification listener.
+export function watchStandaloneSixpackPush() {
+  let stopPushMessages = null;
+  let pushUserVersion = 0;
+  const stopAuth = onAuthStateChanged(auth, async (user) => {
+    const version = ++pushUserVersion;
+    stopPushMessages?.();
+    stopPushMessages = null;
+    if (!user || isNativeApp) return;
+    try {
+      if (!(await isSixpackPushSupported()) || version !== pushUserVersion) return;
+      stopPushMessages = listenForSixpackPush({ firebaseApp: app, auth, uid: user.uid });
+    } catch (err) { console.warn('[sixpack] Push-Empfang nicht verfügbar:', err); }
+  });
+  return () => {
+    ++pushUserVersion;
+    stopAuth();
+    stopPushMessages?.();
+  };
+}

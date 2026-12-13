@@ -209,7 +209,7 @@ function moduleStub(named = {}) {
 }
 async function compile(file, requireExtra = {}) {
   const source = await readFile(new URL(`../${file}`, import.meta.url), 'utf8');
-  const { code } = await esbuild.transform(source, { loader: 'jsx', format: 'cjs', jsxFactory: 'h', jsxFragment: 'Fragment' });
+  const { code } = await esbuild.transform(source, { loader: 'jsx', define: { 'import.meta.env.BASE_URL': '"/"' }, format: 'cjs', jsxFactory: 'h', jsxFragment: 'Fragment' });
   const module = { exports: {} };
   const sandbox = {
     module, exports: module.exports, h, Fragment: 'fragment', window, document, history, location, URL, URLSearchParams, console, Notification: { permission: 'default' },
@@ -368,6 +368,20 @@ test('standalone keeps the document theme and in-app Eat', () => {
   flushEffects();
   assert.equal(nodes(tree, node => node.type?.name === 'EatScreen').length, 1);
   assert.equal(location.hash, '#sixpack');
+});
+
+test('standalone entry opens Eat in place and preserves the Fuel redirect', () => {
+  resetHarness();
+  const routes = [];
+  const props = { uid: 'local', standaloneEat: true, onRouteChange: route => routes.push(route) };
+  const home = homeTree(renderEmbed(props));
+  flushEffects();
+  clickLabel(home, 'Eat').props.onClick();
+  assert.deepEqual(routes, ['eat']);
+  const tree = renderEmbed({ ...props, route: 'eat' });
+  const screen = invokeChild(nodes(tree, node => node.type?.name === 'EatScreen')[0]);
+  assert.equal(nodes(screen, node => node.type === 'iframe')[0].props.src, 'https://vos-fuel.web.app/embed/eat/index.html');
+  assert.equal(nodes(screen, node => node.type === 'a')[0].props.href, 'https://fuel-vos.web.app/');
 });
 
 function invokeChild(node) {

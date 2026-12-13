@@ -34,8 +34,8 @@ messaging.onBackgroundMessage((payload) => {
   if (data.app !== "sixpack" || payload.notification) return undefined;
   return self.registration.showNotification(data.title || "6Pack", {
     body: data.body || "Zeit fürs Training",
-    icon: "/icon-192.png",
-    badge: "/icon-192.png",
+    icon: new URL("../icon-192.png", self.registration.scope).href,
+    badge: new URL("../icon-192.png", self.registration.scope).href,
     // Ein sichtbarer Reminder pro Gerät statt gestapelter Wiederholungen
     tag: data.tag || "sixpack-reminder",
     renotify: false,

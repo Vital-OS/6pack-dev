@@ -1,6 +1,8 @@
+import { watchStandaloneSixpackPush } from './sixpackCloud.js';
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import { SixPackEmbed } from './embed.jsx';
+import { SkillsEmbed } from './skills/embed.jsx';
 import { subscribeSync, signInGoogle, signOutUser, submitWorkout, loadProgram, saveProgram, enableSixpackPush } from './sixpackCloud.js';
 import './styles.css';
 import { loginEmail } from './photoAuth.js';
@@ -80,13 +82,21 @@ function Root() {
     });
     return () => { disposed = true; stop?.(); };
   }, []);
+  const skills = route === 'skills' || route.startsWith('skills/');
   return (
-    <main data-theme="sixpack" className="flex w-full flex-col overflow-hidden" style={{ width: '100%', maxWidth: 'none', height: '100dvh', minHeight: '100dvh', margin: 0, background: '#0a0a0a' }}>
-      <AndroidApkBanner />
-      <SixPackEmbed onNavigate={target => { if (target === 'fuel') window.location.assign('https://fuel-vos.web.app'); }} route={route} onRouteChange={next => { location.hash = next; }} uid={state.user?.uid || 'local'} setupContent={<SyncSettings state={state} />} onWorkoutComplete={submitWorkout} loadRemoteProgram={loadProgram} saveRemoteProgram={saveProgram} enablePush={isNativeApp ? undefined : enableSixpackPush} localReminders={nativeReminderDelivery} />
+    <main data-theme={skills ? 'skills' : 'sixpack'} className={`flex w-full flex-col ${skills ? 'overflow-y-auto' : 'overflow-hidden'}`} style={{ width: '100%', maxWidth: 'none', height: '100dvh', minHeight: '100dvh', margin: 0, background: '#0a0a0a' }}>
+      {!skills && <AndroidApkBanner />}
+      {skills ? <>
+        <header className="shrink-0 px-5 py-3">
+          <button type="button" onClick={() => { location.hash = ''; }} aria-label="Zu 6Pack wechseln" className="min-h-11 font-bold" style={{ color: 'var(--accent)' }}>Core Skills <span aria-hidden="true">⇄</span> 6PP</button>
+        </header>
+        <SkillsEmbed uid={state.user?.uid || 'local'} route={route.replace(/^skills\/?/, '')} onRouteChange={next => { location.hash = next ? `skills/${next}` : 'skills'; }} onWorkoutComplete={submitWorkout} />
+      </> : <SixPackEmbed standaloneEat route={route} onRouteChange={next => { location.hash = next; }} uid={state.user?.uid || 'local'} setupContent={<SyncSettings state={state} />} onWorkoutComplete={submitWorkout} loadRemoteProgram={loadProgram} saveRemoteProgram={saveProgram} enablePush={isNativeApp ? undefined : enableSixpackPush} localReminders={nativeReminderDelivery} />}
     </main>
   );
 }
+
+watchStandaloneSixpackPush();
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>

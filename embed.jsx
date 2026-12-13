@@ -8,6 +8,7 @@ import { enableSixpackPush } from './push.js';
 export function SixPackEmbed({
   uid,
   embedded = true,
+  standaloneEat = false,
   route = '',
   onRouteChange,
   onNavigate,
@@ -35,6 +36,7 @@ export function SixPackEmbed({
     <SixPackPromiseCard
       uid={uid}
       embedded={embedded}
+      standaloneEat={standaloneEat}
       route={route}
       onRouteChange={embedded ? routeChange : onRouteChange}
       onNavigate={navigate}
