@@ -8,14 +8,11 @@
 # bash aufgerufen: eine Quelle für die Entscheidung. Nichts hier wertet
 # PR-Inhalt als Code aus; Titel, Body und Dateiliste sind nur Daten (grep/jq).
 #
-# Merge bei Semver-Major, -minor und -patch (inkl. GitHub-Actions-Updates und
-# Gruppen "minor-and-patch"), sobald die Checks grün sind. Die Check-Prüfung
-# macht org-bot-classify.sh; hier nur der Update-Typ. Nie: Downgrade, nicht
-# lesbare Versionen, Dateien außerhalb von Manifest/Lockfile, Workflow-
-# Änderungen jenseits von `uses:`-Zeilen. Der Update-Typ kommt aus Titel/Body
-# ("from A to B") per Semver-Vergleich, nicht aus einer Action (kein
-# dependabot/fetch-metadata). Major seit 2026-12-15 (z. B. @capacitor/cli 8→9):
-# nicht mehr pauschal liegen lassen.
+# Merge nur bei Semver-minor und -patch (inkl. GitHub-Actions-Updates und
+# Gruppen "minor-and-patch"). Nie: Major, Downgrade, nicht lesbare Versionen,
+# Dateien außerhalb von Manifest/Lockfile, Workflow-Änderungen jenseits von
+# `uses:`-Zeilen. Der Update-Typ kommt aus Titel/Body ("from A to B") per
+# Semver-Vergleich, nicht aus einer Action (kein dependabot/fetch-metadata).
 # Pip-/Cargo-Titel ("update x requirement from >=1.2 to >=1.3") werden gleich behandelt:
 # ein Vergleichsoperator vor der Version (>=, ~=, ==, ^, ~) wird abgeschnitten.
 #
@@ -125,11 +122,13 @@ dep_decide() {
     fi
   done < <(printf '%s' "$files_json" | jq -j '.[] | (.filename // ""), "\u0000", (.patch // ""), "\u0000"')
 
-  # Gruppen-PR: Titel nennt oft keine Versionen, nur die Gruppe. Paare im
-  # Body (vor <details>) entscheiden mit; eine Gruppe ohne Paar mergt nur,
-  # wenn der Name minor-and-patch ist.
+  # Gruppen-PR: Titel nennt keine Versionen, nur die Gruppe.
   if [[ "$DEP_TITLE" =~ [Bb]ump[[:space:]]+the[[:space:]].*[[:space:]]group ]]; then
     group=1
+    if [[ "$DEP_TITLE $DEP_BRANCH" != *minor-and-patch* ]]; then
+      echo "skip: Gruppe ohne minor-and-patch (Gruppenname garantiert den Update-Typ nicht)"
+      return 1
+    fi
   fi
 
   pairs="$(dep_pairs)"
@@ -138,32 +137,22 @@ dep_decide() {
     if dep_is_hash "$from" && dep_is_hash "$to"; then continue; fi
     kind="$(dep_bump_kind "$from" "$to")"
     case "$kind" in
-      major) n_ok=$((n_ok + 1)); reason=major ;;
+      major) echo "skip: Major-Update (${from} -> ${to})"; return 1 ;;
       down) echo "skip: Downgrade (${from} -> ${to})"; return 1 ;;
       unknown) echo "skip: Version nicht als Semver lesbar (${from} -> ${to})"; return 1 ;;
-      minor) n_ok=$((n_ok + 1)); [ "$reason" = major ] || reason=minor ;;
-      patch) n_ok=$((n_ok + 1)); [ "$reason" = major ] || [ "$reason" = minor ] || reason=patch ;;
+      minor) n_ok=$((n_ok + 1)); reason=minor ;;
+      patch) n_ok=$((n_ok + 1)); [ "$reason" = minor ] || reason=patch ;;
     esac
   done <<< "$pairs"
 
   if [ "$n_ok" -eq 0 ]; then
-    if [ "$group" = 1 ] && [[ "$DEP_TITLE $DEP_BRANCH" == *minor-and-patch* ]]; then
+    if [ "$group" = 1 ]; then
       echo "merge: Gruppe minor-and-patch"
       return 0
-    fi
-    if [ "$group" = 1 ]; then
-      echo "skip: Gruppe ohne minor-and-patch und ohne lesbares Versionspaar"
-      return 1
     fi
     echo "skip: kein Versionspaar (from ... to ...) erkannt"
     return 1
   fi
-  if [ "$group" = 1 ]; then
-    if [[ "$DEP_TITLE $DEP_BRANCH" == *minor-and-patch* ]]; then
-      reason="Gruppe minor-and-patch (${reason})"
-    else
-      reason="Gruppe (${reason})"
-    fi
-  fi
+  [ "$group" = 1 ] && reason="Gruppe minor-and-patch (${reason})"
   echo "merge: ${reason}"
 }
