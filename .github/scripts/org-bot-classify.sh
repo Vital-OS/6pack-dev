@@ -28,13 +28,13 @@
 #   Pfad. Ungemappte Vercel-Projekte zählen weiter (fail-closed).
 #   Jeder Merge mit --match-head-commit <geprüfter Head>: ein neuerer,
 #   ungeprüfter Head wird nie gemergt.
-#   Dependabot (Owner-Freigabe im Chat 2026-12-03, Major 2026-12-15): PRs von
-#   dependabot[bot] auf dependabot/**, Semver-Major/-minor/-patch (inkl.
-#   GitHub-Actions-Updates und Gruppe minor-and-patch), nur Manifest/Lockfile
-#   (Workflow-Dateien nur mit uses:-Zeilen) -> wie A/B bei grünen Checks.
-#   Downgrade, unlesbare Version, fremde Dateien: kein Merge, der Org-Sweep
-#   meldet. Entscheidung in org-bot-dependabot.sh (gleiche Datei nutzt der
-#   Sweep). Fehlt die Datei, gilt Dependabot wie bisher als "kein Agenten-Branch".
+#   Dependabot (Owner-Freigabe im Chat 2026-12-03): PRs von dependabot[bot] auf
+#   dependabot/**, nur Semver-minor/-patch (inkl. GitHub-Actions-Updates und
+#   Gruppe minor-and-patch), nur Manifest/Lockfile (Workflow-Dateien nur mit
+#   uses:-Zeilen) -> wie A/B bei grünen Checks. Major, Downgrade, unlesbare
+#   Version, fremde Dateien: kein Merge, der Org-Sweep meldet. Entscheidung in
+#   org-bot-dependabot.sh (gleiche Datei nutzt der Sweep). Fehlt die Datei, gilt
+#   Dependabot wie bisher als "kein Agenten-Branch".
 #   Pin-Bump (nur wenn .github/scripts/pin-bump-policy.sh existiert, z. B. vitalos)
 #                                             -> wie A, Fehler ins Pin-Issue
 #
@@ -109,8 +109,7 @@ if has_label owner-gate; then
   exit 0
 fi
 
-# Dependabot: Major/Minor/Patch an Manifest/Lockfile, danach grüne Checks.
-# Alles andere bleibt liegen
+# Dependabot: nur minor/patch an Manifest/Lockfile. Alles andere bleibt liegen
 # (kein Update-Branch, kein Merge); der Org-Sweep meldet es. Titel und Body sind
 # Daten für grep/jq, nie Code.
 if [ "$dep" = 1 ]; then

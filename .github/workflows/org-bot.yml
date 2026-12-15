@@ -34,9 +34,9 @@ name: Org-Bot (PR anlegen & mergen)
 # org-bot-dependabot.yml. Gemergt wird hier auf workflow_run (Default-Branch-
 # Datei; workflow_run steht nicht auf der Dependabot-Secret-Sperrliste),
 # Zeitplan, repository_dispatch und workflow_dispatch — auch wenn der Actor
-# dependabot[bot] ist. Semver-Major mergt wie Minor/Patch nur bei grünen
-# Checks. Downgrade, unlesbare Version und Dateien außerhalb Manifest/Lockfile
-# bleiben liegen. Regel: .github/scripts/org-bot-dependabot.sh.
+# dependabot[bot] ist. Semver-Major bleibt liegen (nur minor/patch und die
+# Gruppe minor-and-patch). Downgrade, unlesbare Version und Dateien außerhalb
+# Manifest/Lockfile ebenfalls. Regel: .github/scripts/org-bot-dependabot.sh.
 #
 # Ein grüner PR wird bewertet, sobald ein auf pull_request laufender
 # Check-Workflow fertig ist (workflow_run). check_suite und check_run starten
