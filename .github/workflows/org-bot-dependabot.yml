@@ -1,0 +1,30 @@
+name: Org-Bot (Dependabot-PR)
+
+# Lauf auf pull_request von dependabot[bot], ohne Actions-Secrets und ohne
+# Checkout. org-bot.yml darf dieses Event nicht haben: seit 2026-12-02 endet
+# pull_request_target in öffentlichen Repos mit startup_failure (null Jobs),
+# und ein Verweis auf ORG_BOT_PRIVATE_KEY in demselben Workflow scheitert beim
+# Start, auch wenn der Job per if übersprungen würde. Der Merge bleibt in
+# org-bot.yml (workflow_run, Zeitplan, repository_dispatch, workflow_dispatch).
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, labeled, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  seen:
+    if: >-
+      github.actor == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dependabot-PR gesehen
+        env:
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          echo "Dependabot-PR #${PR}: Lauf gestartet, ohne Actions-Secrets."
+          echo "Merge folgt in Org-Bot (PR anlegen & mergen) über workflow_run oder den Zeitplan, sobald die Checks grün sind."

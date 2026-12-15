@@ -13,17 +13,30 @@ name: Org-Bot (PR anlegen & mergen)
 # Optional: Repo-Variable ORG_BOT_MODE = docs (Default) | code.
 # Ohne ORG_BOT_APP_ID tut der Workflow nichts.
 #
-# Sicherheit: pull_request_target und workflow_run laufen in der Version des
-# Default-Branches. Der PR-Code wird nie ausgecheckt oder ausgeführt; gelesen
-# wird nur die Dateiliste über die API. Das Klassifikationsskript kommt aus
-# dem Default-Branch. workflow_run startet classify-merge nur, wenn der
-# abgeschlossene Lauf ein pull_request im eigenen Repo war (head_repository).
+# Sicherheit: workflow_run, schedule, repository_dispatch und workflow_dispatch
+# laufen in der Version des Default-Branches. Der PR-Code wird nie ausgecheckt
+# oder ausgeführt; gelesen wird nur die Dateiliste über die API. Das
+# Klassifikationsskript kommt aus dem Default-Branch. workflow_run startet
+# classify-merge nur, wenn der abgeschlossene Lauf ein pull_request im eigenen
+# Repo war (head_repository).
 #
-# Dependabot (Owner-Freigabe im Chat 2026-12-03): Von dependabot[bot] ausgelöste
-# Läufe sehen nur Dependabot-Secrets und haben kein ORG_BOT_PRIVATE_KEY; der Job
-# wird dafür übersprungen (github.actor-Filter), statt rot zu enden. Die
-# PRs bewertet der Lauf auf Zeitplan, repository_dispatch (Org-Sweep) und
-# workflow_dispatch, dort mit Org-Bot-Token. Regel: cto/tools/org-bot-dependabot.sh.
+# pull_request_target ist hier entfernt (2026-12-15). Seit der Erzwingung am
+# 2026-12-02 blockt GitHub das Event in öffentlichen Repos ohne eigene
+# Actions-Event-Policy: der Lauf endet mit startup_failure und null Jobs, bevor
+# ein Job-if ausgewertet wird. Das traf dependabot[bot] und jeden anderen Actor
+# (Lauf 49229695698 auf PR #81, ebenso codex/-PRs ab 2026-12-03). Repo-Settings
+# und Secrets bleiben unangetastet, eine Allow-Policy wird nicht angelegt.
+#
+# Dependabot: pull_request von dependabot[bot] sieht keine Actions-Secrets.
+# Dieser Workflow referenziert ORG_BOT_PRIVATE_KEY und darf deshalb nicht auf
+# pull_request laufen (ein Secret-Verweis scheitert beim Start, auch in einem
+# per if übersprungenen Job). Den startenden Lauf ohne Secret macht
+# org-bot-dependabot.yml. Gemergt wird hier auf workflow_run (Default-Branch-
+# Datei; workflow_run steht nicht auf der Dependabot-Secret-Sperrliste),
+# Zeitplan, repository_dispatch und workflow_dispatch — auch wenn der Actor
+# dependabot[bot] ist. Semver-Major mergt wie Minor/Patch nur bei grünen
+# Checks. Downgrade, unlesbare Version und Dateien außerhalb Manifest/Lockfile
+# bleiben liegen. Regel: .github/scripts/org-bot-dependabot.sh.
 #
 # Ein grüner PR wird bewertet, sobald ein auf pull_request laufender
 # Check-Workflow fertig ist (workflow_run). check_suite und check_run starten
@@ -36,8 +49,6 @@ name: Org-Bot (PR anlegen & mergen)
 on:
   push:
     branches: ["codex/**", "vibe/**", "claude/**", "research/**", "orch/**"]
-  pull_request_target:
-    types: [opened, reopened, synchronize, labeled, ready_for_review]
   check_suite:
     types: [completed]
   check_run:
@@ -114,11 +125,7 @@ jobs:
   classify-merge:
     if: >-
       vars.ORG_BOT_APP_ID != '' &&
-      github.actor != 'dependabot[bot]' &&
       (
-        (github.event_name == 'pull_request_target' &&
-         github.event.pull_request.head.repo.full_name == github.repository &&
-         !github.event.pull_request.draft) ||
         (github.event_name == 'check_suite' && github.event.check_suite.app.slug != 'github-actions' &&
          github.event.check_suite.head_branch != github.event.repository.default_branch &&
          github.event.check_suite.head_branch != 'master' &&
