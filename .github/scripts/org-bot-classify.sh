@@ -162,7 +162,9 @@ pin_gitlinks_ok() {
   done <<< "$files"
 }
 
-# Neueste Conclusion je Check-Name; die Org-Bot-Jobs selbst zählen nicht.
+# Neueste Conclusion je Check-Name; die Org-Bot-Jobs selbst zählen nicht
+# (classify-merge, open-pr und der secretlose Lauf seen). seen ist nur ein
+# Startnachweis und kein Build-Urteil.
 # Ausgabe: green | pending | failure | none | unknown
 # Fail-closed: API-Fehler -> unknown (kein Merge). green nur mit mindestens
 # einem echten erfolgreichen Check (skipped/neutral allein reicht nicht).
@@ -191,7 +193,7 @@ checks_state() {
     case " $names " in *" $name "*) continue ;; esac
     names="$names $name"
     if [ "$app" = "github-actions" ]; then
-      case "$name" in classify-merge | open-pr) continue ;; esac
+      case "$name" in classify-merge | open-pr | seen) continue ;; esac
     fi
     seen=1
     if [ "$status" != "completed" ]; then pending=1; continue; fi
