@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-12-16T00:44:08+00:00",
+  "generated_at": "2026-12-16T15:37:50+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-15T07:59:42Z",
+   "pushed_at": "2026-12-16T00:44:14Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -153,7 +153,7 @@
   "activity": [
    {
     "day": "2026-11-26",
-    "n": 6
+    "n": 1
    },
    {
     "day": "2026-11-27",
@@ -240,11 +240,21 @@
    {
     "name": "Org-Bot (PR anlegen & mergen)",
     "branch": "master",
-    "event": "workflow_run",
+    "event": "schedule",
     "status": "completed",
-    "conclusion": "skipped",
-    "created_at": "2026-12-15T08:00:09Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/49493097272",
+    "conclusion": "success",
+    "created_at": "2026-12-16T14:52:56Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/49825193587",
+    "sha": "866ca21"
+   },
+   {
+    "name": "CI-Heilung (rote Läufe wiederholen)",
+    "branch": "master",
+    "event": "schedule",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-16T12:51:59Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/49800940008",
     "sha": "866ca21"
    },
    {
@@ -346,16 +356,6 @@
     "created_at": "2026-12-15T07:55:34Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/49492410836",
     "sha": "e1bb4fe"
-   },
-   {
-    "name": "CI-Heilung (rote Läufe wiederholen)",
-    "branch": "master",
-    "event": "schedule",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-15T05:37:27Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/49472477664",
-    "sha": "b8077bf"
    },
    {
     "name": "6Pack deploy (preview + standalone)",
