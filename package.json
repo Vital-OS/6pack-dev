@@ -34,10 +34,10 @@
     "video-control": "bash scripts/video-control.sh"
   },
   "dependencies": {
-    "@capacitor/android": "^8.6.3",
+    "@capacitor/android": "^9.1.0",
     "@capacitor/app": "^8.1.2",
-    "@capacitor/core": "^8.6.3",
-    "@capacitor/ios": "^8.6.3",
+    "@capacitor/core": "^9.1.0",
+    "@capacitor/ios": "^9.1.0",
     "@capacitor/local-notifications": "^8.3.1",
     "firebase": "^13.4.0",
     "js-yaml": "^5.5.0",
