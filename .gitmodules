@@ -1,3 +1,5 @@
 [submodule "video-control"]
 	path = video-control
 	url = git@github.com:Vital-OS/video-control.git
+	branch = master
+	ignore = dirty
