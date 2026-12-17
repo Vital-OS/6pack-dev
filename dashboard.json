@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-12-17T10:09:16+00:00",
+  "generated_at": "2026-12-17T10:29:31+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-17T10:08:54Z",
+   "pushed_at": "2026-12-17T10:29:11Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -18,17 +18,23 @@
   "branches": {
    "main": "master",
    "has_dev": true,
-   "dev_behind": 38,
+   "dev_behind": 39,
    "dev_ahead": 0,
    "oldest_unpromoted": null,
    "dev_head": "241dfde 2026-11-30T06:48:50Z",
-   "master_head": "7af3296 2026-12-17T11:01:37+01:00"
+   "master_head": "eaea4b2 2026-12-17T11:29:09+01:00"
   },
   "work": {
    "branch": "master",
-   "sha": "7af3296a442337dc6a66b2e09a492acbb4d4bfd0"
+   "sha": "eaea4b2260f63cf31cd90a75364b6a078173d094"
   },
   "commits": [
+   {
+    "sha": "eaea4b2",
+    "date": "2026-12-17T11:29:09+01:00",
+    "author": "nimmsel23",
+    "subject": "Track video-control master HEAD in .gitmodules"
+   },
    {
     "sha": "7af3296",
     "date": "2026-12-17T11:01:37+01:00",
@@ -142,18 +148,12 @@
     "date": "2026-12-11T18:27:23+01:00",
     "author": "nimmsel23",
     "subject": "feat(video-control): Inspector der ausgewaehlten Uebung als Bottom-Sheet auf Mobilgeraeten"
-   },
-   {
-    "sha": "8e702e3",
-    "date": "2026-12-11T18:25:50+01:00",
-    "author": "nimmsel23",
-    "subject": "feat(video-control): FAB zeigt naechste Uebung ohne Video und waehlt sie als Upload-Ziel"
    }
   ],
   "activity": [
    {
     "day": "2026-11-27",
-    "n": 11
+    "n": 9
    },
    {
     "day": "2026-11-28",
@@ -233,7 +233,7 @@
    },
    {
     "day": "2026-12-17",
-    "n": 1
+    "n": 2
    }
   ],
   "workflows": [
@@ -243,9 +243,9 @@
     "event": "push",
     "status": "in_progress",
     "conclusion": null,
-    "created_at": "2026-12-17T10:08:57Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50028133785",
-    "sha": "7af3296"
+    "created_at": "2026-12-17T10:29:14Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50031807174",
+    "sha": "eaea4b2"
    },
    {
     "name": "6Pack deploy (preview + standalone)",
@@ -253,19 +253,19 @@
     "event": "push",
     "status": "in_progress",
     "conclusion": null,
-    "created_at": "2026-12-17T10:08:57Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50028133612",
-    "sha": "7af3296"
+    "created_at": "2026-12-17T10:29:14Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50031807080",
+    "sha": "eaea4b2"
    },
    {
     "name": "Org-Bot (PR anlegen & mergen)",
     "branch": "master",
-    "event": "schedule",
+    "event": "workflow_run",
     "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-17T09:44:23Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50023656241",
-    "sha": "866ca21"
+    "conclusion": "skipped",
+    "created_at": "2026-12-17T10:09:23Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50028212388",
+    "sha": "7af3296"
    },
    {
     "name": "CI-Heilung (rote Läufe wiederholen)",
@@ -446,16 +446,6 @@
     "created_at": "2026-12-14T06:44:02Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/49229364204",
     "sha": "1ad78e7"
-   },
-   {
-    "name": "Check (6Pack)",
-    "branch": "dependabot/github_actions/actions-87f636adcc",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-14T06:41:32Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/49229035334",
-    "sha": "4b534c0"
    }
   ],
   "issues": [
