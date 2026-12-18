@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-12-17T11:15:02+00:00",
+  "generated_at": "2026-12-18T10:47:47+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-17T10:29:36Z",
+   "pushed_at": "2026-12-17T11:15:10Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -152,12 +152,8 @@
   ],
   "activity": [
    {
-    "day": "2026-11-27",
-    "n": 5
-   },
-   {
     "day": "2026-11-28",
-    "n": 2
+    "n": 0
    },
    {
     "day": "2026-11-29",
@@ -234,17 +230,31 @@
    {
     "day": "2026-12-17",
     "n": 2
+   },
+   {
+    "day": "2026-12-18",
+    "n": 0
    }
   ],
   "workflows": [
    {
     "name": "Org-Bot (PR anlegen & mergen)",
     "branch": "master",
-    "event": "workflow_run",
+    "event": "schedule",
     "status": "completed",
-    "conclusion": "skipped",
-    "created_at": "2026-12-17T10:29:39Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50031879814",
+    "conclusion": "success",
+    "created_at": "2026-12-18T05:16:28Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50230961208",
+    "sha": "eaea4b2"
+   },
+   {
+    "name": "CI-Heilung (rote Läufe wiederholen)",
+    "branch": "master",
+    "event": "schedule",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-18T05:07:33Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50229775400",
     "sha": "eaea4b2"
    },
    {
@@ -266,16 +276,6 @@
     "created_at": "2026-12-17T10:29:14Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50031807080",
     "sha": "eaea4b2"
-   },
-   {
-    "name": "CI-Heilung (rote Läufe wiederholen)",
-    "branch": "master",
-    "event": "schedule",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-17T08:49:24Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50013927433",
-    "sha": "866ca21"
    },
    {
     "name": "Org-Bot (Dependabot-PR)",
@@ -396,59 +396,20 @@
     "created_at": "2026-12-14T06:45:05Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/49229503924",
     "sha": "b087eed"
-   },
-   {
-    "name": "6Pack deploy (preview + standalone)",
-    "branch": "dependabot/npm_and_yarn/capacitor/cli-9.1.0",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-14T06:45:05Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/49229503910",
-    "sha": "b087eed"
-   },
-   {
-    "name": "Org-Bot (PR anlegen & mergen)",
-    "branch": "dependabot/npm_and_yarn/capacitor/cli-9.1.0",
-    "event": "pull_request_target",
-    "status": "completed",
-    "conclusion": "startup_failure",
-    "created_at": "2026-12-14T06:45:03Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/49229499533",
-    "sha": "b087eed"
-   },
-   {
-    "name": "Check (6Pack)",
-    "branch": "dependabot/npm_and_yarn/minor-and-patch-aff2729daa",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "failure",
-    "created_at": "2026-12-14T06:44:02Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/49229365698",
-    "sha": "1ad78e7"
-   },
-   {
-    "name": "6Pack deploy (preview + standalone)",
-    "branch": "dependabot/npm_and_yarn/minor-and-patch-aff2729daa",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "failure",
-    "created_at": "2026-12-14T06:44:02Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/49229365534",
-    "sha": "1ad78e7"
-   },
-   {
-    "name": "Org-Bot (PR anlegen & mergen)",
-    "branch": "dependabot/npm_and_yarn/minor-and-patch-aff2729daa",
-    "event": "pull_request_target",
-    "status": "completed",
-    "conclusion": "startup_failure",
-    "created_at": "2026-12-14T06:44:02Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/49229364204",
-    "sha": "1ad78e7"
    }
   ],
   "issues": [
+   {
+    "number": 85,
+    "title": "Dashboard-Lage: rot",
+    "created_at": "2026-12-17T11:15:08Z",
+    "updated_at": "2026-12-17T11:15:08Z",
+    "labels": [
+     "dashboard"
+    ],
+    "url": "https://github.com/Vital-OS/6pack-dev/issues/85",
+    "author": "github-actions[bot]"
+   },
    {
     "number": 78,
     "title": "Baustelle: Calisthenics-Skills — Muskel-Zuordnung + Skill-Progressionen",
@@ -576,13 +537,13 @@
    {
     "level": "yellow",
     "key": "pr:71",
-    "text": "PR #71 seit 10 Tagen offen: deps: bump gradle-wrapper from 9.9.1 to 9.9.3 in /android in the minor-and-patch group across 1 directory",
+    "text": "PR #71 seit 11 Tagen offen: deps: bump gradle-wrapper from 9.9.1 to 9.9.3 in /android in the minor-and-patch group across 1 directory",
     "url": "https://github.com/Vital-OS/6pack-dev/pull/71"
    },
    {
     "level": "yellow",
     "key": "pr:70",
-    "text": "PR #70 seit 10 Tagen offen: ci: bump the actions group across 1 directory with 2 updates",
+    "text": "PR #70 seit 11 Tagen offen: ci: bump the actions group across 1 directory with 2 updates",
     "url": "https://github.com/Vital-OS/6pack-dev/pull/70"
    }
   ],
