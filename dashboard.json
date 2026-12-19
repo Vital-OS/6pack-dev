@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-12-18T10:47:47+00:00",
+  "generated_at": "2026-12-19T10:18:06+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-17T11:15:10Z",
+   "pushed_at": "2026-12-18T10:47:56Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -152,10 +152,6 @@
   ],
   "activity": [
    {
-    "day": "2026-11-28",
-    "n": 0
-   },
-   {
     "day": "2026-11-29",
     "n": 1
    },
@@ -234,6 +230,10 @@
    {
     "day": "2026-12-18",
     "n": 0
+   },
+   {
+    "day": "2026-12-19",
+    "n": 0
    }
   ],
   "workflows": [
@@ -243,8 +243,8 @@
     "event": "schedule",
     "status": "completed",
     "conclusion": "success",
-    "created_at": "2026-12-18T05:16:28Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50230961208",
+    "created_at": "2026-12-19T05:44:14Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50450440932",
     "sha": "eaea4b2"
    },
    {
@@ -253,8 +253,8 @@
     "event": "schedule",
     "status": "completed",
     "conclusion": "success",
-    "created_at": "2026-12-18T05:07:33Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50229775400",
+    "created_at": "2026-12-19T05:41:14Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50450174567",
     "sha": "eaea4b2"
    },
    {
@@ -356,46 +356,6 @@
     "created_at": "2026-12-15T07:55:34Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/49492410836",
     "sha": "e1bb4fe"
-   },
-   {
-    "name": "6Pack deploy (preview + standalone)",
-    "branch": "dependabot/npm_and_yarn/multi-580034f3e2",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-14T06:46:27Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/49229698435",
-    "sha": "41e6d63"
-   },
-   {
-    "name": "Check (6Pack)",
-    "branch": "dependabot/npm_and_yarn/multi-580034f3e2",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-14T06:46:27Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/49229698311",
-    "sha": "41e6d63"
-   },
-   {
-    "name": "Org-Bot (PR anlegen & mergen)",
-    "branch": "dependabot/npm_and_yarn/multi-580034f3e2",
-    "event": "pull_request_target",
-    "status": "completed",
-    "conclusion": "startup_failure",
-    "created_at": "2026-12-14T06:46:26Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/49229695698",
-    "sha": "41e6d63"
-   },
-   {
-    "name": "Check (6Pack)",
-    "branch": "dependabot/npm_and_yarn/capacitor/cli-9.1.0",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-14T06:45:05Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/49229503924",
-    "sha": "b087eed"
    }
   ],
   "issues": [
@@ -537,13 +497,13 @@
    {
     "level": "yellow",
     "key": "pr:71",
-    "text": "PR #71 seit 11 Tagen offen: deps: bump gradle-wrapper from 9.9.1 to 9.9.3 in /android in the minor-and-patch group across 1 directory",
+    "text": "PR #71 seit 12 Tagen offen: deps: bump gradle-wrapper from 9.9.1 to 9.9.3 in /android in the minor-and-patch group across 1 directory",
     "url": "https://github.com/Vital-OS/6pack-dev/pull/71"
    },
    {
     "level": "yellow",
     "key": "pr:70",
-    "text": "PR #70 seit 11 Tagen offen: ci: bump the actions group across 1 directory with 2 updates",
+    "text": "PR #70 seit 12 Tagen offen: ci: bump the actions group across 1 directory with 2 updates",
     "url": "https://github.com/Vital-OS/6pack-dev/pull/70"
    }
   ],
