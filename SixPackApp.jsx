@@ -981,7 +981,7 @@ function workoutVideoSources(workout, videoUrls = {}, ownVideos = {}) {
 // liegt dieselbe 5s-Pause mit Ansage des nächsten Blocks.
 const TRANSITION_SECONDS = 5;
 // "30/10 seconds left": langsamer sprechen und entsprechend früher (Sekunden vor der Marke) beginnen.
-const HINT_SPEECH_RATE = 0.8;
+const HINT_SPEECH_RATE = 1.06;
 const HINT_LEAD_SECONDS = 1;
 // Zwischen zwei Blöcken liegen fünf echte Timer-Sekunden. Nach der Ansage
 // werden im verbleibenden Countdown die jeweils noch übrigen 3, 2 und 1 Sekunden gesprochen.
