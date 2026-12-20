@@ -1111,8 +1111,24 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
   // Plattformen erst nach dem `voiceschanged`-Event etwas — Cache einmalig
   // befüllen, nicht pro Ansage neu auflösen.
   const voicesCache = useRef(null);
+  // Einmal gewählte Stimme je Sprache festhalten, damit Tempo und Klang während
+  // der Session gleich bleiben (sonst wechselt sie, sobald die Liste nachlädt).
+  const voicePick = useRef({});
+  useEffect(() => {
+    if (!('speechSynthesis' in window)) return undefined;
+    const synth = window.speechSynthesis;
+    const reload = () => { voicesCache.current = synth.getVoices(); voicePick.current = {}; };
+    synth.addEventListener?.('voiceschanged', reload);
+    return () => synth.removeEventListener?.('voiceschanged', reload);
+  }, []);
   function bestVoice(lang) {
     if (!('speechSynthesis' in window)) return null;
+    if (voicePick.current[lang]) return voicePick.current[lang];
+    const picked = pickVoice(lang);
+    if (picked) voicePick.current[lang] = picked;
+    return picked;
+  }
+  function pickVoice(lang) {
     // getVoices() liefert vor dem `voiceschanged`-Event oft [] — dann nicht
     // dauerhaft leer cachen, sonst bleibt die App für die ganze Session auf
     // der blechernen Default-Stimme stehen.
