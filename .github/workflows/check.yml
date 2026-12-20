@@ -62,9 +62,6 @@ jobs:
       - name: Local video control build
         run: pnpm run build:video-control
 
-      - name: In-app update prompt
-        run: node --test scripts/test-app-update.mjs
-
       - name: Shared Skills regressions
         run: pnpm run test:skills
 

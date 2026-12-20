@@ -17,7 +17,6 @@ import { showWorkoutNotification, clearWorkoutNotification, requestWorkoutNotifi
 import { getReminder, reminderSupported, requestReminderPermission } from './reminder.js';
 import { mergePrograms, setTrackerDay } from './programSync.js';
 import { SIXPACK_CATEGORIES, SIXPACK_EXERCISE_DETAILS, SIXPACK_EXERCISE_POOL, SIXPACK_EXERCISE_COACHING, SIXPACK_CALISTHENICS_SKILLS, SIXPACK_VERIFIED_WORKOUTS } from './sixpackData.js';
-import UpdatePrompt from './UpdatePrompt.jsx';
 
 const SIXPACK_PROGRAM_KEY = 'fitness-sixpack-program-v1';
 const SHUFFLE_EQUIPMENT_KEY = 'fitness-sixpack-shuffle-equipment-v1';
@@ -2169,6 +2168,20 @@ export default function SixPackPromiseCard({ onSubNav, coachingNotes = [], uid, 
     }, 1000);
     return () => window.clearTimeout(timer);
   }, [precacheDay, ownVideos]);
+  // Danach alle übrigen cachefähigen Übungsvideos des Katalogs (andere Tage, Shuffle, Favoriten, Learn):
+  // leise im Hintergrund, nacheinander, nach dem heutigen Workout — der Start wartet nie darauf.
+  useEffect(() => {
+    if (IS_STORE_BUILD) return undefined;
+    const timer = window.setTimeout(() => {
+      const urls = loadVideoUrls();
+      const sources = CORE_EXERCISES_SORTED
+        .map(ex => videoDescriptor(playbackFor({ exerciseId: ex.id, name: ex.name }, urls, ownVideos).url))
+        .filter(v => v?.kind === 'file' && isCacheableVideo(v.src))
+        .map(v => v.src);
+      cacheVideos(sources).catch(() => {});
+    }, 8000);
+    return () => window.clearTimeout(timer);
+  }, [ownVideos]);
   useEffect(() => {
     if (activeWorkout && screen !== 'runner') cacheVideos(workoutVideoSources(activeWorkout, loadVideoUrls(), ownVideos)).catch(() => {});
   }, [activeWorkout, ownVideos, screen === 'runner']);
@@ -2189,9 +2202,21 @@ export default function SixPackPromiseCard({ onSubNav, coachingNotes = [], uid, 
     };
   }, [inShell]);
 
+  // Stille SW-Aktualisierung: der Worker übernimmt per skipWaiting selbst; wir stoßen nur die
+  // Prüfung an, wenn die App aus dem Hintergrund zurückkehrt (iOS-PWA navigiert dabei nicht neu).
+  // Kein Dialog, kein Reload — die neue Version gilt ab dem nächsten Start.
+  useEffect(() => {
+    if (inShell || !('serviceWorker' in navigator)) return undefined;
+    const check = () => {
+      if (document.visibilityState === 'hidden') return;
+      navigator.serviceWorker.getRegistration().then(reg => reg?.update()).catch(() => {});
+    };
+    document.addEventListener('visibilitychange', check);
+    return () => document.removeEventListener('visibilitychange', check);
+  }, [inShell]);
+
   return (
     <section className="flex w-full flex-col overflow-x-hidden overflow-y-auto" style={SCREEN_FRAME}>
-        <UpdatePrompt />
         {screen === 'home' && <HomeScreen program={program} onOpenToday={() => openDay(program.currentDay)} onNav={handleNav} eatInApp={embedded || !onSubNav} hasSettings={hasSettings} />}
         {screen === 'settings' && <SettingsScreen uid={uid} reminder={reminder} onChange={changeReminder} onBack={goHome} enablePush={registerPush} pushState={pushState} localReminders={localReminders} setupContent={setupContent} reminderAvailable={reminderAvailable} />}
 

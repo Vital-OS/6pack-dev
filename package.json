@@ -23,7 +23,6 @@
     "test:reminders": "TZ=Europe/Vienna node scripts/test-reminders.mjs",
     "test:calendar": "node scripts/test-calendar-reminders.mjs",
     "test:exercise-video": "node scripts/test-exercise-video.mjs",
-    "test:update": "node --test scripts/test-app-update.mjs",
     "dev:skills": "pnpm run build:data && vite --mode skills",
     "build:skills": "pnpm run build:data && vite build --mode skills && cd skills && node ../scripts/mini-app-shell/cli.mjs stamp ../dist-skills --app skills",
     "test:skills": "node scripts/test-skills.mjs",
