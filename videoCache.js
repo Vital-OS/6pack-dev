@@ -100,6 +100,18 @@ export function cacheVideo(url) {
   return job;
 }
 
+// Wie viele der Videos liegen bereits offline bereit? (Nur Anzeige, ändert nichts.)
+export async function countCachedVideos(urls) {
+  const list = [...new Set(urls)].filter(isCacheableVideo);
+  if (!list.length || !supported()) return { cached: 0, total: list.length };
+  try {
+    const cache = await openCache();
+    let cached = 0;
+    for (const url of list) if (cache && await cache.match(cacheKey(url))) cached += 1;
+    return { cached, total: list.length };
+  } catch { return { cached: 0, total: list.length }; }
+}
+
 // Nacheinander statt parallel, damit das Laden den Runner und das laufende Video nicht ausbremst.
 export async function cacheVideos(urls) {
   for (const url of new Set(urls)) await cacheVideo(url);

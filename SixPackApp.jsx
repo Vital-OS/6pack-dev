@@ -8,7 +8,7 @@ import { equipmentLabel, requiredEquipment, availableExercises, createShuffleWor
 import { loadVideoUrls, videoDescriptor } from './exerciseMedia.js';
 import { clipLoopHandlers, resolveExercisePlayback } from './exerciseVideo.js';
 import { deleteExerciseVideo, uploadExerciseVideo, watchExerciseVideos } from './exerciseVideoCloud.js';
-import { cacheVideos, getCachedVideoBlobUrl, isCacheableVideo } from './videoCache.js';
+import { cacheVideos, countCachedVideos, getCachedVideoBlobUrl, isCacheableVideo } from './videoCache.js';
 import { createPortal } from 'react-dom';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Dumbbell, Shuffle, Check, ChevronLeft, ListChecks, UtensilsCrossed, BookOpen, Star, Camera, Video, Lightbulb, ChevronRight, Settings, RotateCcw } from 'lucide-react';
@@ -683,7 +683,17 @@ function ShuffleScreen({ onBack, onStart, favorites, onToggleFavorite, onOpenExe
   );
 }
 
-function SettingsScreen({ uid, reminder, onChange, onBack, enablePush, pushState, localReminders, setupContent, reminderAvailable = true }) {
+function SettingsScreen({ uid, reminder, onChange, onBack, enablePush, pushState, localReminders, setupContent, reminderAvailable = true, videoSources = [] }) {
+  const [videoStatus, setVideoStatus] = useState(null);
+  const videoKey = videoSources.join('|');
+  useEffect(() => {
+    if (!videoSources.length) return undefined;
+    let alive = true;
+    const refresh = () => countCachedVideos(videoSources).then(status => { if (alive) setVideoStatus(status); });
+    refresh();
+    const id = window.setInterval(refresh, 3000);
+    return () => { alive = false; window.clearInterval(id); };
+  }, [videoKey]);
   const [permission, setPermission] = useState(localReminders ? 'default' : reminderSupported() ? Notification.permission : 'unsupported');
   const blocked = permission === 'denied' || permission === 'unsupported';
 
@@ -713,6 +723,13 @@ function SettingsScreen({ uid, reminder, onChange, onBack, enablePush, pushState
       {setupContent && <>
         <div className="px-4 pt-4 pb-1 text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: '#e2001a' }}>Konto & Workout-Sync</div>
         {setupContent}
+      </>}
+      {videoStatus && videoStatus.total > 0 && <>
+        <div className="px-4 pt-4 pb-1 text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: '#e2001a' }}>Offline-Videos</div>
+        <div className="px-4 py-3.5 flex items-center justify-between" style={{ background: '#1a1a1a', borderBottom: '1px solid #000' }}>
+          <span className="text-sm font-bold" style={{ color: '#fff' }}>Offline bereit</span>
+          <span className="text-sm font-black" style={{ color: videoStatus.cached === videoStatus.total ? '#4ade80' : '#fff' }}>{videoStatus.cached} von {videoStatus.total}</span>
+        </div>
       </>}
       {reminderAvailable && <>
       <div className="px-4 pt-4 pb-1 text-[10px] font-black uppercase tracking-[0.14em]" style={{ color: '#e2001a' }}>Erinnerung</div>
@@ -2170,18 +2187,18 @@ export default function SixPackPromiseCard({ onSubNav, coachingNotes = [], uid, 
   }, [precacheDay, ownVideos]);
   // Danach alle übrigen cachefähigen Übungsvideos des Katalogs (andere Tage, Shuffle, Favoriten, Learn):
   // leise im Hintergrund, nacheinander, nach dem heutigen Workout — der Start wartet nie darauf.
+  const catalogVideoSources = useMemo(() => {
+    const urls = loadVideoUrls();
+    return CORE_EXERCISES_SORTED
+      .map(ex => videoDescriptor(playbackFor({ exerciseId: ex.id, name: ex.name }, urls, ownVideos).url))
+      .filter(v => v?.kind === 'file' && isCacheableVideo(v.src))
+      .map(v => v.src);
+  }, [ownVideos]);
   useEffect(() => {
     if (IS_STORE_BUILD) return undefined;
-    const timer = window.setTimeout(() => {
-      const urls = loadVideoUrls();
-      const sources = CORE_EXERCISES_SORTED
-        .map(ex => videoDescriptor(playbackFor({ exerciseId: ex.id, name: ex.name }, urls, ownVideos).url))
-        .filter(v => v?.kind === 'file' && isCacheableVideo(v.src))
-        .map(v => v.src);
-      cacheVideos(sources).catch(() => {});
-    }, 8000);
+    const timer = window.setTimeout(() => { cacheVideos(catalogVideoSources).catch(() => {}); }, 8000);
     return () => window.clearTimeout(timer);
-  }, [ownVideos]);
+  }, [catalogVideoSources]);
   useEffect(() => {
     if (activeWorkout && screen !== 'runner') cacheVideos(workoutVideoSources(activeWorkout, loadVideoUrls(), ownVideos)).catch(() => {});
   }, [activeWorkout, ownVideos, screen === 'runner']);
@@ -2218,7 +2235,7 @@ export default function SixPackPromiseCard({ onSubNav, coachingNotes = [], uid, 
   return (
     <section className="flex w-full flex-col overflow-x-hidden overflow-y-auto" style={SCREEN_FRAME}>
         {screen === 'home' && <HomeScreen program={program} onOpenToday={() => openDay(program.currentDay)} onNav={handleNav} eatInApp={embedded || !onSubNav} hasSettings={hasSettings} />}
-        {screen === 'settings' && <SettingsScreen uid={uid} reminder={reminder} onChange={changeReminder} onBack={goHome} enablePush={registerPush} pushState={pushState} localReminders={localReminders} setupContent={setupContent} reminderAvailable={reminderAvailable} />}
+        {screen === 'settings' && <SettingsScreen videoSources={catalogVideoSources} uid={uid} reminder={reminder} onChange={changeReminder} onBack={goHome} enablePush={registerPush} pushState={pushState} localReminders={localReminders} setupContent={setupContent} reminderAvailable={reminderAvailable} />}
 
         {screen === 'track' && <TrackScreen program={program} week={trackWeek} onWeekChange={week => goTrack(week)} onBack={goHome} onOpenDay={openTrackDay} />}
         {screen === 'learn' && <LearnScreen onBack={goHome} onOpenSkill={embedded || onSubNav ? openSkill : null} onOpenExercise={openExercise} onOpenNote={openNote} coachingNotes={coachingNotes} ownVideos={ownVideos} />}
