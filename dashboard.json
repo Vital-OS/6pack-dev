@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-12-20T18:19:01+00:00",
+  "generated_at": "2026-12-20T18:42:46+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-20T18:18:38Z",
+   "pushed_at": "2026-12-20T18:42:22Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -18,17 +18,23 @@
   "branches": {
    "main": "master",
    "has_dev": true,
-   "dev_behind": 43,
+   "dev_behind": 44,
    "dev_ahead": 0,
    "oldest_unpromoted": null,
    "dev_head": "241dfde 2026-11-30T06:48:50Z",
-   "master_head": "fe203fe 2026-12-20T19:18:35+01:00"
+   "master_head": "682ec4c 2026-12-20T19:42:19+01:00"
   },
   "work": {
    "branch": "master",
-   "sha": "fe203fedd80287746ae27f5c57e23da5f35c40c9"
+   "sha": "682ec4c1b9842b1c30ad01201ac31c68a4a00c20"
   },
   "commits": [
+   {
+    "sha": "682ec4c",
+    "date": "2026-12-20T19:42:19+01:00",
+    "author": "nimmsel23",
+    "subject": "feat(6pack): /videos leitet auf vos-video-control.web.app weiter"
+   },
    {
     "sha": "fe203fe",
     "date": "2026-12-20T19:18:35+01:00",
@@ -142,12 +148,6 @@
     "date": "2026-12-11T22:13:28+01:00",
     "author": "nimmsel23",
     "subject": "fix: fehlende Muskel-Definitionen (105, 301, 304) aus der Haupt-KB ergänzt — 6pack-Übungen referenzieren 9 Muskeln, definiert waren nur 6"
-   },
-   {
-    "sha": "0bc7a93",
-    "date": "2026-12-11T22:13:02+01:00",
-    "author": "nimmsel23",
-    "subject": "refactor: catalog/ heißt jetzt kb/ (eigener 6pack-Katalog bleibt in 6pack-dev)"
    }
   ],
   "activity": [
@@ -233,7 +233,7 @@
    },
    {
     "day": "2026-12-20",
-    "n": 4
+    "n": 5
    }
   ],
   "workflows": [
@@ -243,29 +243,89 @@
     "event": "push",
     "status": "in_progress",
     "conclusion": null,
-    "created_at": "2026-12-20T18:18:40Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50662198258",
-    "sha": "fe203fe"
+    "created_at": "2026-12-20T18:42:24Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50664765084",
+    "sha": "682ec4c"
    },
    {
     "name": "Check (6Pack)",
     "branch": "master",
     "event": "push",
-    "status": "in_progress",
+    "status": "queued",
     "conclusion": null,
-    "created_at": "2026-12-20T18:18:40Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50662198231",
-    "sha": "fe203fe"
+    "created_at": "2026-12-20T18:42:24Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50664765080",
+    "sha": "682ec4c"
    },
    {
     "name": "Org-Bot (PR anlegen & mergen)",
     "branch": "master",
     "event": "workflow_run",
     "status": "completed",
-    "conclusion": "skipped",
-    "created_at": "2026-12-20T18:14:02Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50661686239",
-    "sha": "92a5302"
+    "conclusion": "failure",
+    "created_at": "2026-12-20T18:22:12Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50662592074",
+    "sha": "fe203fe"
+   },
+   {
+    "name": "6Pack deploy (preview + standalone)",
+    "branch": "dependabot/npm_and_yarn/capacitor/core-8.7.1",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-20T18:21:34Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50662521360",
+    "sha": "bd6da81"
+   },
+   {
+    "name": "Check (6Pack)",
+    "branch": "dependabot/npm_and_yarn/capacitor/core-8.7.1",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-20T18:21:34Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50662521287",
+    "sha": "bd6da81"
+   },
+   {
+    "name": "Org-Bot (Dependabot-PR)",
+    "branch": "dependabot/npm_and_yarn/capacitor/core-8.7.1",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-20T18:21:33Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50662521209",
+    "sha": "bd6da81"
+   },
+   {
+    "name": "Org-Bot (Dependabot-PR)",
+    "branch": "dependabot/npm_and_yarn/minor-and-patch-6d4fca4e2f",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-20T18:19:58Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50662338317",
+    "sha": "6d27d9d"
+   },
+   {
+    "name": "6Pack deploy (preview + standalone)",
+    "branch": "dependabot/npm_and_yarn/minor-and-patch-6d4fca4e2f",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "failure",
+    "created_at": "2026-12-20T18:19:58Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50662336622",
+    "sha": "6d27d9d"
+   },
+   {
+    "name": "Check (6Pack)",
+    "branch": "dependabot/npm_and_yarn/minor-and-patch-6d4fca4e2f",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "failure",
+    "created_at": "2026-12-20T18:19:58Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50662336602",
+    "sha": "6d27d9d"
    },
    {
     "name": "CI-Heilung (rote Läufe wiederholen)",
@@ -286,76 +346,6 @@
     "created_at": "2026-12-15T07:59:16Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/49492961767",
     "sha": "d9219fd"
-   },
-   {
-    "name": "Org-Bot (Dependabot-PR)",
-    "branch": "codex/org-bot-dependabot-startup-9521",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "skipped",
-    "created_at": "2026-12-15T07:58:35Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/49492861311",
-    "sha": "e1bb4fe"
-   },
-   {
-    "name": "Check (6Pack)",
-    "branch": "codex/org-bot-dependabot-seen-check",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-15T07:56:08Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/49492495226",
-    "sha": "d9219fd"
-   },
-   {
-    "name": "6Pack deploy (preview + standalone)",
-    "branch": "codex/org-bot-dependabot-seen-check",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-15T07:56:08Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/49492495084",
-    "sha": "d9219fd"
-   },
-   {
-    "name": "Org-Bot (PR anlegen & mergen)",
-    "branch": "codex/org-bot-dependabot-seen-check",
-    "event": "push",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-15T07:56:01Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/49492478693",
-    "sha": "d9219fd"
-   },
-   {
-    "name": "6Pack deploy (preview + standalone)",
-    "branch": "codex/org-bot-dependabot-startup-9521",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-15T07:55:46Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/49492440743",
-    "sha": "e1bb4fe"
-   },
-   {
-    "name": "Check (6Pack)",
-    "branch": "codex/org-bot-dependabot-startup-9521",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-15T07:55:46Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/49492440645",
-    "sha": "e1bb4fe"
-   },
-   {
-    "name": "Org-Bot (PR anlegen & mergen)",
-    "branch": "codex/org-bot-dependabot-startup-9521",
-    "event": "push",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-15T07:55:34Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/49492410836",
-    "sha": "e1bb4fe"
    }
   ],
   "issues": [
@@ -382,17 +372,32 @@
   ],
   "pulls": [
    {
-    "number": 81,
-    "title": "deps: bump @capacitor/core, @capacitor/android and @capacitor/ios",
-    "created_at": "2026-12-14T06:46:22Z",
-    "updated_at": "2026-12-14T06:46:23Z",
+    "number": 87,
+    "title": "deps: bump @capacitor/core from 8.6.3 to 8.7.1",
+    "created_at": "2026-12-20T18:21:29Z",
+    "updated_at": "2026-12-20T18:21:34Z",
     "labels": [
      "dependencies",
      "javascript"
     ],
-    "url": "https://github.com/Vital-OS/6pack-dev/pull/81",
+    "url": "https://github.com/Vital-OS/6pack-dev/pull/87",
     "author": "dependabot[bot]",
-    "head": "dependabot/npm_and_yarn/multi-580034f3e2",
+    "head": "dependabot/npm_and_yarn/capacitor/core-8.7.1",
+    "base": "master",
+    "draft": false
+   },
+   {
+    "number": 86,
+    "title": "deps: bump the minor-and-patch group across 1 directory with 9 updates",
+    "created_at": "2026-12-20T18:19:53Z",
+    "updated_at": "2026-12-20T18:19:58Z",
+    "labels": [
+     "dependencies",
+     "javascript"
+    ],
+    "url": "https://github.com/Vital-OS/6pack-dev/pull/86",
+    "author": "dependabot[bot]",
+    "head": "dependabot/npm_and_yarn/minor-and-patch-6d4fca4e2f",
     "base": "master",
     "draft": false
    },
@@ -408,21 +413,6 @@
     "url": "https://github.com/Vital-OS/6pack-dev/pull/80",
     "author": "dependabot[bot]",
     "head": "dependabot/npm_and_yarn/capacitor/cli-9.1.0",
-    "base": "master",
-    "draft": false
-   },
-   {
-    "number": 79,
-    "title": "deps: bump the minor-and-patch group across 1 directory with 5 updates",
-    "created_at": "2026-12-14T06:43:58Z",
-    "updated_at": "2026-12-20T18:14:52Z",
-    "labels": [
-     "dependencies",
-     "javascript"
-    ],
-    "url": "https://github.com/Vital-OS/6pack-dev/pull/79",
-    "author": "dependabot[bot]",
-    "head": "dependabot/npm_and_yarn/minor-and-patch-aff2729daa",
     "base": "master",
     "draft": false
    },
@@ -469,8 +459,14 @@
   }
  },
  "assessment": {
-  "status": "yellow",
+  "status": "red",
   "signals": [
+   {
+    "level": "red",
+    "key": "ci:Org-Bot (PR anlegen & mergen):master",
+    "text": "„Org-Bot (PR anlegen & mergen)“ auf master ist rot (failure, fe203fe)",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50662592074"
+   },
    {
     "level": "yellow",
     "key": "pr:71",
