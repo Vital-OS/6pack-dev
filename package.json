@@ -7,7 +7,7 @@
     "predev": "pnpm run build:data",
     "dev": "vite",
     "prebuild": "pnpm run build:data",
-    "build": "pnpm run build:video-control:public && vite build && node scripts/mini-app-shell/cli.mjs stamp dist --app 6pack",
+    "build": "vite build && node scripts/mini-app-shell/cli.mjs stamp dist --app 6pack",
     "preview": "vite preview",
     "build:data": "node build-data.mjs",
     "firebase": "firebase deploy --only hosting:sixpack",
@@ -25,12 +25,7 @@
     "test:exercise-video": "node scripts/test-exercise-video.mjs",
     "dev:skills": "pnpm run build:data && vite --mode skills",
     "build:skills": "pnpm run build:data && vite build --mode skills && cd skills && node ../scripts/mini-app-shell/cli.mjs stamp ../dist-skills --app skills",
-    "test:skills": "node scripts/test-skills.mjs",
-    "dev:video-control": "pnpm run build:data && vite --mode video-control --host 127.0.0.1 --port 5173 --strictPort",
-    "build:video-control": "pnpm run build:data && vite build --mode video-control",
-    "build:video-control:public": "pnpm run build:video-control && rm -rf public/videos && cp -R dist-video-control public/videos && mv public/videos/video-control.html public/videos/index.html",
-    "test:video-control": "node scripts/test-video-control.mjs",
-    "video-control": "bash scripts/video-control.sh"
+    "test:skills": "node scripts/test-skills.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",

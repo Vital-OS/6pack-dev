@@ -36,3 +36,6 @@ dist-video-control/
 
 # Local session results
 /RESULTS.md
+
+# Eigenes Repo (Vital-OS/video-control), nicht Teil von 6pack
+/video-control/

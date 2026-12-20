@@ -56,12 +56,6 @@ jobs:
       - name: Exercise video mapping checks
         run: node scripts/test-exercise-video.mjs
 
-      - name: Local video control regressions
-        run: pnpm run test:video-control
-
-      - name: Local video control build
-        run: pnpm run build:video-control
-
       - name: Shared Skills regressions
         run: pnpm run test:skills
 

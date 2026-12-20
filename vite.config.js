@@ -52,11 +52,10 @@ function fixRolldownPreloadMarker() {
 
 export default defineConfig(({ mode }) => ({
   root: mode === 'skills' ? 'skills' : '.',
-  publicDir: mode === 'video-control' ? 'video-control/public' : 'public',
+  publicDir: 'public',
   build: {
-    outDir: mode === 'video-control' ? 'dist-video-control' : mode === 'skills' ? '../dist-skills' : 'dist',
+    outDir: mode === 'skills' ? '../dist-skills' : 'dist',
     emptyOutDir: true,
-    ...(mode === 'video-control' ? { rollupOptions: { input: 'video-control.html' } } : {}),
   },
   resolve: { dedupe: ['react', 'react-dom', 'firebase'] },
   base: './',
