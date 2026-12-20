@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-12-20T20:10:25+00:00",
+  "generated_at": "2026-12-20T20:16:33+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-20T20:09:59Z",
+   "pushed_at": "2026-12-20T20:16:05Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -18,17 +18,23 @@
   "branches": {
    "main": "master",
    "has_dev": true,
-   "dev_behind": 46,
+   "dev_behind": 47,
    "dev_ahead": 0,
    "oldest_unpromoted": null,
    "dev_head": "241dfde 2026-11-30T06:48:50Z",
-   "master_head": "5cb64d0 2026-12-20T21:08:05+01:00"
+   "master_head": "57c3f3b 2026-12-20T21:15:23+01:00"
   },
   "work": {
    "branch": "master",
-   "sha": "5cb64d0b79878f02ff8c9becf06b85be0e360a9f"
+   "sha": "57c3f3bb161366787c2849deece46dec2c5f8e7a"
   },
   "commits": [
+   {
+    "sha": "57c3f3b",
+    "date": "2026-12-20T21:15:23+01:00",
+    "author": "nimmsel23",
+    "subject": "feat(6pack): Workout-Benachrichtigung nur im nativen Capacitor-Build (sticky), nicht in der PWA"
+   },
    {
     "sha": "5cb64d0",
     "date": "2026-12-20T21:08:05+01:00",
@@ -142,12 +148,6 @@
     "date": "2026-12-11T23:28:12+01:00",
     "author": "nimmsel23",
     "subject": "feat(video-control): Video auf belegte Übung verschieben (ersetzt vorhandenes Video)"
-   },
-   {
-    "sha": "bff4db9",
-    "date": "2026-12-11T22:35:06+01:00",
-    "author": "nimmsel23",
-    "subject": "fix(video-control): Modal/Sheet als fixed div statt <dialog> — Clip-Editor (portal nach body, z-250) war hinter dem dialog-Top-Layer verschwunden"
    }
   ],
   "activity": [
@@ -233,28 +233,38 @@
    },
    {
     "day": "2026-12-20",
-    "n": 7
+    "n": 8
    }
   ],
   "workflows": [
-   {
-    "name": "6Pack deploy (preview + standalone)",
-    "branch": "master",
-    "event": "push",
-    "status": "in_progress",
-    "conclusion": null,
-    "created_at": "2026-12-20T20:10:02Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50674008112",
-    "sha": "5cb64d0"
-   },
    {
     "name": "Check (6Pack)",
     "branch": "master",
     "event": "push",
     "status": "in_progress",
     "conclusion": null,
-    "created_at": "2026-12-20T20:10:02Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50674008078",
+    "created_at": "2026-12-20T20:16:07Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50674668484",
+    "sha": "57c3f3b"
+   },
+   {
+    "name": "6Pack deploy (preview + standalone)",
+    "branch": "master",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": null,
+    "created_at": "2026-12-20T20:16:07Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50674668234",
+    "sha": "57c3f3b"
+   },
+   {
+    "name": "Org-Bot (PR anlegen & mergen)",
+    "branch": "master",
+    "event": "workflow_run",
+    "status": "completed",
+    "conclusion": "skipped",
+    "created_at": "2026-12-20T20:10:42Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50674080737",
     "sha": "5cb64d0"
    },
    {
@@ -265,16 +275,6 @@
     "conclusion": "success",
     "created_at": "2026-12-20T19:33:28Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50670232643",
-    "sha": "682ec4c"
-   },
-   {
-    "name": "Org-Bot (PR anlegen & mergen)",
-    "branch": "master",
-    "event": "schedule",
-    "status": "completed",
-    "conclusion": "failure",
-    "created_at": "2026-12-20T18:49:50Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50665540389",
     "sha": "682ec4c"
    },
    {
@@ -343,7 +343,7 @@
     "number": 88,
     "title": "Dashboard-Lage: rot",
     "created_at": "2026-12-20T18:42:52Z",
-    "updated_at": "2026-12-20T18:42:52Z",
+    "updated_at": "2026-12-20T20:10:31Z",
     "labels": [
      "dashboard"
     ],
@@ -460,14 +460,8 @@
   }
  },
  "assessment": {
-  "status": "red",
+  "status": "yellow",
   "signals": [
-   {
-    "level": "red",
-    "key": "ci:Org-Bot (PR anlegen & mergen):master",
-    "text": "„Org-Bot (PR anlegen & mergen)“ auf master ist rot (failure, 682ec4c)",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50665540389"
-   },
    {
     "level": "yellow",
     "key": "pr:71",
