@@ -13,6 +13,11 @@
           "source": "/@(6pack|sixpack)",
           "destination": "/",
           "type": 302
+        },
+        {
+          "source": "/videos{,/**}",
+          "destination": "https://vos-video-control.web.app",
+          "type": 302
         }
       ],
       "rewrites": [
