@@ -683,6 +683,165 @@ function ShuffleScreen({ onBack, onStart, favorites, onToggleFavorite, onOpenExe
   );
 }
 
+// Veröffentlichte Haupt- und Mini-Apps; Quellverzeichnisse: jeweiliges docs/apps.json.
+const VOS_APP_GROUPS = [
+  {
+    "name": "Training & Bewegung",
+    "apps": [
+      {
+        "name": "Training",
+        "description": "Dein Trainingsplan von deinem Coach — Klienten-App, simpel auf dem Handy",
+        "href": "https://vos-training.web.app/"
+      },
+      {
+        "name": "Logbuch",
+        "description": "Logbuch und Chronik der Trainingswochen — als eigene App",
+        "href": "https://vos-logbuch.web.app/"
+      },
+      {
+        "name": "Review",
+        "description": "Wochenreview, Muskeln, Readiness — Review-Tab als eigene App",
+        "href": "https://vos-review.web.app/"
+      },
+      {
+        "name": "Atlas",
+        "description": "Übungsdatenbank durchsuchen — Atlas als eigene App",
+        "href": "https://vos-atlas.web.app/"
+      },
+      {
+        "name": "Radtouren",
+        "description": "Radtouren planen und loggen — als eigene App",
+        "href": "https://vos-touren.web.app/"
+      },
+      {
+        "name": "Setup",
+        "description": "Einstellungen — Setup-Tab als eigene App",
+        "href": "https://vos-setup.web.app/"
+      },
+      {
+        "name": "Anamnese",
+        "description": "Anamnese erfassen — als eigene App",
+        "href": "https://vos-anamnese.web.app/"
+      },
+      {
+        "name": "Fokus",
+        "description": "Fokus-Ebenen — als eigene App",
+        "href": "https://vos-fokus.web.app/"
+      },
+      {
+        "name": "Core Skills",
+        "description": "Calisthenics, Skills und Progressionen",
+        "href": "https://vos-skills.web.app/"
+      },
+      {
+        "name": "Fitness",
+        "description": "Training planen und dokumentieren",
+        "href": "https://fitness-aos.web.app/"
+      }
+    ]
+  },
+  {
+    "name": "Ernährung",
+    "apps": [
+      {
+        "name": "Fuel",
+        "description": "Ernährung und Mahlzeiten",
+        "href": "https://vos-fuel.web.app/"
+      },
+      {
+        "name": "Fuel Log",
+        "description": "Mahlzeiten loggen, Tagessumme und Makros — der Log-Tab von Fuel als eigene App",
+        "href": "https://vos-fuel-log.web.app/"
+      },
+      {
+        "name": "Supplements",
+        "description": "Deine Supplement-Routine: Einnahmen, Wochenplan und persönlicher Katalog",
+        "href": "https://vos-fuel-supplements.web.app/"
+      },
+      {
+        "name": "Mikros",
+        "description": "Mikronährstoffe als Wochenheatmap gegen die DACH-Referenzwerte — der Mikros-Tab von Fuel als eigene App",
+        "href": "https://vos-fuel-mikros.web.app/"
+      },
+      {
+        "name": "Protokoll",
+        "description": "Abgabefertiges 7-/14-Tage-Ernährungsprotokoll mit Druck/PDF — der Protokoll-Tab von Fuel als eigene App",
+        "href": "https://vos-fuel-protokoll.web.app/"
+      }
+    ]
+  },
+  {
+    "name": "Entspannung",
+    "apps": [
+      {
+        "name": "Relax",
+        "description": "Entspannung und Atemübungen",
+        "href": "https://vos-relax.web.app/"
+      }
+    ]
+  },
+  {
+    "name": "Planung & Alltag",
+    "apps": [
+      {
+        "name": "Plan",
+        "description": "Deine Woche planen",
+        "href": "https://vos-plan.web.app/"
+      },
+      {
+        "name": "Journal",
+        "description": "Reflexion und tägliche Routinen",
+        "href": "https://vos-journal.web.app/"
+      },
+      {
+        "name": "Door",
+        "description": "Solo-Icon (gleiche Origin) — Door Potential/Plan/Production/Profit",
+        "href": "https://vos-journal.web.app/mini/door/"
+      },
+      {
+        "name": "Voice",
+        "description": "Solo-Icon — Voice Mental-Mastery",
+        "href": "https://vos-journal.web.app/mini/voice/"
+      },
+      {
+        "name": "Game",
+        "description": "Solo-Icon — Game Frame/Freedom/Focus/Fire",
+        "href": "https://vos-journal.web.app/mini/game/"
+      },
+      {
+        "name": "Tent",
+        "description": "Solo-Icon — General's Tent",
+        "href": "https://vos-journal.web.app/mini/tent/"
+      },
+      {
+        "name": "Habits",
+        "description": "Solo-Icon — Habits (#v2/habits)",
+        "href": "https://vos-journal.web.app/mini/habits/"
+      },
+      {
+        "name": "Frame",
+        "description": "Frame Map unter vos-journal (gleiche Origin)",
+        "href": "https://vos-journal.web.app/mini/game/frame/"
+      },
+      {
+        "name": "Freedom",
+        "description": "Freedom Map unter vos-journal",
+        "href": "https://vos-journal.web.app/mini/game/freedom/"
+      },
+      {
+        "name": "Focus",
+        "description": "Focus Map unter vos-journal",
+        "href": "https://vos-journal.web.app/mini/game/focus/"
+      },
+      {
+        "name": "Fire",
+        "description": "Fire Map unter vos-journal",
+        "href": "https://vos-journal.web.app/mini/game/fire/"
+      }
+    ]
+  }
+];
+
 function SettingsScreen({ uid, reminder, onChange, onBack, enablePush, pushState, localReminders, setupContent, reminderAvailable = true, videoSources = [] }) {
   const [videoStatus, setVideoStatus] = useState(null);
   const videoKey = videoSources.join('|');
@@ -774,21 +933,19 @@ function SettingsScreen({ uid, reminder, onChange, onBack, enablePush, pushState
       <details className="mx-4 my-4 rounded-2xl" style={{ background: 'var(--bg2)', border: '1px solid var(--line)' }}>
         <summary className="px-4 py-4 min-h-12 cursor-pointer text-sm font-black text-fit-ink">Mehr Apps</summary>
         <nav aria-label="Weitere VitalOS-Apps" className="px-4 pb-2">
-          {[
-            { name: 'Fitness', description: 'Training planen und dokumentieren', href: 'https://fitness-aos.web.app/' },
-            { name: 'Core Skills', description: 'Skills und Progressionen trainieren', href: 'https://vos-skills.web.app/' },
-            { name: 'Fuel', description: 'Ernährung und Mahlzeiten', href: 'https://vos-fuel.web.app/' },
-            { name: 'Relax', description: 'Entspannung und Atemübungen', href: 'https://vos-relax.web.app/' },
-            { name: 'Journal', description: 'Reflexion und tägliche Routinen', href: 'https://vos-journal.web.app/' },
-            { name: 'Plan', description: 'Deine Woche planen', href: 'https://vos-plan.web.app/' },
-          ].map(app => (
-            <a key={app.href} href={app.href} target="_blank" rel="noopener noreferrer"
-              className="min-h-12 py-3 flex items-center justify-between gap-3 text-fit-ink"
-              style={{ borderTop: '1px solid var(--line)' }}>
-              <span><span className="block text-sm font-bold">{app.name}</span>
-                <span className="block text-xs mt-1" style={{ color: 'var(--dim)' }}>{app.description}</span></span>
-              <span aria-hidden="true">↗</span>
-            </a>
+          {VOS_APP_GROUPS.map(group => (
+            <section key={group.name} aria-label={group.name}>
+              <h3 className="pt-4 pb-2 text-xs font-black uppercase tracking-wide" style={{ color: 'var(--dim)' }}>{group.name}</h3>
+              {group.apps.map(app => (
+                <a key={app.href} href={app.href} target="_blank" rel="noopener noreferrer"
+                  className="min-h-12 py-3 flex items-center justify-between gap-3 text-fit-ink"
+                  style={{ borderTop: '1px solid var(--line)' }}>
+                  <span><span className="block text-sm font-bold">{app.name}</span>
+                    {app.description && <span className="block text-xs mt-1" style={{ color: 'var(--dim)' }}>{app.description}</span>}</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              ))}
+            </section>
           ))}
         </nav>
       </details>
