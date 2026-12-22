@@ -18,19 +18,19 @@ importers:
     dependencies:
       '@capacitor/android':
         specifier: ^8.6.3
-        version: 8.6.3(@capacitor/core@8.6.3)
+        version: 8.6.3(@capacitor/core@8.7.1)
       '@capacitor/app':
         specifier: ^8.1.2
-        version: 8.1.2(@capacitor/core@8.6.3)
+        version: 8.1.2(@capacitor/core@8.7.1)
       '@capacitor/core':
-        specifier: ^8.6.3
-        version: 8.6.3
+        specifier: ^8.7.1
+        version: 8.7.1
       '@capacitor/ios':
         specifier: ^8.6.3
-        version: 8.6.3(@capacitor/core@8.6.3)
+        version: 8.6.3(@capacitor/core@8.7.1)
       '@capacitor/local-notifications':
         specifier: ^8.3.1
-        version: 8.3.1(@capacitor/core@8.6.3)
+        version: 8.3.1(@capacitor/core@8.7.1)
       firebase:
         specifier: ^13.4.0
         version: 13.4.0(react@19.3.1)
@@ -108,8 +108,8 @@ packages:
     engines: {node: '>=22.0.0'}
     hasBin: true
 
-  '@capacitor/core@8.6.3':
-    resolution: {integrity: sha512-WJ/DM2OTriEED5sI4jUyJU0NL3QJ/YenS2+SepW/nghMA5ixFJhm8NqGWdqDYYg+eRtJkjD8PcXtIxy4zTP0PA==}
+  '@capacitor/core@8.7.1':
+    resolution: {integrity: sha512-ysrJo4CG4ympkKotvSWLR1y/mDdJArUcIApVQcULGHWAc06fWwXK66kSFght9q/6Nmcdfr8yTzVn/tu2U9iMZQ==}
 
   '@capacitor/ios@8.6.3':
     resolution: {integrity: sha512-6J51zrE2pjH5SuQJ7n8WfffDGKeK1N504cydhxiuY5R0gfndyIajnhmhPlyA6BYKXObVC3ylwXPBdwFiInGvTA==}
@@ -1901,13 +1901,13 @@ snapshots:
 
   '@alloc/quick-lru@5.3.0': {}
 
-  '@capacitor/android@8.6.3(@capacitor/core@8.6.3)':
+  '@capacitor/android@8.6.3(@capacitor/core@8.7.1)':
     dependencies:
-      '@capacitor/core': 8.6.3
+      '@capacitor/core': 8.7.1
 
-  '@capacitor/app@8.1.2(@capacitor/core@8.6.3)':
+  '@capacitor/app@8.1.2(@capacitor/core@8.7.1)':
     dependencies:
-      '@capacitor/core': 8.6.3
+      '@capacitor/core': 8.7.1
 
   '@capacitor/cli@8.6.3':
     dependencies:
@@ -1932,17 +1932,17 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@capacitor/core@8.6.3':
+  '@capacitor/core@8.7.1':
     dependencies:
       tslib: 2.9.1
 
-  '@capacitor/ios@8.6.3(@capacitor/core@8.6.3)':
+  '@capacitor/ios@8.6.3(@capacitor/core@8.7.1)':
     dependencies:
-      '@capacitor/core': 8.6.3
+      '@capacitor/core': 8.7.1
 
-  '@capacitor/local-notifications@8.3.1(@capacitor/core@8.6.3)':
+  '@capacitor/local-notifications@8.3.1(@capacitor/core@8.7.1)':
     dependencies:
-      '@capacitor/core': 8.6.3
+      '@capacitor/core': 8.7.1
 
   '@esbuild/aix-ppc64@0.28.2':
     optional: true
