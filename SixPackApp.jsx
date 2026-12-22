@@ -1563,7 +1563,8 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
       ))}
     </div>
   );
-  const playback = current?.type === 'exercise' ? playbackFor(current, videoUrls, ownVideos) : { url: '', clip: null };
+  const videoExercise = state.transition ? next : current;
+  const playback = videoExercise?.type === 'exercise' ? playbackFor(videoExercise, videoUrls, ownVideos) : { url: '', clip: null };
   const selectedVideoUrl = playback.url;
   const videoClip = playback.clip;
   const video = videoDescriptor(selectedVideoUrl);
@@ -1654,6 +1655,27 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
     }));
   }
 
+  const exerciseVideo = (
+    videoExercise?.type === 'exercise' && (
+        <div className="mt-4 flex-1 min-h-0 flex flex-col">
+          <div className="flex-1 min-h-0 rounded-2xl overflow-hidden flex items-center justify-center text-center" style={{ background: '#111', border: '1px solid var(--line)' }}>
+            {videoUrl && !videoError ? (
+              video.kind === 'embed' ? <iframe key={videoUrl} src={videoUrl} title={`Übungsvideo: ${videoExercise.name}`} className="w-full h-full border-0" allow="encrypted-media; fullscreen; picture-in-picture" allowFullScreen /> : <video key={`${remoteVideoUrl}:${videoClip?.start ?? ''}:${videoClip?.end ?? ''}`} ref={videoRef} src={videoUrl} autoPlay muted loop={!videoClip} playsInline preload="auto" controls className="w-full h-full object-contain" onError={() => setVideoError(true)} {...clipLoopHandlers(videoClip)} />
+            ) : (
+              <span className="text-xs px-4" style={{ color: 'var(--dim)' }}>
+                {videoError ? 'Video konnte nicht geladen werden.' : 'Noch kein Video für diese Übung hinterlegt.'}
+              </span>
+            )}
+          </div>
+          {video?.kind === 'embed' && selectedVideoUrl && (
+            <a href={selectedVideoUrl} target="_blank" rel="noopener noreferrer" className="block text-xs font-bold mt-2 text-center" style={{ color: 'var(--dim)' }}>
+              Video lässt sich nicht abspielen? In neuem Tab öffnen
+            </a>
+          )}
+        </div>
+      )
+  );
+
   if (state.done || !current) {
     return (
       <div className="p-6 text-center">
@@ -1698,6 +1720,7 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
           <div className="text-5xl font-black tabular-nums text-fit-ink mt-4">{formatSeconds(state.remaining)}</div>
           {exerciseNavigator}
         </div>
+        {exerciseVideo}
         <div className="flex justify-center gap-2 mt-6">
           {repeatButton}
         </div>
@@ -1722,24 +1745,7 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
         {exerciseNavigator}
       </div>
 
-      {!isRest && (
-        <div className="mt-4 flex-1 min-h-0 flex flex-col">
-          <div className="flex-1 min-h-0 rounded-2xl overflow-hidden flex items-center justify-center text-center" style={{ background: '#111', border: '1px solid var(--line)' }}>
-            {videoUrl && !videoError ? (
-              video.kind === 'embed' ? <iframe key={videoUrl} src={videoUrl} title={`Übungsvideo: ${current.name}`} className="w-full h-full border-0" allow="encrypted-media; fullscreen; picture-in-picture" allowFullScreen /> : <video key={`${remoteVideoUrl}:${videoClip?.start ?? ''}:${videoClip?.end ?? ''}`} ref={videoRef} src={videoUrl} autoPlay muted loop={!videoClip} playsInline preload="auto" controls className="w-full h-full object-contain" onError={() => setVideoError(true)} {...clipLoopHandlers(videoClip)} />
-            ) : (
-              <span className="text-xs px-4" style={{ color: 'var(--dim)' }}>
-                {videoError ? 'Video konnte nicht geladen werden.' : 'Noch kein Video für diese Übung hinterlegt.'}
-              </span>
-            )}
-          </div>
-          {video?.kind === 'embed' && selectedVideoUrl && (
-            <a href={selectedVideoUrl} target="_blank" rel="noopener noreferrer" className="block text-xs font-bold mt-2 text-center" style={{ color: 'var(--dim)' }}>
-              Video lässt sich nicht abspielen? In neuem Tab öffnen
-            </a>
-          )}
-        </div>
-      )}
+      {exerciseVideo}
 
       {next && (
         <div className="text-center text-[11px] font-bold mt-3" style={{ color: 'var(--dim)' }}>

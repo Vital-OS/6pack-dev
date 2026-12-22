@@ -127,3 +127,5 @@
 - [ ] 2026-12-11: **Baustelle Calisthenics-Skills:** `kb/calisthenics/` (14 Skills) — Muskel-Zuordnung unvollständig/unklar (nur 9 Muskel-IDs in kb/muscles definiert, davon 3 erst ergänzt), Skill-Progressionen (wann welcher Skill als nächstes) noch nicht modelliert. Siehe `kb/calisthenics/*.yml` + `build-data.mjs` (14 Skills).
 
 - [x] 2026-12-22: Root-Backups und lokale Browser-Testartefakte verlustfrei archiviert; Browser-Artefakte ignoriert.
+
+- [x] 2026-12-22: Runner zeigt während des 5-Sekunden-Wechsels bereits das nächste Übungsvideo mit bestehendem Cache und Clip-Loop. Exercise-Details-Tests und Standalone-Build erfolgreich; Geräteprüfung offen.
