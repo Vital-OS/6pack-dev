@@ -139,3 +139,5 @@
 - [x] 2026-12-22: Workout-Gesamtdauer zählt nur Übungen und reguläre Rest-Blöcke; 5-Sekunden-Wechsel entfallen auch in Favoriten, Wochenübersicht und HIIT-Dauer. Seitenwechsel sagt Change directions in vor dem Countdown. Tests und Build erfolgreich.
 
 - [x] 2026-12-22: Setup enthält aufklappbares Mehr Apps mit Fitness, Core Skills, Fuel, Relax, Journal und Plan. Alle Ziele HTTP 200; Exercise-Details-Tests und Build erfolgreich.
+
+- [ ] Calisthenics / Core Skills (später): Runner als manuell kontrollierte, aufwärts zählende Stoppuhr für Zirkeltraining gestalten. Athlet beendet den Satz selbst. Während der Satzpausen je nach Übung die gemessenen Sekunden eines isometrischen Holds oder die Wiederholungszahl per Slider korrigieren und für den Satz übernehmen. Automatischen HIIT-/Tabata-Ablauf von 6Pack getrennt lassen; vor Umsetzung aktuellen Calisthenics-Checkout und bestehenden Skills-Runner prüfen.
