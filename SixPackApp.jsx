@@ -771,6 +771,27 @@ function SettingsScreen({ uid, reminder, onChange, onBack, enablePush, pushState
           : 'Erinnert dich zur gewählten Uhrzeit, wenn du heute noch nicht trainiert hast (nicht an Ruhetagen). Push kommt auch bei geschlossener App an. Dieses Gerät muss angemeldet, registriert und mit dem Internet verbunden sein. Auf dem iPhone die App zum Home-Bildschirm hinzufügen und dort öffnen.'}
       </div>
       </>}
+      <details className="mx-4 my-4 rounded-2xl" style={{ background: 'var(--bg2)', border: '1px solid var(--line)' }}>
+        <summary className="px-4 py-4 min-h-12 cursor-pointer text-sm font-black text-fit-ink">Mehr Apps</summary>
+        <nav aria-label="Weitere VitalOS-Apps" className="px-4 pb-2">
+          {[
+            { name: 'Fitness', description: 'Training planen und dokumentieren', href: 'https://fitness-aos.web.app/' },
+            { name: 'Core Skills', description: 'Skills und Progressionen trainieren', href: 'https://vos-skills.web.app/' },
+            { name: 'Fuel', description: 'Ernährung und Mahlzeiten', href: 'https://vos-fuel.web.app/' },
+            { name: 'Relax', description: 'Entspannung und Atemübungen', href: 'https://vos-relax.web.app/' },
+            { name: 'Journal', description: 'Reflexion und tägliche Routinen', href: 'https://vos-journal.web.app/' },
+            { name: 'Plan', description: 'Deine Woche planen', href: 'https://vos-plan.web.app/' },
+          ].map(app => (
+            <a key={app.href} href={app.href} target="_blank" rel="noopener noreferrer"
+              className="min-h-12 py-3 flex items-center justify-between gap-3 text-fit-ink"
+              style={{ borderTop: '1px solid var(--line)' }}>
+              <span><span className="block text-sm font-bold">{app.name}</span>
+                <span className="block text-xs mt-1" style={{ color: 'var(--dim)' }}>{app.description}</span></span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          ))}
+        </nav>
+      </details>
       {/* Store-Build: Google-Kalender-Anbindung ist im Produkt-Backend nicht eingerichtet (Sackgasse) und nicht deklariert. */}
       {!IS_STORE_BUILD && <CalendarReminderSettings uid={uid} />}
     </div>
