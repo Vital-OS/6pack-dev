@@ -133,3 +133,5 @@
 - [x] 2026-12-22: Rest startet ohne vorgeschaltete 5 Sekunden. Verspätete Sprach-Callbacks dürfen keinen anderen Wechsel zurücksetzen. Runner-Ablauftest aktualisiert; Tests und Build erfolgreich. Sprachablauf auf Gerät noch prüfen.
 
 - [x] 2026-12-22: Runner mit Pausieren/Fortsetzen und deutscher Testansage beim manuellen Pausieren; Fortsetzen bricht die Ansage ab. Tests und Build erfolgreich; Handy-Audio ungetestet.
+
+- [x] 2026-12-22: Runner: Endton für Übung und Rest; Rest mit 30-/10-Sekunden-Ansagen. Nächste Übung mit Dauer und begin in, Countdown im festen 5-Sekunden-Wechsel, kein Startton und kein sichtbarer Wechsel-Countdown. Tonhöhe normalisiert. Simulierter Audio-Ablauf, 13 Embed-Tests, Exercise-Details-Tests und Build erfolgreich; echte Handy-Stimme noch ungetestet.

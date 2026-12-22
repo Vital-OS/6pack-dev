@@ -976,14 +976,13 @@ function workoutVideoSources(workout, videoUrls = {}, ownVideos = {}) {
     .map(v => v.src);
 }
 
-// 5s-Wechsel zwischen jedem Paar aufeinanderfolgender Blöcke (Übung oder
-// 30-/45-s-Pause). Rest beginnt direkt; nur vor Übungen liegt ein 5s-Wechsel.
+// Genau fünf Timer-Sekunden vor der nächsten Übung. Rest beginnt direkt.
 const TRANSITION_SECONDS = 5;
 // "30/10 seconds left": langsamer sprechen und entsprechend früher (Sekunden vor der Marke) beginnen.
 const HINT_SPEECH_RATE = 1.06;
 const HINT_LEAD_SECONDS = 1;
-// Zwischen zwei Blöcken liegen fünf echte Timer-Sekunden. Nach der Ansage
-// werden im verbleibenden Countdown die jeweils noch übrigen 3, 2 und 1 Sekunden gesprochen.
+// Übung + Dauer + begin in, danach Countdown im verbleibenden Zeitfenster; bei 1 beginnt die Übung.
+// Sprachausgabe darf den Timer weder anhalten noch zurücksetzen.
 
 function needsTransition(items, index) {
   return Boolean(items[index]) && items[index + 1]?.type === 'exercise';
@@ -1032,7 +1031,6 @@ function createRunnerState(workout) {
     itemIndex: 0,
     remaining: workout.items[0]?.seconds || 0,
     transition: false,
-    transitionLeadIn: false,
     running: false,
     done: workout.items.length === 0,
     repeatCount: 0,
@@ -1044,7 +1042,7 @@ function advanceRunnerState(state, workout) {
   const remaining = state.remaining - 1;
   if (remaining > 0) return { ...state, remaining };
   if (!state.transition && needsTransition(workout.items, state.itemIndex)) {
-    return { ...state, transition: true, transitionLeadIn: true, remaining: TRANSITION_SECONDS };
+    return { ...state, transition: true, remaining: TRANSITION_SECONDS };
   }
   const nextIndex = state.itemIndex + 1;
   if (nextIndex >= workout.items.length) return { ...state, remaining: 0, transition: false, running: false, done: true };
@@ -1063,12 +1061,11 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
   const manualAnnounceStep = useRef(null);
   const audioContext = useRef(primedAudioContext);
   const speechUnlocked = useRef(primedSpeech);
-  // Start-Intro: Willkommen + Equipment, dann 5…1 + langer Ton, dann erste Übung + "begin in 2, 1, go" + langer Ton, danach läuft die Zeit.
+  // Start-Intro: Willkommen, Equipment und erste Übung; bei der 1 läuft die Zeit.
   const [intro, setIntro] = useState(false);
   const introTimers = useRef([]);
   const introDone = useRef(false);
   const introToken = useRef(0); // macht abgebrochene Intros wirkungslos (speechSynthesis.cancel() feuert onend/onerror)
-  const introStartBeepPending = useRef(false);
   const [videoUrls] = useState(loadVideoUrls);
   const [videoError, setVideoError] = useState(false);
   const abortCancelButton = useRef(null);
@@ -1097,11 +1094,9 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
     oscillator.stop(start + duration);
   }
 
-  // Gym-Timer: keine Pieps vor dem Ende; an jeder Grenze ein langer, schriller Ton —
-  // hoch (startBeep) = es geht los, tiefer (endBeep) = Zeitende/Wechsel/Pause/Ende.
-  // shortBeep nur für die 30-s-Warnung und als Countdown-Ersatz ohne Sprachausgabe.
+  // Ton am Ende von Übung und Rest; kein zusätzlicher Startton.
+  // shortBeep ersetzt Countdown-Zahlen ohne Sprachausgabe.
   const shortBeep = () => beep(1000, { duration: 0.12 });
-  const startBeep = (delay = 0) => beep(1000, { duration: 0.8, delay });
   const endBeep = () => beep(700, { duration: 0.8 });
 
   // Beste verfügbare Stimme je Sprache: Online-/Premium-Stimmen (Google
@@ -1145,7 +1140,7 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
     return voices[0];
   }
 
-  function speak(text, lang, { pitch = 1.12, rate = 1.06, onend, onstart } = {}) {
+  function speak(text, lang, { pitch = 1, rate = 1.06, onend, onstart } = {}) {
     keepMusicPlaying();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = lang;
@@ -1186,13 +1181,13 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
 
   // Kurze Ansage genau zum Zeitpunkt (Countdown-Zahl, "go"): läuft noch eine Ansage, wird sie
   // abgebrochen, damit der Takt hält. Ohne Sprachausgabe ersetzt ein kurzer Piep die Zahl.
-  function callOut(text) {
+  function callOut(text, rate = 1.06) {
     if (!('speechSynthesis' in window)) {
       shortBeep();
       return;
     }
     if (window.speechSynthesis.speaking || window.speechSynthesis.pending) window.speechSynthesis.cancel();
-    speak(text, 'en-US');
+    speak(text, 'en-US', { rate });
   }
 
   // Seite bei einseitigen Übungen (dieselbe Übung zweimal direkt hintereinander): erste Hälfte = linke Seite.
@@ -1251,7 +1246,7 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
   );
 
   // Welcome → Equipment → kurze Satzpause → Übungsansage + Begin in 5, 4, 3, 2, 1.
-  // Erst nach der 1 startet der Timer und der erste lange Startton erklingt.
+  // Bei der 1 startet der Timer, ohne zusätzlichen Startton.
   function startIntro() {
     introDone.current = true;
     const token = (introToken.current += 1);
@@ -1268,7 +1263,7 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
       // Intro hat die erste Übung bereits angesagt → der normale Start-Effekt soll sie nicht doppelt ansagen.
       announcedStep.current = '0:false';
       lastCountdownCall.current = null;
-      introStartBeepPending.current = true;
+      callOut('1');
       setIntro(false);
       setState(s => ({ ...s, running: true }));
     };
@@ -1276,7 +1271,7 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
       if (!alive()) return;
       const beginFiveSeconds = () => {
         if (!alive()) return;
-        [5, 4, 3, 2, 1].forEach((n, i) => later(() => callOut(String(n)), i * 1000));
+        [5, 4, 3, 2].forEach((n, i) => later(() => callOut(String(n)), (i + 1) * 1000));
         later(go, TRANSITION_SECONDS * 1000);
       };
       if (first) announce(first, 0, { countdown: true, side, onend: beginFiveSeconds });
@@ -1326,41 +1321,32 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
     setVideoError(false);
     const manual = manualAnnounceStep.current === step;
     if (manual) manualAnnounceStep.current = null;
-    // Ton nur beim Ende einer Übung, auch wenn danach direkt eine Pause folgt.
+    // Ton am Ende jedes Blocks: Übung und Rest. Kein Ton beim Übungsstart.
     const previousIndex = previousStep === null ? -1 : Number(previousStep.split(':')[0]);
     const previousItemEnded = previousStep !== null && !previousStep.endsWith(':true');
-    if (!state.done && previousItemEnded && workout.items[previousIndex]?.type === 'exercise') endBeep();
+    if (previousItemEnded && workout.items[previousIndex]) endBeep();
     if (state.done) {
       if ('speechSynthesis' in window) speak("Great work! You've completed today's workout.", 'en-US');
       return;
     }
-    if (state.transition) {
-      // Nächsten Block schon im Übergang ansagen (Übung oder "45 seconds rest", ohne "begin in").
-      // Die Zahlen kommen im Countdown-Effekt unten; beim Start der Übung folgt nur der Startton (kein "go").
-      const nextIndex = state.itemIndex + 1;
-      const nextItem = workout.items[nextIndex];
-      if (nextItem) announce(nextItem, nextIndex, {
-        onend: () => setState(s => s.transition && s.itemIndex === state.itemIndex && s.transitionLeadIn
-          ? { ...s, transitionLeadIn: false, remaining: TRANSITION_SECONDS } : s),
-      });
-      return;
-    }
+    if (state.transition) return;
+
     const item = workout.items[state.itemIndex];
     if (!item) return;
-    if (item.type === 'exercise') startBeep();
-    // Nach einem Übergang wurde die Übung bereits angesagt — nur der lange Ton, kein "go".
+    if (item.type === 'exercise' && previousStep === `${state.itemIndex - 1}:true`) callOut('1');
+    // Nach einem Übergang wurde die Übung bereits angesagt; keine Wiederholung beim Start.
     if (previousStep === `${state.itemIndex - 1}:true`) return;
     announce(item, state.itemIndex, { full: manual });
   }, [state.itemIndex, state.transition, state.running, state.done, state.repeatCount, workout]);
 
   // Sprachansage "30 seconds left": langsam gesprochen und eine Sekunde früher (bei 31 s Restzeit) gestartet,
   // damit sie ungefähr bei 30 s endet. Nur bei Übungen, die länger als 31 s dauern (sonst wäre es der Start)
-  // und nicht in Rest/Wechsel.
+  // bei Übungen und Rest, nicht im Wechsel.
   const announcedThirtySecondsStep = useRef(null);
   useEffect(() => {
     const item = workout.items[state.itemIndex];
     const step = `${state.itemIndex}:${state.transition}`;
-    if (!state.running || state.transition || item?.type !== 'exercise' || item.seconds <= HINT_LEAD_SECONDS + 30) return;
+    if (!state.running || state.transition || !item || item.seconds <= HINT_LEAD_SECONDS + 30) return;
     if (state.remaining !== HINT_LEAD_SECONDS + 30) {
       if (state.remaining > HINT_LEAD_SECONDS + 30) announcedThirtySecondsStep.current = null;
       return;
@@ -1370,13 +1356,13 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
     speak('30 seconds left', 'en-US', { rate: HINT_SPEECH_RATE });
   }, [state.itemIndex, state.transition, state.remaining, state.running, workout]);
 
-  // "10 seconds left" während einer laufenden Übung (nicht Rest/Wechsel), langsam gesprochen und eine Sekunde früher
+  // "10 seconds left" während Übung und Rest (nicht im Wechsel), eine Sekunde früher
   // (bei 11 s Restzeit) — Zeit genug, den letzten Rep anzusetzen statt vom Ende überrascht zu werden.
   const announcedTenSecondsStep = useRef(null);
   useEffect(() => {
     const item = workout.items[state.itemIndex];
     const step = `${state.itemIndex}:${state.transition}`;
-    if (!state.running || state.transition || item?.type !== 'exercise' || item.seconds <= HINT_LEAD_SECONDS + 10) return;
+    if (!state.running || state.transition || !item || item.seconds <= HINT_LEAD_SECONDS + 10) return;
     if (state.remaining !== HINT_LEAD_SECONDS + 10) {
       if (state.remaining > HINT_LEAD_SECONDS + 10) announcedTenSecondsStep.current = null;
       return;
@@ -1386,14 +1372,39 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
     speak('10 seconds left', 'en-US', { rate: HINT_SPEECH_RATE });
   }, [state.itemIndex, state.transition, state.remaining, state.running, workout]);
 
-  // Gesprochener Countdown im 5s-Wechsel: bei Restzeit 3, 2 und 1 die tatsächlich
-  // verbleibende Zahl ansagen. Bei verzögerten Ticks wird die aktuelle Zahl verwendet.
+  // Ansage und Countdown teilen sich dasselbe feste Fünf-Sekunden-Fenster.
+  // Erst verständlich den Namen sprechen, danach die Zahlen gleichmäßig im Restfenster.
   useEffect(() => {
-    if (!state.running || !state.transition || state.transitionLeadIn || state.remaining > 3 || state.remaining < 1) return;
-    if (lastCountdownCall.current === state.remaining) return;
-    lastCountdownCall.current = state.remaining;
-    callOut(String(state.remaining));
-  }, [state.itemIndex, state.transition, state.transitionLeadIn, state.remaining, state.running, workout]);
+    if (!state.running || !state.transition || state.done) return undefined;
+    const nextIndex = state.itemIndex + 1;
+    const nextItem = workout.items[nextIndex];
+    if (!nextItem) return undefined;
+    const deadline = Date.now() + state.remaining * 1000;
+    let cancelled = false;
+    const timers = [];
+    const countdown = () => {
+      if (cancelled) return;
+      const available = deadline - Date.now();
+      if (available <= 0) return;
+      const count = Math.min(4, Math.floor(available / 350));
+      if (!count) return;
+      const spacing = available / count;
+      const rate = Math.min(2, Math.max(1.06, 550 / spacing));
+      [5, 4, 3, 2].slice(4 - count).forEach((number, index) => {
+        timers.push(window.setTimeout(() => {
+          if (!cancelled && Date.now() < deadline) callOut(String(number), rate);
+        }, index * spacing));
+      });
+    };
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const text = blockSpeech(nextItem, {
+        sideSwitch: isSideSwitch(nextIndex), countdown: true, spoken: spokenName(nextItem.name),
+      });
+      speak(text, 'en-US', { rate: 1.2, onend: countdown });
+    } else countdown();
+    return () => { cancelled = true; timers.forEach(window.clearTimeout); };
+  }, [state.itemIndex, state.transition, state.running, state.done, state.repeatCount, workout]);
 
   // Dauerhafte Benachrichtigung nur ab echtem Timerstart; das Intro darf keinen
   // vorläufigen Hinweis für Übung 1 erzeugen, der beim Start doppelt erscheint.
@@ -1479,7 +1490,7 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
   }, [state.running, state.done, intro]);
 
   useEffect(() => {
-    if (!state.running || state.done || state.transitionLeadIn) return undefined;
+    if (!state.running || state.done) return undefined;
     // Zeit aus der Uhr ableiten: wird der Timer gedrosselt (iOS, Sperrbildschirm, schwere
     // Iframes), holt der nächste Tick die verpassten Sekunden nach, statt stehen zu bleiben.
     let lastTick = Date.now();
@@ -1494,13 +1505,7 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
       });
     }, 1000);
     return () => window.clearInterval(interval);
-  }, [state.running, state.done, state.transitionLeadIn, workout]);
-
-  useEffect(() => {
-    if (!state.running || !introStartBeepPending.current) return;
-    introStartBeepPending.current = false;
-    startBeep();
-  }, [state.running]);
+  }, [state.running, state.done, workout]);
 
   useEffect(() => {
     if (state.done && !completionReported.current) {
@@ -1528,7 +1533,7 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
     announcedTenSecondsStep.current = null;
     lastCountdownCall.current = null;
     setVideoError(false);
-    setState(s => ({ ...s, itemIndex, remaining: workout.items[itemIndex].seconds, transition: false, transitionLeadIn: false, done: false }));
+    setState(s => ({ ...s, itemIndex, remaining: workout.items[itemIndex].seconds, transition: false, done: false }));
   }
 
   function handleSwipeStart(event) {
@@ -1652,7 +1657,6 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
       ...s,
       remaining: exercise.seconds,
       transition: false,
-      transitionLeadIn: false,
       running: true,
       done: false,
       repeatCount: s.repeatCount + 1,
@@ -1728,7 +1732,6 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
           <div className="text-[11px] font-black uppercase tracking-[0.2em]" style={{ color: '#e2001a' }}>Wechsel</div>
           <div className="text-sm font-bold mt-2" style={{ color: 'var(--dim)' }}>Als Nächstes</div>
           <div className="text-2xl font-black text-fit-ink mt-1">{next?.name}</div>
-          <div className="text-5xl font-black tabular-nums text-fit-ink mt-4">{formatSeconds(state.remaining)}</div>
           {exerciseNavigator}
         </div>
         {exerciseVideo}

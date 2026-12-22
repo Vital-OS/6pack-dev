@@ -305,6 +305,20 @@ for (const day of [24,28]) assert(!data.SIXPACK_VERIFIED_WORKOUTS[day], `Day ${d
   assert.equal(app.needsTransition(items, items.length - 1), false, 'nach dem letzten Block keine Pause');
   assert.equal(app.workoutTotalSeconds(items), 2 + 3 + 5 + 2 + 5 + 2);
 
+  // No speech event is needed to enter or complete a transition.
+  const twoExercises = { items: [exercise('Crunches', 1), exercise('Plank', 2)] };
+  let exact = app.advanceRunnerState({ ...app.createRunnerState(twoExercises), running: true }, twoExercises);
+  assert.equal(exact.transition, true);
+  assert.equal(exact.remaining, 5);
+  assert.ok(!exact.transitionLeadIn, 'speech never suspends the five-second clock');
+  for (let second = 1; second <= 5; second += 1) {
+    exact = app.advanceRunnerState(exact, twoExercises);
+    assert.equal(exact.transition, second < 5, `transition boundary after ${second}s`);
+  }
+  assert.equal(exact.itemIndex, 1);
+  assert.equal(exact.remaining, 2, 'next exercise starts at full duration exactly five ticks later');
+
+
   const workout = { items };
   let state = { ...app.createRunnerState(workout), running: true };
   const phases = [];
