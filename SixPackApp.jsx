@@ -1013,17 +1013,17 @@ export function armSpeechEnd(utterance, onend, text, rate = 1) {
 }
 
 function blockSpeech(item, { sideSwitch = false, countdown = false, side = '', spoken = item?.name || '' } = {}) {
+  if (sideSwitch && item.type === 'exercise') return countdown ? 'Change directions in' : 'Change directions';
   const secondsLabel = `${item.seconds} ${item.seconds === 1 ? 'second' : 'seconds'}`;
   const text = item.type === 'rest'
     ? `${secondsLabel} rest`
-    : sideSwitch
-      ? 'Switch sides'
-      : `${spoken}${side ? `, ${side}` : ''} for ${secondsLabel}`;
+    : `${spoken}${side ? `, ${side}` : ''} for ${secondsLabel}`;
   return countdown ? `${text}, begin in` : text;
 }
 
 function workoutTotalSeconds(items) {
-  return items.reduce((sum, item, i) => sum + item.seconds + (needsTransition(items, i) ? TRANSITION_SECONDS : 0), 0);
+  // Nur Übungszeit und reguläre Rest-Blöcke; die Wechsel zählen nicht zur Workout-Dauer.
+  return items.reduce((sum, item) => sum + item.seconds, 0);
 }
 
 function createRunnerState(workout) {
@@ -1163,13 +1163,13 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
 
   // Name + Dauer in einer Utterance, z.B. "I-S-O Reverse Crunches for 30 seconds" bzw. "45 seconds rest".
   // Bei Seitenwechsel ("Side Plank Lifts" → "Side Plank Lifts") wird statt Name + Dauer nur
-  // "Switch sides" angesagt (User-Vorgabe 2026-10-24).
+  // "Change directions" angesagt (User-Vorgabe 2026-10-24).
   // `countdown`: Ansage vor dem Start ("… , begin in"); nur im Start-Intro. Beim Übungswechsel wird ohne "begin in" angesagt.
   // `full`: immer Name + Dauer, auch bei der zweiten Seite (manuelles Überspringen/Wiederholen).
   function announce(item, index, { countdown = false, full = false, side = '', onend } = {}) {
     if (!('speechSynthesis' in window)) { onend?.(); return; }
     window.speechSynthesis.cancel();
-    // Zweite Seite: nur "Switch sides" statt Name + Dauer (die Übung ist ja dieselbe).
+    // Zweite Seite: nur "Change directions" statt Name + Dauer (die Übung ist ja dieselbe).
     const text = blockSpeech(item, {
       sideSwitch: !full && index != null && isSideSwitch(index),
       countdown,

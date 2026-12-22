@@ -303,7 +303,7 @@ for (const day of [24,28]) assert(!data.SIXPACK_VERIFIED_WORKOUTS[day], `Day ${d
     assert.equal(app.needsTransition(items, index), items[index + 1].type === 'exercise', `5s nur vor Übungen nach Block ${index}`);
   }
   assert.equal(app.needsTransition(items, items.length - 1), false, 'nach dem letzten Block keine Pause');
-  assert.equal(app.workoutTotalSeconds(items), 2 + 3 + 5 + 2 + 5 + 2);
+  assert.equal(app.workoutTotalSeconds(items), 2 + 3 + 2 + 2, 'regular rest counts; five-second transitions do not');
 
   // No speech event is needed to enter or complete a transition.
   const twoExercises = { items: [exercise('Crunches', 1), exercise('Plank', 2)] };
@@ -355,7 +355,8 @@ for (const day of [24,28]) assert(!data.SIXPACK_VERIFIED_WORKOUTS[day], `Day ${d
   assert.equal(app.blockSpeech(rest(30)), '30 seconds rest');
   assert.equal(app.blockSpeech(exercise('Crunches', 30), { spoken: 'Crunches' }), 'Crunches for 30 seconds');
   assert.equal(app.blockSpeech(exercise('Crunches', 30), { spoken: 'Crunches', countdown: true }), 'Crunches for 30 seconds, begin in');
-  assert.equal(app.blockSpeech(exercise('Side Plank', 30), { sideSwitch: true }), 'Switch sides');
+  assert.equal(app.blockSpeech(exercise('Side Plank', 30), { sideSwitch: true }), 'Change directions');
+  assert.equal(app.blockSpeech(exercise('Side Plank', 30), { sideSwitch: true, countdown: true }), 'Change directions in');
   assert.equal(app.blockSpeech(rest(45), { countdown: true }), '45 seconds rest, begin in');
 
   for (const workout of Object.values(data.SIXPACK_VERIFIED_WORKOUTS)) {

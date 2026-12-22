@@ -135,3 +135,5 @@
 - [x] 2026-12-22: Runner mit Pausieren/Fortsetzen und deutscher Testansage beim manuellen Pausieren; Fortsetzen bricht die Ansage ab. Tests und Build erfolgreich; Handy-Audio ungetestet.
 
 - [x] 2026-12-22: Runner: Endton für Übung und Rest; Rest mit 30-/10-Sekunden-Ansagen. Nächste Übung mit Dauer und begin in, Countdown im festen 5-Sekunden-Wechsel, kein Startton und kein sichtbarer Wechsel-Countdown. Tonhöhe normalisiert. Simulierter Audio-Ablauf, 13 Embed-Tests, Exercise-Details-Tests und Build erfolgreich; echte Handy-Stimme noch ungetestet.
+
+- [x] 2026-12-22: Workout-Gesamtdauer zählt nur Übungen und reguläre Rest-Blöcke; 5-Sekunden-Wechsel entfallen auch in Favoriten, Wochenübersicht und HIIT-Dauer. Seitenwechsel sagt Change directions in vor dem Countdown. Tests und Build erfolgreich.
