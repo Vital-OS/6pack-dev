@@ -42,7 +42,7 @@
     "recharts": "^3.11.3"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.6.3",
+    "@capacitor/cli": "^9.1.0",
     "@firebase/rules-unit-testing": "6.0.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@vitejs/plugin-react": "6.3.0",
