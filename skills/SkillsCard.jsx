@@ -304,7 +304,7 @@ function WorkoutRunner({ skill, stage, resumeState, onFinish, onExit }) {
                 {view.hold ? `${view.value}s` : `${view.value}×`}
               </div>
               <div className="skills-hint">
-                {view.hold ? 'Mindestziel' : 'Ziel'} {view.target} {view.hold ? 's' : 'Wdh'}{!view.hold && ` · Laufzeit ${formatHoldTime(runner.workMs)}`}
+                {view.hold ? 'Mindestziel' : 'Ziel'} {view.target} {view.hold ? 's' : 'Wdh'}
               </div>
               <p className="skills-hint" style={{ color: view.reached ? 'var(--accent)' : undefined }}>{view.hint}</p>
               <button onClick={() => runner.finishSet()} className="skills-btn">
@@ -315,8 +315,8 @@ function WorkoutRunner({ skill, stage, resumeState, onFinish, onExit }) {
 
           {phase === 'rest' && (
             <>
-              <div className={view.restReached ? 'skills-timer is-met' : 'skills-timer'}>{view.elapsed}s</div>
-              <div className="skills-hint">Pause · empfohlen {view.restTarget}s</div>
+              <div className={view.restReached ? 'skills-timer is-met' : 'skills-timer'}>{view.value}s</div>
+              <div className="skills-hint">Pause · Vorgabe {view.restTarget}s</div>
               {view.slider && (
                 <label className="skills-slider">
                   <span>

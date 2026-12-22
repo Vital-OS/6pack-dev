@@ -1,8 +1,7 @@
 // One framework-independent runner for React, the design variants and Android.
 // Clock ticks update the display; elapsed time comes from a clock anchor.
-// No countdowns anywhere: start and "weiter" are taps, holds and rests count upwards.
+// Holds count up; rest counts down then into overtime. Every set starts/ends by tap.
 const PREP_MS = 0;
-const MAX_UNOBSERVED_MS = 10000;
 const clone = value => JSON.parse(JSON.stringify(value));
 const nonNegative = value => Number.isFinite(value) && value >= 0;
 const validBlocks = blocks => Array.isArray(blocks) && blocks.length > 0 && blocks.every(b =>
@@ -11,7 +10,7 @@ const validBlocks = blocks => Array.isArray(blocks) && blocks.length > 0 && bloc
 const id = () => globalThis.crypto?.randomUUID?.() || `session-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
 export function createRunner({ skill, stage, blocks, resume = null, onUpdate = () => {},
-  onPersist = () => {}, now = () => Date.now(), setInterval: schedule = globalThis.setInterval,
+  onPersist = () => {}, onRestEnd = () => {}, now = () => Date.now(), setInterval: schedule = globalThis.setInterval,
   clearInterval: unschedule = globalThis.clearInterval } = {}) {
   if (!skill?.progressions?.[stage]) throw new Error('Unbekannte Skill-Stufe');
   const stageId = skill.progressions[stage].id;
@@ -26,6 +25,7 @@ export function createRunner({ skill, stage, blocks, resume = null, onUpdate = (
     workMs: 0, paused: false, rpe: null, quality: {}, startedAt: t, endedAt: null,
     activeDurationMs: 0, log: plan.map(() => []), reps: plan[0].reps || 0,
     completionStatus: null, interruption: '', persistenceError: '', revision: 0,
+    restAlarmFired: false, onRestEnd,
   };
   Object.defineProperties(r, {
     p: { get: () => r.blocks[r.bi] }, set: { get: () => r.si + 1 },
@@ -52,7 +52,14 @@ export function createRunner({ skill, stage, blocks, resume = null, onUpdate = (
       if (r.phase === 'rest') r.total = r.left = r.p.restSeconds * 1000;
       else if (r.phase !== 'done') r.phase = 'prep';
     }
-    r.paused = r.phase !== 'done';
+    const anchored = saved.schemaVersion === 2 && Number.isFinite(saved.sampledAt) && saved.sampledAt <= t;
+    r.paused = r.phase !== 'done' && (!anchored || saved.paused !== false);
+    r.restAlarmFired = saved.restAlarmFired === true;
+    if (!r.paused && ['work', 'rest'].includes(r.phase)) {
+      const gap = t - saved.sampledAt;
+      r.workMs += gap; r.activeDurationMs += gap;
+      if (r.phase === 'rest') r.left = Math.max(0, r.total - r.workMs);
+    }
     r.interruption = r.paused ? 'Wiederaufgenommen – Werte prüfen und fortsetzen' : '';
     if (r.phase === 'done') {
       r.left = 0;
@@ -68,7 +75,7 @@ export function createRunner({ skill, stage, blocks, resume = null, onUpdate = (
     total: r.total, left: r.left, workMs: r.workMs, paused: r.paused,
     log: r.log, rpe: r.rpe, quality: r.quality, actualReps: r.reps,
     startedAt: r.startedAt, endedAt: r.endedAt, activeDurationMs: r.activeDurationMs,
-    completionStatus: r.completionStatus,
+    completionStatus: r.completionStatus, sampledAt: lastAt, restAlarmFired: r.restAlarmFired,
   });
   r.persist = () => {
     const revision = ++persistRevision;
@@ -89,6 +96,7 @@ export function createRunner({ skill, stage, blocks, resume = null, onUpdate = (
   const move = (phase, duration) => {
     r.phase = phase; r.total = duration; r.left = duration; r.workMs = 0; lastAt = now();
     if (phase === 'work') r.reps = r.p.reps || 0;
+    if (phase === 'rest') r.restAlarmFired = false;
   };
   const finish = status => {
     r.phase = 'done'; r.left = 0; r.paused = false; r.endedAt = now();
@@ -100,22 +108,28 @@ export function createRunner({ skill, stage, blocks, resume = null, onUpdate = (
     else if (r.bi + 1 < r.blocks.length) { r.bi++; r.si = 0; move('prep', PREP_MS); }
     else finish('completed');
   };
-  // Long unobserved gaps are interruption evidence, never exercise evidence.
+  // Wall-clock deltas survive throttled/hidden tabs. Only an explicit pause stops time.
   function sample() {
     const time = now(), delta = time - lastAt;
     lastAt = time;
     if (r.paused || r.phase === 'done') return false;
-    if (delta < 0 || delta > MAX_UNOBSERVED_MS) {
+    if (delta < 0) {
       r.paused = true;
       r.interruption = 'Training unterbrochen – aktuellen Satz prüfen';
       checkpoint();
       return false;
     }
     r.activeDurationMs += delta;
-    // Work and rest are stopwatches (elapsed time in workMs); `left` only tells how much
-    // of the recommended rest remains and never advances anything by itself.
+    // Work time measures holds. Rest keeps elapsed time for overtime, but never auto-advances.
     if (r.phase === 'work' || r.phase === 'rest') r.workMs += delta;
-    if (r.phase === 'rest') r.left = Math.max(0, r.left - delta);
+    if (r.phase === 'rest') {
+      r.left = Math.max(0, r.total - r.workMs);
+      if (!r.left && !r.restAlarmFired) {
+        r.restAlarmFired = true;
+        try { r.onRestEnd(); } catch { /* Audio must never stop the clock. */ }
+        r.persist();
+      }
+    }
     return true;
   }
   r.tick = () => { if (sample()) notify(); };
@@ -148,7 +162,10 @@ export function createRunner({ skill, stage, blocks, resume = null, onUpdate = (
   };
   r.addRest = (milliseconds = 30000) => {
     if (r.phase !== 'rest' || !Number.isFinite(milliseconds)) return;
-    sample(); r.left = Math.max(0, r.left + milliseconds); r.total = Math.max(0, r.total + milliseconds); checkpoint();
+    sample(); r.total = Math.max(0, r.total + milliseconds);
+    r.left = Math.max(0, r.total - r.workMs);
+    if (r.left > 0) r.restAlarmFired = false;
+    checkpoint();
   };
   r.adj = delta => {
     if (r.phase !== 'work' || r.isHold || !Number.isFinite(delta)) return;

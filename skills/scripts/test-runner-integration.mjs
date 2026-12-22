@@ -26,7 +26,7 @@ const stage = skill.progressions.findIndex(p => p.type === 'hold');
 assert(stage >= 0, 'kein Hold-Skill im Katalog');
 
 function harness(resume = null, persistFails = false) {
-  let t = 1_000_000, tickFn = null;
+  let t = resume?.sampledAt || 1_000_000, tickFn = null;
   const snapshots = [];
   const r = createRunner({
     skill, stage, blocks: buildWorkoutBlocks(skill, stage), resume,
@@ -67,19 +67,20 @@ function harness(resume = null, persistFails = false) {
 }
 
 {
-  // Unterbrechung im Arbeitssatz: keine erfundene Leistung, Neustart nimmt pausiert wieder auf.
+  // Appwechsel zählt weiter; der Athlet beendet den Hold selbst und kann ihn korrigieren.
   const { r, advance, jump, snapshots } = harness();
   r.start(); r.skip(); advance(2000);
-  jump(60_000); // Anruf / Bildschirmsperre
-  r.tick();
-  assert(r.paused && r.interruption, 'lange Lücke pausiert');
-  assert.equal(r.log[0].length, 0, 'unbeobachtete Zeit erzeugt keinen Satz');
-  const saved = JSON.parse(JSON.stringify(snapshots.at(-1)));
+  jump(60_000); r.tick();
+  assert.equal(r.paused, false);
+  assert.equal(r.workMs, 62000);
+  r.finishSet(); assert.equal(r.log[0][0], 62);
+  r.correctSet(0, 0, 12);
+  const saved = r.snapshot();
   r.stop({ persist: false });
   const restored = harness(saved);
-  assert.equal(restored.r.sessionId, r.sessionId, 'gleiche Einheiten-ID nach Neustart');
-  assert(restored.r.paused, 'wiederaufgenommene Einheit startet pausiert');
-  assert.equal(restored.r.log[0].length, 0);
+  assert.equal(restored.r.sessionId, r.sessionId);
+  assert.equal(restored.r.phase, 'rest');
+  assert.equal(restored.r.log[0][0], 12);
 }
 
 {
@@ -91,4 +92,4 @@ function harness(resume = null, persistFails = false) {
   assert.equal(r.phase, 'work');
 }
 
-console.log('Runner integration passed: shared core in 4 surfaces, actual hold time, stopwatch without countdowns, double tap, correction, interruption, resume, save errors');
+console.log('Runner integration passed: shared core in 4 surfaces, actual hold time, hold stopwatch and rest countdown, double tap, correction, interruption, resume, save errors');

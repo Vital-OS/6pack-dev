@@ -1,6 +1,9 @@
-// Visibility is also emitted by the Android WebView. Returning never invents work.
+import { attachRestSignals } from './signals.js';
+
+// Visibility is also emitted by Android WebView. Time keeps running until an explicit pause.
 export function attachRunnerLifecycle(runner, doc = globalThis.document, nav = globalThis.navigator) {
   let lock = null, disposed = false;
+  const detachSignals = attachRestSignals(runner, doc);
   const acquire = async () => {
     if (disposed || doc?.visibilityState === 'hidden' || runner.phase === 'done' || lock || !nav?.wakeLock) return;
     try {
@@ -10,13 +13,13 @@ export function attachRunnerLifecycle(runner, doc = globalThis.document, nav = g
     } catch { /* Screen lock prevention is optional; the runner remains usable. */ }
   };
   const release = () => { const held = lock; lock = null; held?.release().catch(() => {}); };
-  const hidden = () => { runner.suspend('App verlassen – Weiter zum Fortsetzen'); release(); };
+  const hidden = () => release();
   const visibility = () => { if (doc.visibilityState === 'hidden') hidden(); else acquire(); };
   doc?.addEventListener('visibilitychange', visibility);
   doc?.defaultView?.addEventListener('pagehide', hidden);
   acquire();
   return () => {
-    disposed = true; release();
+    disposed = true; detachSignals(); release();
     doc?.removeEventListener('visibilitychange', visibility);
     doc?.defaultView?.removeEventListener('pagehide', hidden);
   };

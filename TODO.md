@@ -140,8 +140,10 @@
 
 - [x] 2026-12-22: Setup enthält aufklappbares Mehr Apps mit Fitness, Core Skills, Fuel, Relax, Journal und Plan. Alle Ziele HTTP 200; Exercise-Details-Tests und Build erfolgreich.
 
-- [ ] Calisthenics / Core Skills (später): Stoppuhr-UX und Zirkelablauf prüfen/verbessern. Quellcode-Prüfung 2026-12-22: Aufwärts zählende Holds/Rest, manuelles Satzende und Slider für Sekunden/Reps während der Pause existieren bereits (15 Engine-Tests und Runner-Integration grün). Reps-Ansicht zeigt groß die Ziel-Reps und nur klein die Laufzeit; aktuell erst alle Sätze einer Übung statt wechselnde Zirkelrunden. Automatischen 6Pack-HIIT-Ablauf getrennt lassen.
+- [ ] Calisthenics / Core Skills (später): Zirkel-Reihenfolge prüfen. Aktuell erst alle Sätze einer Übung statt wechselnde Übungen/Runden. Timer-Anforderungen inzwischen umgesetzt: Holds aufwärts, keine Stoppuhr bei Reps, Satzpausen abwärts und danach +Überzeit; manuelle Satzsteuerung und Ergebnis-Slider bleiben erhalten.
 
 - [x] 2026-12-22: Mehr Apps enthält 27 Haupt-/Mini-Apps inkl. Training und Atlas, nach Themen gruppiert. Bestehende Mini-App-Ziele HTTP 200; Build und Exercise-Details-Tests erfolgreich. Fitness bleibt zusätzlich aufgeführt; Trainings-Umbau anderer Agents unverändert.
 
 - [x] 2026-12-22: 6PP-Header wieder als Skills-Umschalter; gemeinsamer Core-Skills-Einstieg mit Rückschalter zu Core. Host-Routing ohne direkte Hash-Manipulation getestet.
+
+- [x] 2026-12-22: Skills-Runner: Satzpausen zählen Vorgabe herunter, signalisieren einmal bei 0 und zählen danach +Überzeit, ohne automatischen Satzstart. Holds messen bis zum Tap aufwärts; Reps zeigen keine Stoppuhr. Ergebnis-Slider in Satzpause unverändert. Zeitanker über Appwechsel/Reload; nur explizite Pause hält an. Native Hintergrund-Benachrichtigung über vorhandene Bibliothek ohne automatische Berechtigungsdialoge; Browser/TWA kann Hintergrundton nicht garantieren. Skills-Testsuite, 19 Engine-/3 Signaltests, native Alarmtests und 14 Embed-Tests bestanden. Geräte-/Anruf-Test noch offen.
