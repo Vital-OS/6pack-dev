@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-12-22T12:04:32+00:00",
+  "generated_at": "2026-12-22T18:42:41+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-21T12:16:23Z",
+   "pushed_at": "2026-12-22T18:42:14Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -18,17 +18,89 @@
   "branches": {
    "main": "master",
    "has_dev": true,
-   "dev_behind": 48,
+   "dev_behind": 60,
    "dev_ahead": 0,
    "oldest_unpromoted": null,
    "dev_head": "241dfde 2026-11-30T06:48:50Z",
-   "master_head": "84367e0 2026-12-20T22:54:38+01:00"
+   "master_head": "bcd62b2 2026-12-22T19:42:11+01:00"
   },
   "work": {
    "branch": "master",
-   "sha": "84367e0a1a162a7aa944be37375c02a008e58f15"
+   "sha": "bcd62b211f55bffc279c316642e9c71d92a7057e"
   },
   "commits": [
+   {
+    "sha": "bcd62b2",
+    "date": "2026-12-22T19:42:11+01:00",
+    "author": "nimmsel23",
+    "subject": "Merge pull request #91 from Vital-OS/codex/runner-skills-timing"
+   },
+   {
+    "sha": "fec37c6",
+    "date": "2026-12-22T16:33:36+01:00",
+    "author": "nimmsel23",
+    "subject": "fix(skills): Satzpause mit Countdown, Endsignal und Überzeit anzeigen"
+   },
+   {
+    "sha": "37056ce",
+    "date": "2026-12-22T16:19:18+01:00",
+    "author": "nimmsel23",
+    "subject": "fix(navigation): Core und Skills wieder über den 6PP-Header wechseln"
+   },
+   {
+    "sha": "bce8017",
+    "date": "2026-12-22T16:16:38+01:00",
+    "author": "nimmsel23",
+    "subject": "feat(setup): Training, Atlas und weitere VitalOS-Mini-Apps aufführen"
+   },
+   {
+    "sha": "2f9955a",
+    "date": "2026-12-22T16:13:25+01:00",
+    "author": "nimmsel23",
+    "subject": "docs: Manuellen Calisthenics-Runner als Folgeaufgabe festhalten"
+   },
+   {
+    "sha": "4475b03",
+    "date": "2026-12-22T16:12:02+01:00",
+    "author": "nimmsel23",
+    "subject": "feat(setup): Weitere VitalOS-Apps unter Mehr Apps verlinken"
+   },
+   {
+    "sha": "11267ba",
+    "date": "2026-12-22T16:09:56+01:00",
+    "author": "nimmsel23",
+    "subject": "fix(workout): Wechselzeiten aus Gesamtdauer entfernen und Seitenwechsel ansagen"
+   },
+   {
+    "sha": "6106700",
+    "date": "2026-12-22T16:07:44+01:00",
+    "author": "nimmsel23",
+    "subject": "fix(runner): Ansagen und Endtöne im festen Übungswechsel abstimmen"
+   },
+   {
+    "sha": "0fcbe26",
+    "date": "2026-12-22T15:55:31+01:00",
+    "author": "nimmsel23",
+    "subject": "feat(runner): Pausieren mit deutscher Motivationsansage ermöglichen"
+   },
+   {
+    "sha": "5eed218",
+    "date": "2026-12-22T15:47:03+01:00",
+    "author": "nimmsel23",
+    "subject": "fix(runner): Ruhepause direkt starten und Sprachwechsel absichern"
+   },
+   {
+    "sha": "9e7c598",
+    "date": "2026-12-22T15:43:37+01:00",
+    "author": "nimmsel23",
+    "subject": "fix(runner): Nächstes Übungsvideo schon in der 5-Sekunden-Pause anzeigen"
+   },
+   {
+    "sha": "fdefd11",
+    "date": "2026-12-22T13:41:05+01:00",
+    "author": "nimmsel23",
+    "subject": "chore: Lokale Browser-Testartefakte vom Repository ausschließen"
+   },
    {
     "sha": "84367e0",
     "date": "2026-12-20T22:54:38+01:00",
@@ -76,78 +148,6 @@
     "date": "2026-12-20T18:58:48+01:00",
     "author": "nimmsel23",
     "subject": "chore(6pack): veraltete CLAUDE.md entfernt"
-   },
-   {
-    "sha": "a3a000e",
-    "date": "2026-12-20T18:58:27+01:00",
-    "author": "nimmsel23",
-    "subject": "feat(6pack): Update-Dialog entfernt, stille SW-Prüfung, alle Katalog-Videos vorladen"
-   },
-   {
-    "sha": "eaea4b2",
-    "date": "2026-12-17T11:29:09+01:00",
-    "author": "nimmsel23",
-    "subject": "Track video-control master HEAD in .gitmodules"
-   },
-   {
-    "sha": "7af3296",
-    "date": "2026-12-17T11:01:37+01:00",
-    "author": "nimmsel23",
-    "subject": "Replace video-control directory with Vital-OS/video-control submodule"
-   },
-   {
-    "sha": "866ca21",
-    "date": "2026-12-15T07:59:09Z",
-    "author": "nimmsel23",
-    "subject": "fix(ci): Dependabot-Startlauf zählt nicht als grüner Check (#84)"
-   },
-   {
-    "sha": "675ab15",
-    "date": "2026-12-15T07:58:29Z",
-    "author": "vitalos-org-bot[bot]",
-    "subject": "fix(ci): Dependabot-Startlauf zählt nicht als grüner Check (#83)"
-   },
-   {
-    "sha": "4b54bdc",
-    "date": "2026-12-15T07:55:08Z",
-    "author": "nimmsel23",
-    "subject": "fix(ci): Dependabot-PRs starten den Org-Bot ohne Abbruch (#82)"
-   },
-   {
-    "sha": "b8077bf",
-    "date": "2026-12-13T17:01:30+01:00",
-    "author": "nimmsel23",
-    "subject": "docs: write user-facing commit titles for the VOS changelog"
-   },
-   {
-    "sha": "2ffc804",
-    "date": "2026-12-13T16:43:34+01:00",
-    "author": "nimmsel23",
-    "subject": "Restore the newer Video-Control views and server trimming"
-   },
-   {
-    "sha": "0ccb78f",
-    "date": "2026-12-13T09:06:34+01:00",
-    "author": "nimmsel23",
-    "subject": "Preserve Plan training behavior in standalone 6Pack"
-   },
-   {
-    "sha": "e513a0e",
-    "date": "2026-12-12T00:26:50+01:00",
-    "author": "nimmsel23",
-    "subject": "fix(app): API-Poll nur noch bei Fokus/Tab-Wechsel + 60s-Fallback statt alle 15s"
-   },
-   {
-    "sha": "29290b3",
-    "date": "2026-12-12T00:16:05+01:00",
-    "author": "nimmsel23",
-    "subject": "feat(app): exerciseVideos auf localhost über coach-api (/videos/api/exercise-videos) statt Direkt-Firestore"
-   },
-   {
-    "sha": "b8a2cc6",
-    "date": "2026-12-12T00:05:15+01:00",
-    "author": "nimmsel23",
-    "subject": "feat(video-control): localhost liefert Videos über coach-api-Cache (/videos/api/cache)"
    }
   ],
   "activity": [
@@ -233,29 +233,89 @@
    },
    {
     "day": "2026-12-22",
-    "n": 0
+    "n": 12
    }
   ],
   "workflows": [
+   {
+    "name": "Check (6Pack)",
+    "branch": "master",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": null,
+    "created_at": "2026-12-22T18:42:16Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/51139272838",
+    "sha": "bcd62b2"
+   },
+   {
+    "name": "6Pack deploy (preview + standalone)",
+    "branch": "master",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": null,
+    "created_at": "2026-12-22T18:42:16Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/51139272610",
+    "sha": "bcd62b2"
+   },
    {
     "name": "CI-Heilung (rote Läufe wiederholen)",
     "branch": "master",
     "event": "schedule",
     "status": "completed",
     "conclusion": "success",
-    "created_at": "2026-12-22T07:55:22Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/51004991265",
+    "created_at": "2026-12-22T15:48:23Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/51100569868",
     "sha": "84367e0"
    },
    {
     "name": "Org-Bot (PR anlegen & mergen)",
     "branch": "master",
-    "event": "schedule",
+    "event": "workflow_run",
     "status": "completed",
     "conclusion": "success",
-    "created_at": "2026-12-22T07:02:47Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50996122051",
+    "created_at": "2026-12-22T15:45:51Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/51099989331",
     "sha": "84367e0"
+   },
+   {
+    "name": "6Pack deploy (preview + standalone)",
+    "branch": "codex/runner-skills-timing",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-22T15:45:15Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/51099851367",
+    "sha": "fec37c6"
+   },
+   {
+    "name": "Org-Bot (Dependabot-PR)",
+    "branch": "codex/runner-skills-timing",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "skipped",
+    "created_at": "2026-12-22T15:45:15Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/51099851200",
+    "sha": "fec37c6"
+   },
+   {
+    "name": "Check (6Pack)",
+    "branch": "codex/runner-skills-timing",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-22T15:45:15Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/51099851137",
+    "sha": "fec37c6"
+   },
+   {
+    "name": "Org-Bot (PR anlegen & mergen)",
+    "branch": "codex/runner-skills-timing",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-22T15:45:03Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/51099802493",
+    "sha": "fec37c6"
    },
    {
     "name": "Check (6Pack)",
@@ -346,26 +406,6 @@
     "created_at": "2026-12-21T06:40:10Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50744771438",
     "sha": "3a6b1ea"
-   },
-   {
-    "name": "6Pack deploy (preview + standalone)",
-    "branch": "master",
-    "event": "push",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-20T21:54:44Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50685062916",
-    "sha": "84367e0"
-   },
-   {
-    "name": "Check (6Pack)",
-    "branch": "master",
-    "event": "push",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-20T21:54:44Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50685062859",
-    "sha": "84367e0"
    },
    {
     "name": "6Pack deploy (preview + standalone)",
