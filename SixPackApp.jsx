@@ -298,7 +298,7 @@ function syncProgramToDate(program, today = localDate()) {
   return p;
 }
 
-function HomeScreen({ program, onOpenToday, onNav, eatInApp, hasSettings = true }) {
+function HomeScreen({ program, onOpenToday, onNav, onOpenSkills, eatInApp, hasSettings = true }) {
   const today = localDate();
   // Heute schon trainiert → für den Rest des Tages Rest anzeigen.
   const trainedToday = program.lastCompletedOn === today;
@@ -320,7 +320,12 @@ function HomeScreen({ program, onOpenToday, onNav, eatInApp, hasSettings = true 
     <div className="flex h-full min-h-0 w-full flex-1 flex-col" style={{ width: '100%', maxWidth: 'none' }}>
       <div className="flex min-h-0 flex-1 basis-0 flex-col">
       <div className="px-5 py-4 flex items-center justify-between shrink-0" style={{ background: '#111' }}>
-        <div className="text-xs font-black tracking-[0.3em]" style={{ color: '#e2001a' }}>6PP</div>
+        {onOpenSkills ? (
+          <button type="button" onClick={onOpenSkills} aria-label="Zu Skills wechseln"
+            className="min-h-11 flex items-center gap-2 text-xs font-black" style={{ color: '#e2001a' }}>
+            <span className="tracking-[0.3em]">6PP</span><span aria-hidden="true">⇄</span><span>Skills</span>
+          </button>
+        ) : <div className="text-xs font-black tracking-[0.3em]" style={{ color: '#e2001a' }}>6PP</div>}
         <div className="flex items-center gap-3">
           <div className="text-[11px] font-bold" style={{ color: 'var(--dim)' }}>
             {trainedToday
@@ -2450,7 +2455,7 @@ export default function SixPackPromiseCard({ onSubNav, coachingNotes = [], uid, 
 
   return (
     <section className="flex w-full flex-col overflow-x-hidden overflow-y-auto" style={SCREEN_FRAME}>
-        {screen === 'home' && <HomeScreen program={program} onOpenToday={() => openDay(program.currentDay)} onNav={handleNav} eatInApp={embedded || !onSubNav} hasSettings={hasSettings} />}
+        {screen === 'home' && <HomeScreen program={program} onOpenToday={() => openDay(program.currentDay)} onNav={handleNav} onOpenSkills={onRouteChange || onSubNav ? () => openSkill() : undefined} eatInApp={embedded || !onSubNav} hasSettings={hasSettings} />}
         {screen === 'settings' && <SettingsScreen videoSources={catalogVideoSources} uid={uid} reminder={reminder} onChange={changeReminder} onBack={goHome} enablePush={registerPush} pushState={pushState} localReminders={localReminders} setupContent={setupContent} reminderAvailable={reminderAvailable} />}
 
         {screen === 'track' && <TrackScreen program={program} week={trackWeek} onWeekChange={week => goTrack(week)} onBack={goHome} onOpenDay={openTrackDay} />}

@@ -615,3 +615,16 @@ test('runner keeps five seconds, compresses countdown and beeps at exercise and 
     runnerNow = undefined;
   }
 });
+
+
+test('6PP header switches to Skills through the host without changing the document or hash', () => {
+  resetHarness();
+  const routes = [];
+  const home = homeTree(renderEmbed({ uid: 'user-1', route: '', onRouteChange: route => routes.push(route) }));
+  const toggle = nodes(home, node => node.type === 'button' && node.props['aria-label'] === 'Zu Skills wechseln')[0];
+  assert(toggle, '6PP is a mode switch again');
+  toggle.props.onClick();
+  assert.deepEqual(routes, ['skills']);
+  assert.equal(location.hash, '#sixpack');
+  assert.deepEqual(mutations, []);
+});
