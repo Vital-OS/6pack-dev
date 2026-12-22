@@ -43,6 +43,11 @@ export default function CoreSkills({ uid: hostUid, route: controlledRoute, onRou
   const sixpack = settings || route === 'sixpack' || route.startsWith('sixpack/');
   return <main data-theme="skills" className="core-skills min-h-dvh">
     {onClose && <button type="button" onClick={onClose} className="m-3 rounded-xl px-4 py-2" aria-label="Zurück zu Fitness">Zurück zu Fitness</button>}
+    {!sixpack && <header className="core-skills-header px-5 py-3">
+      <button type="button" onClick={() => navigate('sixpack')} aria-label="Zu Core wechseln" className="skills-switch-btn min-h-11">
+        Skills <span aria-hidden="true">⇄</span> Core
+      </button>
+    </header>}
     {sixpack ? <div className="core-skills-sixpack core-skills-content">
       <SixPackEmbed key={uid} uid={uid} route={settings ? 'settings' : route.replace(/^sixpack\/?/, '')}
         onRouteChange={next => navigate(next.startsWith('skills') ? next.replace(/^skills\/?/, '') : next === 'settings' ? 'settings' : `sixpack/${next}`)}

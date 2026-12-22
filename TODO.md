@@ -125,3 +125,25 @@
 
 - [x] 2026-11-27: Scrollen am Desktop: App-Rahmen lässt vertikalen Overflow zu.
 - [ ] 2026-12-11: **Baustelle Calisthenics-Skills:** `kb/calisthenics/` (14 Skills) — Muskel-Zuordnung unvollständig/unklar (nur 9 Muskel-IDs in kb/muscles definiert, davon 3 erst ergänzt), Skill-Progressionen (wann welcher Skill als nächstes) noch nicht modelliert. Siehe `kb/calisthenics/*.yml` + `build-data.mjs` (14 Skills).
+
+- [x] 2026-12-22: Root-Backups und lokale Browser-Testartefakte verlustfrei archiviert; Browser-Artefakte ignoriert.
+
+- [x] 2026-12-22: Runner zeigt während des 5-Sekunden-Wechsels bereits das nächste Übungsvideo mit bestehendem Cache und Clip-Loop. Exercise-Details-Tests und Standalone-Build erfolgreich; Geräteprüfung offen.
+
+- [x] 2026-12-22: Rest startet ohne vorgeschaltete 5 Sekunden. Verspätete Sprach-Callbacks dürfen keinen anderen Wechsel zurücksetzen. Runner-Ablauftest aktualisiert; Tests und Build erfolgreich. Sprachablauf auf Gerät noch prüfen.
+
+- [x] 2026-12-22: Runner mit Pausieren/Fortsetzen und deutscher Testansage beim manuellen Pausieren; Fortsetzen bricht die Ansage ab. Tests und Build erfolgreich; Handy-Audio ungetestet.
+
+- [x] 2026-12-22: Runner: Endton für Übung und Rest; Rest mit 30-/10-Sekunden-Ansagen. Nächste Übung mit Dauer und begin in, Countdown im festen 5-Sekunden-Wechsel, kein Startton und kein sichtbarer Wechsel-Countdown. Tonhöhe normalisiert. Simulierter Audio-Ablauf, 13 Embed-Tests, Exercise-Details-Tests und Build erfolgreich; echte Handy-Stimme noch ungetestet.
+
+- [x] 2026-12-22: Workout-Gesamtdauer zählt nur Übungen und reguläre Rest-Blöcke; 5-Sekunden-Wechsel entfallen auch in Favoriten, Wochenübersicht und HIIT-Dauer. Seitenwechsel sagt Change directions in vor dem Countdown. Tests und Build erfolgreich.
+
+- [x] 2026-12-22: Setup enthält aufklappbares Mehr Apps mit Fitness, Core Skills, Fuel, Relax, Journal und Plan. Alle Ziele HTTP 200; Exercise-Details-Tests und Build erfolgreich.
+
+- [ ] Calisthenics / Core Skills (später): Zirkel-Reihenfolge prüfen. Aktuell erst alle Sätze einer Übung statt wechselnde Übungen/Runden. Timer-Anforderungen inzwischen umgesetzt: Holds aufwärts, keine Stoppuhr bei Reps, Satzpausen abwärts und danach +Überzeit; manuelle Satzsteuerung und Ergebnis-Slider bleiben erhalten.
+
+- [x] 2026-12-22: Mehr Apps enthält 27 Haupt-/Mini-Apps inkl. Training und Atlas, nach Themen gruppiert. Bestehende Mini-App-Ziele HTTP 200; Build und Exercise-Details-Tests erfolgreich. Fitness bleibt zusätzlich aufgeführt; Trainings-Umbau anderer Agents unverändert.
+
+- [x] 2026-12-22: 6PP-Header wieder als Skills-Umschalter; gemeinsamer Core-Skills-Einstieg mit Rückschalter zu Core. Host-Routing ohne direkte Hash-Manipulation getestet.
+
+- [x] 2026-12-22: Skills-Runner: Satzpausen zählen Vorgabe herunter, signalisieren einmal bei 0 und zählen danach +Überzeit, ohne automatischen Satzstart. Holds messen bis zum Tap aufwärts; Reps zeigen keine Stoppuhr. Ergebnis-Slider in Satzpause unverändert. Zeitanker über Appwechsel/Reload; nur explizite Pause hält an. Native Hintergrund-Benachrichtigung über vorhandene Bibliothek ohne automatische Berechtigungsdialoge; Browser/TWA kann Hintergrundton nicht garantieren. Skills-Testsuite, 19 Engine-/3 Signaltests, native Alarmtests und 14 Embed-Tests bestanden. Geräte-/Anruf-Test noch offen.

@@ -42,7 +42,8 @@ for (const file of ['a-iron-room.js','b-gravity-map.js','c-riso-climb.js']) {
   const nav=await compile(root+'/navigation.js',{},globals);
   const blocks=await compile(root+'/runner/blocks.js',{},globals);
   const engine=await compile(root+'/runner/engine.js',{},globals);
-  const lifecycle=await compile(root+'/runner/lifecycle.js',{},globals);
+  const signals=await compile(root+'/runner/signals.js',{'../../nativeReminders.js':{syncNativeRestAlarm:async()=>false}},globals);
+  const lifecycle=await compile(root+'/runner/lifecycle.js',{'./signals.js':signals},globals);
   const expModule=await compile(root+'/data/exp.js',{},globals);
   const viewModule=await compile(root+'/runner/view.js',{'../data/exp.js':expModule},globals);
   const runnerDeps = {'./runner/engine.js':engine,'./runner/blocks.js':blocks,'./runner/lifecycle.js':lifecycle,'./runner/view.js':viewModule};

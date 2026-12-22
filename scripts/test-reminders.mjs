@@ -58,8 +58,11 @@ const esbuild = await import('esbuild');
 const { code } = await esbuild.transform(await readFile(new URL('../nativeReminders.js', import.meta.url), 'utf8'), { format: 'cjs' });
 const calls = [];
 let permission = 'granted';
+let nativePlatform = 'ios', exactPermission = 'denied';
 const plugin = {
   requestPermissions: async () => ({ display: permission }),
+  createChannel: async () => {},
+  checkExactNotificationSetting: async () => ({ exact_alarm: exactPermission }),
   checkPermissions: async () => ({ display: permission }),
   getPending: async () => ({ notifications: [{ id: 620000 }, { id: 123 }] }),
   cancel: async options => { calls.push(['cancel', options]); },
@@ -69,7 +72,7 @@ const nativeModule = { exports: {} };
 vm.runInNewContext(code, {
   module: nativeModule, exports: nativeModule.exports, JSON,
   require: name => ({
-    '@capacitor/core': { Capacitor: { isNativePlatform: () => true, getPlatform: () => 'ios' } },
+    '@capacitor/core': { Capacitor: { isNativePlatform: () => true, getPlatform: () => nativePlatform } },
     '@capacitor/local-notifications': { LocalNotifications: plugin },
     '@capacitor/app': { App: {} },
     './localReminderPlan.js': { localReminderPlan, isLocalReminder },
@@ -108,3 +111,27 @@ await assert.rejects(waitForActiveWorker(registration), /aktiviert/);
 assert.equal(listeners.size, 0);
 await assert.rejects(waitForActiveWorker({}), /nicht verfügbar/);
 console.log('Push registration: waits for worker activation and reports failed installation.');
+
+
+// A rest alarm must never cancel the daily reminder IDs.
+permission = 'granted'; calls.length = 0;
+const restDeadline = Date.now() + 180000;
+assert.equal(await nativeModule.exports.syncNativeRestAlarm(restDeadline), true);
+assert.equal(calls[0][0], 'cancel');
+assert.equal(calls[0][1].notifications[0].id, 1877761);
+assert.equal(calls[1][0], 'schedule');
+assert.equal(calls[1][1].notifications[0].schedule.at.getTime(), restDeadline);
+permission = 'denied'; calls.length = 0;
+assert.equal(await nativeModule.exports.syncNativeRestAlarm(restDeadline), false);
+assert.equal(calls.length, 1, 'cancel only; no schedule without notification permission');
+await nativeModule.exports.syncNativeRestAlarm();
+assert.equal(calls.at(-1)[0], 'cancel');
+console.log('Native rest alarm: deadline, isolated ID, permission fallback and cancellation passed.');
+
+permission = 'granted'; nativePlatform = 'android'; calls.length = 0;
+await nativeModule.exports.syncNativeRestAlarm(restDeadline);
+assert.equal(calls.find(([kind]) => kind === 'schedule')[1].notifications[0].isExactNotification, false,
+  'background scheduling never opens Android alarm settings without permission');
+exactPermission = 'granted'; calls.length = 0;
+await nativeModule.exports.syncNativeRestAlarm(restDeadline);
+assert.equal(calls.find(([kind]) => kind === 'schedule')[1].notifications[0].isExactNotification, true);

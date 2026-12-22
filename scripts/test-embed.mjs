@@ -207,12 +207,14 @@ function moduleStub(named = {}) {
     },
   });
 }
-async function compile(file, requireExtra = {}) {
+let runnerNow;
+async function compile(file, requireExtra = {}, extra = '') {
   const source = await readFile(new URL(`../${file}`, import.meta.url), 'utf8');
-  const { code } = await esbuild.transform(source, { loader: 'jsx', define: { 'import.meta.env.BASE_URL': '"/"' }, format: 'cjs', jsxFactory: 'h', jsxFragment: 'Fragment' });
+  const { code } = await esbuild.transform(source + extra, { loader: 'jsx', define: { 'import.meta.env.BASE_URL': '"/"' }, format: 'cjs', jsxFactory: 'h', jsxFragment: 'Fragment' });
   const module = { exports: {} };
   const sandbox = {
-    module, exports: module.exports, h, Fragment: 'fragment', window, document, history, location, URL, URLSearchParams, console, Notification: { permission: 'default' },
+    module, exports: module.exports, h, Fragment: 'fragment', window, document, history, location, URL, URLSearchParams, console, navigator: {}, Date: class extends Date { static now() { return runnerNow ?? Date.now(); } },
+    SpeechSynthesisUtterance: class { constructor(text) { this.text = text; } }, Notification: { permission: 'default' },
     require: name => requireExtra[name] || (name === 'react' ? React : name === 'react-dom' ? { createPortal } : name === './sixpackData.js' ? data : name === './exerciseMedia.js' ? exerciseMedia : name === './exerciseVideo.js' ? exerciseVideo : name === './programSync.js' ? programSync : name === './reminder.js' ? reminder : name === './workoutEquipment.js' ? workoutEquipment : name === './push.js' ? pushModule : name === './videoCache.js' ? { cacheVideos: () => Promise.resolve(), getCachedVideoBlobUrl: async () => null, isCacheableVideo: () => false } : moduleStub()),
   };
   vm.runInNewContext(code, sandbox);
@@ -529,4 +531,100 @@ test('push.js uses the caller Firebase app and does not initialize one', async (
 
 test.afterEach(() => {
   resetHarness();
+});
+
+
+test('runner keeps five seconds, compresses countdown and beeps at exercise and rest ends', async () => {
+  resetHarness();
+  const previous = { setTimeout: window.setTimeout, clearTimeout: window.clearTimeout,
+    setInterval: window.setInterval, clearInterval: window.clearInterval };
+  const timers = new Map();
+  const spoken = [];
+  const beeps = [];
+  let tick;
+  let timerId = 0;
+  runnerNow = 0;
+  window.setTimeout = (fn, delay) => { const id = ++timerId; timers.set(id, { fn, at: runnerNow + delay }); return id; };
+  window.clearTimeout = id => timers.delete(id);
+  window.setInterval = fn => { tick = fn; return 1; };
+  window.clearInterval = () => {};
+  window.speechSynthesis = { getVoices: () => [], cancel() {}, speak: utterance => spoken.push(utterance) };
+  const parameter = { setValueAtTime() {}, linearRampToValueAtTime() {} };
+  window.AudioContext = class {
+    state = 'running'; currentTime = 0; destination = {};
+    resume() { return Promise.resolve(); }
+    createGain() { return { gain: parameter, connect() {} }; }
+    createOscillator() { return { frequency: { value: 0 }, connect(target) { return target; },
+      start() { beeps.push(runnerNow); }, stop() {} }; }
+  };
+  const workout = { items: [
+    { type: 'exercise', name: 'Crunches', seconds: 1 },
+    { type: 'exercise', name: 'Plank', seconds: 2, videoUrl: '/next.mp4' },
+  ] };
+  const props = { workout, contained: true, onFinish() {}, onBack() {} };
+  try {
+    const runner = await compile('SixPackApp.jsx', {}, '\nexport { RunnerScreen, primeAudio };');
+    runner.primeAudio();
+    const view = () => { cursor = refCursor = effectCursor = 0; return runner.RunnerScreen(props); };
+    view(); flushEffects();
+    states[0] = { ...states[0], running: true };
+    view(); flushEffects();
+    assert.deepEqual(beeps, [], 'no tone when an exercise starts');
+    runnerNow = 1000; tick();
+    const transition = view(); flushEffects();
+    assert.deepEqual(beeps, [1000], 'end tone at the final exercise second');
+    assert.doesNotMatch(textOf(transition), /00:05/, 'no visible changeover countdown');
+    assert(nodes(transition, node => node.type === 'video' && node.props.src === '/next.mp4').length, 'next exercise video is visible');
+    const announcement = spoken.at(-1);
+    assert.equal(announcement.text, 'Plank for 2 seconds, begin in');
+    assert.equal(announcement.pitch, 1);
+    runnerNow = 2500; announcement.onend();
+    const numbers = [...timers.values()].sort((a, b) => a.at - b.at);
+    assert.equal(numbers.length, 4);
+    assert.deepEqual(numbers.map(timer => timer.at), [2500, 3375, 4250, 5125]);
+    for (const timer of numbers) { runnerNow = timer.at; timer.fn(); }
+    assert.deepEqual(spoken.slice(-4).map(utterance => utterance.text), ['5', '4', '3', '2']);
+    for (let second = 2; second <= 6; second += 1) { runnerNow = second * 1000; tick(); view(); flushEffects(); }
+    assert.equal(states[0].itemIndex, 1);
+    assert.equal(states[0].remaining, 2, 'next exercise starts five seconds after the end tone');
+    assert.equal(spoken.at(-1).text, '1');
+    assert.deepEqual(beeps, [1000], 'no extra start tone');
+    for (let second = 7; second <= 8; second += 1) { runnerNow = second * 1000; tick(); view(); flushEffects(); }
+    assert.deepEqual(beeps, [1000, 8000], 'last exercise also has an end tone');
+
+    resetHarness(); timers.clear(); spoken.length = 0; beeps.length = 0; runnerNow = 0;
+    props.workout = { items: [workout.items[0], { type: 'rest', name: 'Rest', seconds: 45 }, workout.items[1]] };
+    view(); flushEffects();
+    states[0] = { ...states[0], running: true }; view(); flushEffects();
+    runnerNow = 1000; tick(); view(); flushEffects();
+    assert.equal(states[0].transition, false, 'rest starts directly');
+    assert.equal(spoken.at(-1).text, '45 seconds rest');
+    assert.deepEqual(beeps, [1000]);
+    for (let second = 2; second <= 46; second += 1) { runnerNow = second * 1000; tick(); view(); flushEffects(); }
+    assert.deepEqual(spoken.slice(-4).map(utterance => utterance.text),
+      ['45 seconds rest', '30 seconds left', '10 seconds left', 'Plank for 2 seconds, begin in']);
+    assert.deepEqual(beeps, [1000, 46000], 'rest also ends with a tone before the next exercise announcement');
+    assert.equal(states[0].transition, true);
+    assert.equal(states[0].remaining, 5);
+
+  } finally {
+    resetHarness();
+    Object.assign(window, previous);
+    delete window.speechSynthesis;
+    delete window.AudioContext;
+    runnerNow = undefined;
+  }
+});
+
+
+test('6PP header switches to Skills through the host without changing the document or hash', () => {
+  resetHarness();
+  const routes = [];
+  const home = homeTree(renderEmbed({ uid: 'user-1', route: '', onRouteChange: route => routes.push(route) }));
+  const toggle = nodes(home, node => node.type === 'button' && node.props['aria-label'] === 'Zu Skills wechseln')[0];
+  assert(toggle, '6PP is a mode switch again');
+  toggle.props.onClick();
+  assert.deepEqual(routes, ['skills']);
+  assert.equal(location.hash, '#sixpack');
+  assert.deepEqual(mutations, []);
 });

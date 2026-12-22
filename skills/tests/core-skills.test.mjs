@@ -36,8 +36,11 @@ test('Core Skills keeps all 6Pack callbacks and isolates account controls to Set
     await act(async () => root.render(React.createElement(module.exports.default)));
     assert.equal(document.querySelectorAll('[data-account]').length, 0);
     assert(document.querySelector('[data-skills]'));
-    assert.equal(document.querySelector('.core-skills-header'), null);
+    assert(document.querySelector('.core-skills-header'));
+    assert(document.querySelector('[aria-label="Zu Core wechseln"]'));
     async function go(hash) { await act(async () => { location.hash = hash; window.dispatchEvent(new window.HashChangeEvent('hashchange')); }); }
+    await act(async () => document.querySelector('[aria-label="Zu Core wechseln"]').click());
+    assert.equal(location.hash, '#sixpack');
     await go('#sixpack/track');
     assert.equal(document.querySelector('[data-sixpack]').dataset.sixpack, 'track');
     assert.equal(sixpackProps.uid, 'test-user');
@@ -66,6 +69,13 @@ test('Core Skills keeps all 6Pack callbacks and isolates account controls to Set
     assert.equal(skillsProps.uid, 'fitness-user');
     assert.equal(skillsProps.onWorkoutComplete, complete);
     await skillsProps.onWorkoutComplete({ runId: 'skills-host' });
+    const hostRoutes = [];
+    await act(async () => root.render(React.createElement(module.exports.default, { ...host, route: 'front-lever', onRouteChange: route => hostRoutes.push(route) })));
+    const beforeHash = location.hash;
+    await act(async () => document.querySelector('[aria-label="Zu Core wechseln"]').click());
+    assert.deepEqual(hostRoutes, ['sixpack']);
+    assert.equal(location.hash, beforeHash, 'controlled mode switch leaves the host hash alone');
+
     assert.deepEqual(workouts.map(w => w.runId), ['sixpack-host', 'skills-host']);
     await act(async () => document.querySelector('[aria-label="Zurück zu Fitness"]').click());
     assert.equal(closed, 1);

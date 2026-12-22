@@ -39,3 +39,6 @@ dist-video-control/
 
 # Eigenes Repo (Vital-OS/video-control), nicht Teil von 6pack
 /video-control/
+
+# Local browser test artifacts
+/.playwright-mcp/

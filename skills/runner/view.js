@@ -17,10 +17,13 @@ export function runnerView(r, baseExp = 0) {
   const working = r.phase === 'work';
   const elapsed = Math.floor(r.workMs / 1000);
   const lastSet = r.si + 1 >= block.sets && r.bi + 1 >= r.blocks.length;
-  // Nothing counts down: holds and rests count up, reps are set with the slider afterwards.
+  const restRemaining = Math.ceil(r.left / 1000);
+  const restOvertime = Math.max(0, Math.floor((r.workMs - r.total) / 1000));
+  const restValue = restRemaining > 0 ? restRemaining : restOvertime > 0 ? `+${restOvertime}` : 0;
+  // Holds count up; rest counts down and then shows overtime. Reps are entered afterwards.
   const value = r.phase === 'done' ? null
     : working ? (hold ? elapsed : r.reps)
-    : r.phase === 'rest' ? elapsed : 0;
+    : r.phase === 'rest' ? restValue : 0;
   const reached = working && value >= target;
   const logged = r.log[r.bi]?.[r.si];
   // EXP always belongs to the primary exercise (block 0), the stage being unlocked.
@@ -31,9 +34,9 @@ export function runnerView(r, baseExp = 0) {
     persistenceError: r.persistenceError, role: block.role, name: block.name,
     blockLabel: `Übung ${r.bi + 1}/${r.blocks.length}`, setLabel: `Satz ${r.si + 1}/${block.sets}`,
     hold, unit, unitLong, target, value,
-    // holds count up (stopwatch); prep and rest count down; reps are entered by the athlete
-    counting: working ? (hold ? 'up' : 'manual') : r.phase === 'rest' ? 'up' : 'none',
-    elapsed, restTarget: block.restSeconds, restReached: r.phase === 'rest' && elapsed >= block.restSeconds, lastSet,
+    // Reps have no stopwatch. Rest changes from countdown to overtime at its target.
+    counting: working ? (hold ? 'up' : 'manual') : r.phase === 'rest' ? (restRemaining > 0 ? 'down' : 'up') : 'none',
+    elapsed, restTarget: r.total / 1000, restRemaining, restOvertime, restReached: r.phase === 'rest' && r.left <= 0, lastSet,
     sideHint: block.sidePolicy === 'both' ? 'Einseitig: beide Seiten gleich oft – die schwächere Seite eintragen' : '',
     reached, over: reached ? value - target : 0,
     progress: target ? Math.min(1, (working ? value : 0) / target) : 0,
@@ -41,7 +44,7 @@ export function runnerView(r, baseExp = 0) {
       ? (hold
         ? (reached ? `Ziel erreicht${value > target ? ` · +${value - target} s extra` : ''} – alles darüber zählt extra` : `Mindestziel ${target} s – weiter, bis du nicht mehr kannst`)
         : `Ziel ${target} Wdh – danach im Slider die echte Anzahl einstellen`)
-      : r.phase === 'rest' ? `Pause ${elapsed} s · empfohlen ${block.restSeconds} s – Leistung anpassen, dann weiter`
+      : r.phase === 'rest' ? `Pause ${restValue} s · Vorgabe ${r.total / 1000} s – Leistung anpassen, dann weiter`
       : r.phase === 'prep' ? 'Position einnehmen, dann starten' : '',
     primaryButton: working ? (hold ? 'Halten beenden' : 'Satz fertig') : r.phase === 'rest' ? (lastSet ? 'Fertig' : 'Weiter') : 'Start',
     // The last result stays editable while resting; moving on freezes it.

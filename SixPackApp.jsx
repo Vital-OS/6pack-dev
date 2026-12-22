@@ -298,7 +298,7 @@ function syncProgramToDate(program, today = localDate()) {
   return p;
 }
 
-function HomeScreen({ program, onOpenToday, onNav, eatInApp, hasSettings = true }) {
+function HomeScreen({ program, onOpenToday, onNav, onOpenSkills, eatInApp, hasSettings = true }) {
   const today = localDate();
   // Heute schon trainiert → für den Rest des Tages Rest anzeigen.
   const trainedToday = program.lastCompletedOn === today;
@@ -320,7 +320,12 @@ function HomeScreen({ program, onOpenToday, onNav, eatInApp, hasSettings = true 
     <div className="flex h-full min-h-0 w-full flex-1 flex-col" style={{ width: '100%', maxWidth: 'none' }}>
       <div className="flex min-h-0 flex-1 basis-0 flex-col">
       <div className="px-5 py-4 flex items-center justify-between shrink-0" style={{ background: '#111' }}>
-        <div className="text-xs font-black tracking-[0.3em]" style={{ color: '#e2001a' }}>6PP</div>
+        {onOpenSkills ? (
+          <button type="button" onClick={onOpenSkills} aria-label="Zu Skills wechseln"
+            className="min-h-11 flex items-center gap-2 text-xs font-black" style={{ color: '#e2001a' }}>
+            <span className="tracking-[0.3em]">6PP</span><span aria-hidden="true">⇄</span><span>Skills</span>
+          </button>
+        ) : <div className="text-xs font-black tracking-[0.3em]" style={{ color: '#e2001a' }}>6PP</div>}
         <div className="flex items-center gap-3">
           <div className="text-[11px] font-bold" style={{ color: 'var(--dim)' }}>
             {trainedToday
@@ -683,6 +688,165 @@ function ShuffleScreen({ onBack, onStart, favorites, onToggleFavorite, onOpenExe
   );
 }
 
+// Veröffentlichte Haupt- und Mini-Apps; Quellverzeichnisse: jeweiliges docs/apps.json.
+const VOS_APP_GROUPS = [
+  {
+    "name": "Training & Bewegung",
+    "apps": [
+      {
+        "name": "Training",
+        "description": "Dein Trainingsplan von deinem Coach — Klienten-App, simpel auf dem Handy",
+        "href": "https://vos-training.web.app/"
+      },
+      {
+        "name": "Logbuch",
+        "description": "Logbuch und Chronik der Trainingswochen — als eigene App",
+        "href": "https://vos-logbuch.web.app/"
+      },
+      {
+        "name": "Review",
+        "description": "Wochenreview, Muskeln, Readiness — Review-Tab als eigene App",
+        "href": "https://vos-review.web.app/"
+      },
+      {
+        "name": "Atlas",
+        "description": "Übungsdatenbank durchsuchen — Atlas als eigene App",
+        "href": "https://vos-atlas.web.app/"
+      },
+      {
+        "name": "Radtouren",
+        "description": "Radtouren planen und loggen — als eigene App",
+        "href": "https://vos-touren.web.app/"
+      },
+      {
+        "name": "Setup",
+        "description": "Einstellungen — Setup-Tab als eigene App",
+        "href": "https://vos-setup.web.app/"
+      },
+      {
+        "name": "Anamnese",
+        "description": "Anamnese erfassen — als eigene App",
+        "href": "https://vos-anamnese.web.app/"
+      },
+      {
+        "name": "Fokus",
+        "description": "Fokus-Ebenen — als eigene App",
+        "href": "https://vos-fokus.web.app/"
+      },
+      {
+        "name": "Core Skills",
+        "description": "Calisthenics, Skills und Progressionen",
+        "href": "https://vos-skills.web.app/"
+      },
+      {
+        "name": "Fitness",
+        "description": "Training planen und dokumentieren",
+        "href": "https://fitness-aos.web.app/"
+      }
+    ]
+  },
+  {
+    "name": "Ernährung",
+    "apps": [
+      {
+        "name": "Fuel",
+        "description": "Ernährung und Mahlzeiten",
+        "href": "https://vos-fuel.web.app/"
+      },
+      {
+        "name": "Fuel Log",
+        "description": "Mahlzeiten loggen, Tagessumme und Makros — der Log-Tab von Fuel als eigene App",
+        "href": "https://vos-fuel-log.web.app/"
+      },
+      {
+        "name": "Supplements",
+        "description": "Deine Supplement-Routine: Einnahmen, Wochenplan und persönlicher Katalog",
+        "href": "https://vos-fuel-supplements.web.app/"
+      },
+      {
+        "name": "Mikros",
+        "description": "Mikronährstoffe als Wochenheatmap gegen die DACH-Referenzwerte — der Mikros-Tab von Fuel als eigene App",
+        "href": "https://vos-fuel-mikros.web.app/"
+      },
+      {
+        "name": "Protokoll",
+        "description": "Abgabefertiges 7-/14-Tage-Ernährungsprotokoll mit Druck/PDF — der Protokoll-Tab von Fuel als eigene App",
+        "href": "https://vos-fuel-protokoll.web.app/"
+      }
+    ]
+  },
+  {
+    "name": "Entspannung",
+    "apps": [
+      {
+        "name": "Relax",
+        "description": "Entspannung und Atemübungen",
+        "href": "https://vos-relax.web.app/"
+      }
+    ]
+  },
+  {
+    "name": "Planung & Alltag",
+    "apps": [
+      {
+        "name": "Plan",
+        "description": "Deine Woche planen",
+        "href": "https://vos-plan.web.app/"
+      },
+      {
+        "name": "Journal",
+        "description": "Reflexion und tägliche Routinen",
+        "href": "https://vos-journal.web.app/"
+      },
+      {
+        "name": "Door",
+        "description": "Solo-Icon (gleiche Origin) — Door Potential/Plan/Production/Profit",
+        "href": "https://vos-journal.web.app/mini/door/"
+      },
+      {
+        "name": "Voice",
+        "description": "Solo-Icon — Voice Mental-Mastery",
+        "href": "https://vos-journal.web.app/mini/voice/"
+      },
+      {
+        "name": "Game",
+        "description": "Solo-Icon — Game Frame/Freedom/Focus/Fire",
+        "href": "https://vos-journal.web.app/mini/game/"
+      },
+      {
+        "name": "Tent",
+        "description": "Solo-Icon — General's Tent",
+        "href": "https://vos-journal.web.app/mini/tent/"
+      },
+      {
+        "name": "Habits",
+        "description": "Solo-Icon — Habits (#v2/habits)",
+        "href": "https://vos-journal.web.app/mini/habits/"
+      },
+      {
+        "name": "Frame",
+        "description": "Frame Map unter vos-journal (gleiche Origin)",
+        "href": "https://vos-journal.web.app/mini/game/frame/"
+      },
+      {
+        "name": "Freedom",
+        "description": "Freedom Map unter vos-journal",
+        "href": "https://vos-journal.web.app/mini/game/freedom/"
+      },
+      {
+        "name": "Focus",
+        "description": "Focus Map unter vos-journal",
+        "href": "https://vos-journal.web.app/mini/game/focus/"
+      },
+      {
+        "name": "Fire",
+        "description": "Fire Map unter vos-journal",
+        "href": "https://vos-journal.web.app/mini/game/fire/"
+      }
+    ]
+  }
+];
+
 function SettingsScreen({ uid, reminder, onChange, onBack, enablePush, pushState, localReminders, setupContent, reminderAvailable = true, videoSources = [] }) {
   const [videoStatus, setVideoStatus] = useState(null);
   const videoKey = videoSources.join('|');
@@ -771,6 +935,25 @@ function SettingsScreen({ uid, reminder, onChange, onBack, enablePush, pushState
           : 'Erinnert dich zur gewählten Uhrzeit, wenn du heute noch nicht trainiert hast (nicht an Ruhetagen). Push kommt auch bei geschlossener App an. Dieses Gerät muss angemeldet, registriert und mit dem Internet verbunden sein. Auf dem iPhone die App zum Home-Bildschirm hinzufügen und dort öffnen.'}
       </div>
       </>}
+      <details className="mx-4 my-4 rounded-2xl" style={{ background: 'var(--bg2)', border: '1px solid var(--line)' }}>
+        <summary className="px-4 py-4 min-h-12 cursor-pointer text-sm font-black text-fit-ink">Mehr Apps</summary>
+        <nav aria-label="Weitere VitalOS-Apps" className="px-4 pb-2">
+          {VOS_APP_GROUPS.map(group => (
+            <section key={group.name} aria-label={group.name}>
+              <h3 className="pt-4 pb-2 text-xs font-black uppercase tracking-wide" style={{ color: 'var(--dim)' }}>{group.name}</h3>
+              {group.apps.map(app => (
+                <a key={app.href} href={app.href} target="_blank" rel="noopener noreferrer"
+                  className="min-h-12 py-3 flex items-center justify-between gap-3 text-fit-ink"
+                  style={{ borderTop: '1px solid var(--line)' }}>
+                  <span><span className="block text-sm font-bold">{app.name}</span>
+                    {app.description && <span className="block text-xs mt-1" style={{ color: 'var(--dim)' }}>{app.description}</span>}</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              ))}
+            </section>
+          ))}
+        </nav>
+      </details>
       {/* Store-Build: Google-Kalender-Anbindung ist im Produkt-Backend nicht eingerichtet (Sackgasse) und nicht deklariert. */}
       {!IS_STORE_BUILD && <CalendarReminderSettings uid={uid} />}
     </div>
@@ -976,18 +1159,16 @@ function workoutVideoSources(workout, videoUrls = {}, ownVideos = {}) {
     .map(v => v.src);
 }
 
-// 5s-Wechsel zwischen jedem Paar aufeinanderfolgender Blöcke (Übung oder
-// 30-/45-s-Pause). Die lange Pause ist selbst ein Block; davor und danach
-// liegt dieselbe 5s-Pause mit Ansage des nächsten Blocks.
+// Genau fünf Timer-Sekunden vor der nächsten Übung. Rest beginnt direkt.
 const TRANSITION_SECONDS = 5;
 // "30/10 seconds left": langsamer sprechen und entsprechend früher (Sekunden vor der Marke) beginnen.
 const HINT_SPEECH_RATE = 1.06;
 const HINT_LEAD_SECONDS = 1;
-// Zwischen zwei Blöcken liegen fünf echte Timer-Sekunden. Nach der Ansage
-// werden im verbleibenden Countdown die jeweils noch übrigen 3, 2 und 1 Sekunden gesprochen.
+// Übung + Dauer + begin in, danach Countdown im verbleibenden Zeitfenster; bei 1 beginnt die Übung.
+// Sprachausgabe darf den Timer weder anhalten noch zurücksetzen.
 
 function needsTransition(items, index) {
-  return Boolean(items[index]) && Boolean(items[index + 1]);
+  return Boolean(items[index]) && items[index + 1]?.type === 'exercise';
 }
 
 // Text der Wechsel-Ansage. Pause: "45 seconds rest". Übung: Name plus Dauer.
@@ -1015,17 +1196,17 @@ export function armSpeechEnd(utterance, onend, text, rate = 1) {
 }
 
 function blockSpeech(item, { sideSwitch = false, countdown = false, side = '', spoken = item?.name || '' } = {}) {
+  if (sideSwitch && item.type === 'exercise') return countdown ? 'Change directions in' : 'Change directions';
   const secondsLabel = `${item.seconds} ${item.seconds === 1 ? 'second' : 'seconds'}`;
   const text = item.type === 'rest'
     ? `${secondsLabel} rest`
-    : sideSwitch
-      ? 'Switch sides'
-      : `${spoken}${side ? `, ${side}` : ''} for ${secondsLabel}`;
+    : `${spoken}${side ? `, ${side}` : ''} for ${secondsLabel}`;
   return countdown ? `${text}, begin in` : text;
 }
 
 function workoutTotalSeconds(items) {
-  return items.reduce((sum, item, i) => sum + item.seconds + (needsTransition(items, i) ? TRANSITION_SECONDS : 0), 0);
+  // Nur Übungszeit und reguläre Rest-Blöcke; die Wechsel zählen nicht zur Workout-Dauer.
+  return items.reduce((sum, item) => sum + item.seconds, 0);
 }
 
 function createRunnerState(workout) {
@@ -1033,7 +1214,6 @@ function createRunnerState(workout) {
     itemIndex: 0,
     remaining: workout.items[0]?.seconds || 0,
     transition: false,
-    transitionLeadIn: false,
     running: false,
     done: workout.items.length === 0,
     repeatCount: 0,
@@ -1045,7 +1225,7 @@ function advanceRunnerState(state, workout) {
   const remaining = state.remaining - 1;
   if (remaining > 0) return { ...state, remaining };
   if (!state.transition && needsTransition(workout.items, state.itemIndex)) {
-    return { ...state, transition: true, transitionLeadIn: true, remaining: TRANSITION_SECONDS };
+    return { ...state, transition: true, remaining: TRANSITION_SECONDS };
   }
   const nextIndex = state.itemIndex + 1;
   if (nextIndex >= workout.items.length) return { ...state, remaining: 0, transition: false, running: false, done: true };
@@ -1064,12 +1244,11 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
   const manualAnnounceStep = useRef(null);
   const audioContext = useRef(primedAudioContext);
   const speechUnlocked = useRef(primedSpeech);
-  // Start-Intro: Willkommen + Equipment, dann 5…1 + langer Ton, dann erste Übung + "begin in 2, 1, go" + langer Ton, danach läuft die Zeit.
+  // Start-Intro: Willkommen, Equipment und erste Übung; bei der 1 läuft die Zeit.
   const [intro, setIntro] = useState(false);
   const introTimers = useRef([]);
   const introDone = useRef(false);
   const introToken = useRef(0); // macht abgebrochene Intros wirkungslos (speechSynthesis.cancel() feuert onend/onerror)
-  const introStartBeepPending = useRef(false);
   const [videoUrls] = useState(loadVideoUrls);
   const [videoError, setVideoError] = useState(false);
   const abortCancelButton = useRef(null);
@@ -1098,11 +1277,9 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
     oscillator.stop(start + duration);
   }
 
-  // Gym-Timer: keine Pieps vor dem Ende; an jeder Grenze ein langer, schriller Ton —
-  // hoch (startBeep) = es geht los, tiefer (endBeep) = Zeitende/Wechsel/Pause/Ende.
-  // shortBeep nur für die 30-s-Warnung und als Countdown-Ersatz ohne Sprachausgabe.
+  // Ton am Ende von Übung und Rest; kein zusätzlicher Startton.
+  // shortBeep ersetzt Countdown-Zahlen ohne Sprachausgabe.
   const shortBeep = () => beep(1000, { duration: 0.12 });
-  const startBeep = (delay = 0) => beep(1000, { duration: 0.8, delay });
   const endBeep = () => beep(700, { duration: 0.8 });
 
   // Beste verfügbare Stimme je Sprache: Online-/Premium-Stimmen (Google
@@ -1146,7 +1323,7 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
     return voices[0];
   }
 
-  function speak(text, lang, { pitch = 1.12, rate = 1.06, onend, onstart } = {}) {
+  function speak(text, lang, { pitch = 1, rate = 1.06, onend, onstart } = {}) {
     keepMusicPlaying();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = lang;
@@ -1169,13 +1346,13 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
 
   // Name + Dauer in einer Utterance, z.B. "I-S-O Reverse Crunches for 30 seconds" bzw. "45 seconds rest".
   // Bei Seitenwechsel ("Side Plank Lifts" → "Side Plank Lifts") wird statt Name + Dauer nur
-  // "Switch sides" angesagt (User-Vorgabe 2026-10-24).
+  // "Change directions" angesagt (User-Vorgabe 2026-10-24).
   // `countdown`: Ansage vor dem Start ("… , begin in"); nur im Start-Intro. Beim Übungswechsel wird ohne "begin in" angesagt.
   // `full`: immer Name + Dauer, auch bei der zweiten Seite (manuelles Überspringen/Wiederholen).
   function announce(item, index, { countdown = false, full = false, side = '', onend } = {}) {
     if (!('speechSynthesis' in window)) { onend?.(); return; }
     window.speechSynthesis.cancel();
-    // Zweite Seite: nur "Switch sides" statt Name + Dauer (die Übung ist ja dieselbe).
+    // Zweite Seite: nur "Change directions" statt Name + Dauer (die Übung ist ja dieselbe).
     const text = blockSpeech(item, {
       sideSwitch: !full && index != null && isSideSwitch(index),
       countdown,
@@ -1187,13 +1364,13 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
 
   // Kurze Ansage genau zum Zeitpunkt (Countdown-Zahl, "go"): läuft noch eine Ansage, wird sie
   // abgebrochen, damit der Takt hält. Ohne Sprachausgabe ersetzt ein kurzer Piep die Zahl.
-  function callOut(text) {
+  function callOut(text, rate = 1.06) {
     if (!('speechSynthesis' in window)) {
       shortBeep();
       return;
     }
     if (window.speechSynthesis.speaking || window.speechSynthesis.pending) window.speechSynthesis.cancel();
-    speak(text, 'en-US');
+    speak(text, 'en-US', { rate });
   }
 
   // Seite bei einseitigen Übungen (dieselbe Übung zweimal direkt hintereinander): erste Hälfte = linke Seite.
@@ -1252,7 +1429,7 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
   );
 
   // Welcome → Equipment → kurze Satzpause → Übungsansage + Begin in 5, 4, 3, 2, 1.
-  // Erst nach der 1 startet der Timer und der erste lange Startton erklingt.
+  // Bei der 1 startet der Timer, ohne zusätzlichen Startton.
   function startIntro() {
     introDone.current = true;
     const token = (introToken.current += 1);
@@ -1269,7 +1446,7 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
       // Intro hat die erste Übung bereits angesagt → der normale Start-Effekt soll sie nicht doppelt ansagen.
       announcedStep.current = '0:false';
       lastCountdownCall.current = null;
-      introStartBeepPending.current = true;
+      callOut('1');
       setIntro(false);
       setState(s => ({ ...s, running: true }));
     };
@@ -1277,7 +1454,7 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
       if (!alive()) return;
       const beginFiveSeconds = () => {
         if (!alive()) return;
-        [5, 4, 3, 2, 1].forEach((n, i) => later(() => callOut(String(n)), i * 1000));
+        [5, 4, 3, 2].forEach((n, i) => later(() => callOut(String(n)), (i + 1) * 1000));
         later(go, TRANSITION_SECONDS * 1000);
       };
       if (first) announce(first, 0, { countdown: true, side, onend: beginFiveSeconds });
@@ -1327,40 +1504,32 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
     setVideoError(false);
     const manual = manualAnnounceStep.current === step;
     if (manual) manualAnnounceStep.current = null;
-    // Ton nur beim Ende einer Übung, auch wenn danach direkt eine Pause folgt.
+    // Ton am Ende jedes Blocks: Übung und Rest. Kein Ton beim Übungsstart.
     const previousIndex = previousStep === null ? -1 : Number(previousStep.split(':')[0]);
     const previousItemEnded = previousStep !== null && !previousStep.endsWith(':true');
-    if (!state.done && previousItemEnded && workout.items[previousIndex]?.type === 'exercise') endBeep();
+    if (previousItemEnded && workout.items[previousIndex]) endBeep();
     if (state.done) {
       if ('speechSynthesis' in window) speak("Great work! You've completed today's workout.", 'en-US');
       return;
     }
-    if (state.transition) {
-      // Nächsten Block schon im Übergang ansagen (Übung oder "45 seconds rest", ohne "begin in").
-      // Die Zahlen kommen im Countdown-Effekt unten; beim Start der Übung folgt nur der Startton (kein "go").
-      const nextIndex = state.itemIndex + 1;
-      const nextItem = workout.items[nextIndex];
-      if (nextItem) announce(nextItem, nextIndex, {
-        onend: () => setState(s => s.transition ? { ...s, transitionLeadIn: false, remaining: TRANSITION_SECONDS } : s),
-      });
-      return;
-    }
+    if (state.transition) return;
+
     const item = workout.items[state.itemIndex];
     if (!item) return;
-    if (item.type === 'exercise') startBeep();
-    // Nach einem Übergang wurde die Übung bereits angesagt — nur der lange Ton, kein "go".
+    if (item.type === 'exercise' && previousStep === `${state.itemIndex - 1}:true`) callOut('1');
+    // Nach einem Übergang wurde die Übung bereits angesagt; keine Wiederholung beim Start.
     if (previousStep === `${state.itemIndex - 1}:true`) return;
     announce(item, state.itemIndex, { full: manual });
   }, [state.itemIndex, state.transition, state.running, state.done, state.repeatCount, workout]);
 
   // Sprachansage "30 seconds left": langsam gesprochen und eine Sekunde früher (bei 31 s Restzeit) gestartet,
   // damit sie ungefähr bei 30 s endet. Nur bei Übungen, die länger als 31 s dauern (sonst wäre es der Start)
-  // und nicht in Rest/Wechsel.
+  // bei Übungen und Rest, nicht im Wechsel.
   const announcedThirtySecondsStep = useRef(null);
   useEffect(() => {
     const item = workout.items[state.itemIndex];
     const step = `${state.itemIndex}:${state.transition}`;
-    if (!state.running || state.transition || item?.type !== 'exercise' || item.seconds <= HINT_LEAD_SECONDS + 30) return;
+    if (!state.running || state.transition || !item || item.seconds <= HINT_LEAD_SECONDS + 30) return;
     if (state.remaining !== HINT_LEAD_SECONDS + 30) {
       if (state.remaining > HINT_LEAD_SECONDS + 30) announcedThirtySecondsStep.current = null;
       return;
@@ -1370,13 +1539,13 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
     speak('30 seconds left', 'en-US', { rate: HINT_SPEECH_RATE });
   }, [state.itemIndex, state.transition, state.remaining, state.running, workout]);
 
-  // "10 seconds left" während einer laufenden Übung (nicht Rest/Wechsel), langsam gesprochen und eine Sekunde früher
+  // "10 seconds left" während Übung und Rest (nicht im Wechsel), eine Sekunde früher
   // (bei 11 s Restzeit) — Zeit genug, den letzten Rep anzusetzen statt vom Ende überrascht zu werden.
   const announcedTenSecondsStep = useRef(null);
   useEffect(() => {
     const item = workout.items[state.itemIndex];
     const step = `${state.itemIndex}:${state.transition}`;
-    if (!state.running || state.transition || item?.type !== 'exercise' || item.seconds <= HINT_LEAD_SECONDS + 10) return;
+    if (!state.running || state.transition || !item || item.seconds <= HINT_LEAD_SECONDS + 10) return;
     if (state.remaining !== HINT_LEAD_SECONDS + 10) {
       if (state.remaining > HINT_LEAD_SECONDS + 10) announcedTenSecondsStep.current = null;
       return;
@@ -1386,14 +1555,39 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
     speak('10 seconds left', 'en-US', { rate: HINT_SPEECH_RATE });
   }, [state.itemIndex, state.transition, state.remaining, state.running, workout]);
 
-  // Gesprochener Countdown im 5s-Wechsel: bei Restzeit 3, 2 und 1 die tatsächlich
-  // verbleibende Zahl ansagen. Bei verzögerten Ticks wird die aktuelle Zahl verwendet.
+  // Ansage und Countdown teilen sich dasselbe feste Fünf-Sekunden-Fenster.
+  // Erst verständlich den Namen sprechen, danach die Zahlen gleichmäßig im Restfenster.
   useEffect(() => {
-    if (!state.running || !state.transition || state.transitionLeadIn || state.remaining > 3 || state.remaining < 1) return;
-    if (lastCountdownCall.current === state.remaining) return;
-    lastCountdownCall.current = state.remaining;
-    callOut(String(state.remaining));
-  }, [state.itemIndex, state.transition, state.remaining, state.running, workout]);
+    if (!state.running || !state.transition || state.done) return undefined;
+    const nextIndex = state.itemIndex + 1;
+    const nextItem = workout.items[nextIndex];
+    if (!nextItem) return undefined;
+    const deadline = Date.now() + state.remaining * 1000;
+    let cancelled = false;
+    const timers = [];
+    const countdown = () => {
+      if (cancelled) return;
+      const available = deadline - Date.now();
+      if (available <= 0) return;
+      const count = Math.min(4, Math.floor(available / 350));
+      if (!count) return;
+      const spacing = available / count;
+      const rate = Math.min(2, Math.max(1.06, 550 / spacing));
+      [5, 4, 3, 2].slice(4 - count).forEach((number, index) => {
+        timers.push(window.setTimeout(() => {
+          if (!cancelled && Date.now() < deadline) callOut(String(number), rate);
+        }, index * spacing));
+      });
+    };
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const text = blockSpeech(nextItem, {
+        sideSwitch: isSideSwitch(nextIndex), countdown: true, spoken: spokenName(nextItem.name),
+      });
+      speak(text, 'en-US', { rate: 1.2, onend: countdown });
+    } else countdown();
+    return () => { cancelled = true; timers.forEach(window.clearTimeout); };
+  }, [state.itemIndex, state.transition, state.running, state.done, state.repeatCount, workout]);
 
   // Dauerhafte Benachrichtigung nur ab echtem Timerstart; das Intro darf keinen
   // vorläufigen Hinweis für Übung 1 erzeugen, der beim Start doppelt erscheint.
@@ -1479,7 +1673,7 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
   }, [state.running, state.done, intro]);
 
   useEffect(() => {
-    if (!state.running || state.done || state.transitionLeadIn) return undefined;
+    if (!state.running || state.done) return undefined;
     // Zeit aus der Uhr ableiten: wird der Timer gedrosselt (iOS, Sperrbildschirm, schwere
     // Iframes), holt der nächste Tick die verpassten Sekunden nach, statt stehen zu bleiben.
     let lastTick = Date.now();
@@ -1494,13 +1688,7 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
       });
     }, 1000);
     return () => window.clearInterval(interval);
-  }, [state.running, state.done, state.transitionLeadIn, workout]);
-
-  useEffect(() => {
-    if (!state.running || !introStartBeepPending.current) return;
-    introStartBeepPending.current = false;
-    startBeep();
-  }, [state.running]);
+  }, [state.running, state.done, workout]);
 
   useEffect(() => {
     if (state.done && !completionReported.current) {
@@ -1528,7 +1716,7 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
     announcedTenSecondsStep.current = null;
     lastCountdownCall.current = null;
     setVideoError(false);
-    setState(s => ({ ...s, itemIndex, remaining: workout.items[itemIndex].seconds, transition: false, transitionLeadIn: false, done: false }));
+    setState(s => ({ ...s, itemIndex, remaining: workout.items[itemIndex].seconds, transition: false, done: false }));
   }
 
   function handleSwipeStart(event) {
@@ -1563,7 +1751,8 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
       ))}
     </div>
   );
-  const playback = current?.type === 'exercise' ? playbackFor(current, videoUrls, ownVideos) : { url: '', clip: null };
+  const videoExercise = state.transition ? next : current;
+  const playback = videoExercise?.type === 'exercise' ? playbackFor(videoExercise, videoUrls, ownVideos) : { url: '', clip: null };
   const selectedVideoUrl = playback.url;
   const videoClip = playback.clip;
   const video = videoDescriptor(selectedVideoUrl);
@@ -1601,6 +1790,7 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
       return;
     }
     if (!state.running) {
+      window.speechSynthesis?.cancel();
       // iOS Safari: Töne/Ansagen mit laufender Musik (Spotify etc.) mischen,
       // statt sie zu stoppen. Ohne das übernimmt Web Audio die Audio-Session.
       keepMusicPlaying();
@@ -1617,6 +1807,9 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
       }
     } else {
       window.speechSynthesis?.cancel();
+      if ('speechSynthesis' in window) {
+        speak('Vom vielen Pausieren hat noch niemand ein Sixpack bekommen.', 'de-DE', { rate: 1 });
+      }
     }
     // Erster Start des Workouts: erst das Intro (Willkommen, erste Übung, 3-2-1), dann läuft die Zeit.
     if (!state.running && !introDone.current && state.itemIndex === 0 && !state.transition) {
@@ -1647,12 +1840,32 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
       ...s,
       remaining: exercise.seconds,
       transition: false,
-      transitionLeadIn: false,
       running: true,
       done: false,
       repeatCount: s.repeatCount + 1,
     }));
   }
+
+  const exerciseVideo = (
+    videoExercise?.type === 'exercise' && (
+        <div className="mt-4 flex-1 min-h-0 flex flex-col">
+          <div className="flex-1 min-h-0 rounded-2xl overflow-hidden flex items-center justify-center text-center" style={{ background: '#111', border: '1px solid var(--line)' }}>
+            {videoUrl && !videoError ? (
+              video.kind === 'embed' ? <iframe key={videoUrl} src={videoUrl} title={`Übungsvideo: ${videoExercise.name}`} className="w-full h-full border-0" allow="encrypted-media; fullscreen; picture-in-picture" allowFullScreen /> : <video key={`${remoteVideoUrl}:${videoClip?.start ?? ''}:${videoClip?.end ?? ''}`} ref={videoRef} src={videoUrl} autoPlay muted loop={!videoClip} playsInline preload="auto" controls className="w-full h-full object-contain" onError={() => setVideoError(true)} {...clipLoopHandlers(videoClip)} />
+            ) : (
+              <span className="text-xs px-4" style={{ color: 'var(--dim)' }}>
+                {videoError ? 'Video konnte nicht geladen werden.' : 'Noch kein Video für diese Übung hinterlegt.'}
+              </span>
+            )}
+          </div>
+          {video?.kind === 'embed' && selectedVideoUrl && (
+            <a href={selectedVideoUrl} target="_blank" rel="noopener noreferrer" className="block text-xs font-bold mt-2 text-center" style={{ color: 'var(--dim)' }}>
+              Video lässt sich nicht abspielen? In neuem Tab öffnen
+            </a>
+          )}
+        </div>
+      )
+  );
 
   if (state.done || !current) {
     return (
@@ -1672,6 +1885,13 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
   }
 
   const isRest = current.type === 'rest';
+  const pauseButton = (
+    <button type="button" onClick={toggleRunning}
+      className="min-h-12 px-4 rounded-2xl text-sm font-black text-fit-ink"
+      style={{ background: 'var(--bg2)', border: '1px solid var(--line)' }}>
+      {state.running || intro ? 'Pausieren' : 'Fortsetzen'}
+    </button>
+  );
   const repeatButton = (
     <button
       type="button"
@@ -1695,10 +1915,11 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
           <div className="text-[11px] font-black uppercase tracking-[0.2em]" style={{ color: '#e2001a' }}>Wechsel</div>
           <div className="text-sm font-bold mt-2" style={{ color: 'var(--dim)' }}>Als Nächstes</div>
           <div className="text-2xl font-black text-fit-ink mt-1">{next?.name}</div>
-          <div className="text-5xl font-black tabular-nums text-fit-ink mt-4">{formatSeconds(state.remaining)}</div>
           {exerciseNavigator}
         </div>
+        {exerciseVideo}
         <div className="flex justify-center gap-2 mt-6">
+          {pauseButton}
           {repeatButton}
         </div>
         {abortDialog}
@@ -1722,24 +1943,7 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
         {exerciseNavigator}
       </div>
 
-      {!isRest && (
-        <div className="mt-4 flex-1 min-h-0 flex flex-col">
-          <div className="flex-1 min-h-0 rounded-2xl overflow-hidden flex items-center justify-center text-center" style={{ background: '#111', border: '1px solid var(--line)' }}>
-            {videoUrl && !videoError ? (
-              video.kind === 'embed' ? <iframe key={videoUrl} src={videoUrl} title={`Übungsvideo: ${current.name}`} className="w-full h-full border-0" allow="encrypted-media; fullscreen; picture-in-picture" allowFullScreen /> : <video key={`${remoteVideoUrl}:${videoClip?.start ?? ''}:${videoClip?.end ?? ''}`} ref={videoRef} src={videoUrl} autoPlay muted loop={!videoClip} playsInline preload="auto" controls className="w-full h-full object-contain" onError={() => setVideoError(true)} {...clipLoopHandlers(videoClip)} />
-            ) : (
-              <span className="text-xs px-4" style={{ color: 'var(--dim)' }}>
-                {videoError ? 'Video konnte nicht geladen werden.' : 'Noch kein Video für diese Übung hinterlegt.'}
-              </span>
-            )}
-          </div>
-          {video?.kind === 'embed' && selectedVideoUrl && (
-            <a href={selectedVideoUrl} target="_blank" rel="noopener noreferrer" className="block text-xs font-bold mt-2 text-center" style={{ color: 'var(--dim)' }}>
-              Video lässt sich nicht abspielen? In neuem Tab öffnen
-            </a>
-          )}
-        </div>
-      )}
+      {exerciseVideo}
 
       {next && (
         <div className="text-center text-[11px] font-bold mt-3" style={{ color: 'var(--dim)' }}>
@@ -1748,7 +1952,8 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
       )}
 
       <div className="flex justify-center gap-2 mt-3">
-        {repeatButton}
+        {pauseButton}
+          {repeatButton}
       </div>
       {abortDialog}
     </div>,
@@ -2250,7 +2455,7 @@ export default function SixPackPromiseCard({ onSubNav, coachingNotes = [], uid, 
 
   return (
     <section className="flex w-full flex-col overflow-x-hidden overflow-y-auto" style={SCREEN_FRAME}>
-        {screen === 'home' && <HomeScreen program={program} onOpenToday={() => openDay(program.currentDay)} onNav={handleNav} eatInApp={embedded || !onSubNav} hasSettings={hasSettings} />}
+        {screen === 'home' && <HomeScreen program={program} onOpenToday={() => openDay(program.currentDay)} onNav={handleNav} onOpenSkills={onRouteChange || onSubNav ? () => openSkill() : undefined} eatInApp={embedded || !onSubNav} hasSettings={hasSettings} />}
         {screen === 'settings' && <SettingsScreen videoSources={catalogVideoSources} uid={uid} reminder={reminder} onChange={changeReminder} onBack={goHome} enablePush={registerPush} pushState={pushState} localReminders={localReminders} setupContent={setupContent} reminderAvailable={reminderAvailable} />}
 
         {screen === 'track' && <TrackScreen program={program} week={trackWeek} onWeekChange={week => goTrack(week)} onBack={goHome} onOpenDay={openTrackDay} />}

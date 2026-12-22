@@ -57,6 +57,15 @@ states = []; cursor = 0; tree = app.WorkoutRunner(props);
 assert.equal(nodes(tree, node => node.type === player.default)[0].props.name, props.skill.progressions[0].name);
 states[1].phase = 'rest'; cursor = 0; tree = app.WorkoutRunner(props);
 assert.equal(nodes(tree, node => node.type === player.default).length, 0, 'rest unmounts and stops media');
+const textOf = node => typeof node === 'string' || typeof node === 'number' ? String(node)
+  : node && typeof node === 'object' ? (node.children || []).flat(Infinity).map(textOf).join(' ') : '';
+const repSkill = app.SKILLS.find(skill => skill.progressions.some(stage => stage.type === 'reps'));
+const repProps = { ...props, skill: repSkill, stage: repSkill.progressions.findIndex(stage => stage.type === 'reps') };
+states = []; cursor = 0; app.WorkoutRunner(repProps); states[1].skip();
+cursor = 0; tree = app.WorkoutRunner(repProps);
+assert.doesNotMatch(textOf(tree), /Laufzeit|Stoppuhr/, 'reps do not show a stopwatch');
+assert.match(textOf(tree), /Wdh/, 'reps show the prescribed count');
+
 let changes = 0;
 const detailProps = { ...props, position: { index: 0, total: 14 }, onStep() {}, onRunnerActive() {}, history: [], holds: [], sessions: [], onMaster() { changes++; }, onDowngrade() { changes++; } };
 states = []; cursor = 0; tree = app.SkillDetailScreen(detailProps);
