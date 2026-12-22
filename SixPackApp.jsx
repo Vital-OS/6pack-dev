@@ -977,8 +977,7 @@ function workoutVideoSources(workout, videoUrls = {}, ownVideos = {}) {
 }
 
 // 5s-Wechsel zwischen jedem Paar aufeinanderfolgender Blöcke (Übung oder
-// 30-/45-s-Pause). Die lange Pause ist selbst ein Block; davor und danach
-// liegt dieselbe 5s-Pause mit Ansage des nächsten Blocks.
+// 30-/45-s-Pause). Rest beginnt direkt; nur vor Übungen liegt ein 5s-Wechsel.
 const TRANSITION_SECONDS = 5;
 // "30/10 seconds left": langsamer sprechen und entsprechend früher (Sekunden vor der Marke) beginnen.
 const HINT_SPEECH_RATE = 1.06;
@@ -987,7 +986,7 @@ const HINT_LEAD_SECONDS = 1;
 // werden im verbleibenden Countdown die jeweils noch übrigen 3, 2 und 1 Sekunden gesprochen.
 
 function needsTransition(items, index) {
-  return Boolean(items[index]) && Boolean(items[index + 1]);
+  return Boolean(items[index]) && items[index + 1]?.type === 'exercise';
 }
 
 // Text der Wechsel-Ansage. Pause: "45 seconds rest". Übung: Name plus Dauer.
@@ -1341,7 +1340,8 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
       const nextIndex = state.itemIndex + 1;
       const nextItem = workout.items[nextIndex];
       if (nextItem) announce(nextItem, nextIndex, {
-        onend: () => setState(s => s.transition ? { ...s, transitionLeadIn: false, remaining: TRANSITION_SECONDS } : s),
+        onend: () => setState(s => s.transition && s.itemIndex === state.itemIndex && s.transitionLeadIn
+          ? { ...s, transitionLeadIn: false, remaining: TRANSITION_SECONDS } : s),
       });
       return;
     }
@@ -1393,7 +1393,7 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
     if (lastCountdownCall.current === state.remaining) return;
     lastCountdownCall.current = state.remaining;
     callOut(String(state.remaining));
-  }, [state.itemIndex, state.transition, state.remaining, state.running, workout]);
+  }, [state.itemIndex, state.transition, state.transitionLeadIn, state.remaining, state.running, workout]);
 
   // Dauerhafte Benachrichtigung nur ab echtem Timerstart; das Intro darf keinen
   // vorläufigen Hinweis für Übung 1 erzeugen, der beim Start doppelt erscheint.

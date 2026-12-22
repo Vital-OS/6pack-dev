@@ -129,3 +129,5 @@
 - [x] 2026-12-22: Root-Backups und lokale Browser-Testartefakte verlustfrei archiviert; Browser-Artefakte ignoriert.
 
 - [x] 2026-12-22: Runner zeigt während des 5-Sekunden-Wechsels bereits das nächste Übungsvideo mit bestehendem Cache und Clip-Loop. Exercise-Details-Tests und Standalone-Build erfolgreich; Geräteprüfung offen.
+
+- [x] 2026-12-22: Rest startet ohne vorgeschaltete 5 Sekunden. Verspätete Sprach-Callbacks dürfen keinen anderen Wechsel zurücksetzen. Runner-Ablauftest aktualisiert; Tests und Build erfolgreich. Sprachablauf auf Gerät noch prüfen.
