@@ -1602,6 +1602,7 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
       return;
     }
     if (!state.running) {
+      window.speechSynthesis?.cancel();
       // iOS Safari: Töne/Ansagen mit laufender Musik (Spotify etc.) mischen,
       // statt sie zu stoppen. Ohne das übernimmt Web Audio die Audio-Session.
       keepMusicPlaying();
@@ -1618,6 +1619,9 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
       }
     } else {
       window.speechSynthesis?.cancel();
+      if ('speechSynthesis' in window) {
+        speak('Vom vielen Pausieren hat noch niemand ein Sixpack bekommen.', 'de-DE', { rate: 1 });
+      }
     }
     // Erster Start des Workouts: erst das Intro (Willkommen, erste Übung, 3-2-1), dann läuft die Zeit.
     if (!state.running && !introDone.current && state.itemIndex === 0 && !state.transition) {
@@ -1694,6 +1698,13 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
   }
 
   const isRest = current.type === 'rest';
+  const pauseButton = (
+    <button type="button" onClick={toggleRunning}
+      className="min-h-12 px-4 rounded-2xl text-sm font-black text-fit-ink"
+      style={{ background: 'var(--bg2)', border: '1px solid var(--line)' }}>
+      {state.running || intro ? 'Pausieren' : 'Fortsetzen'}
+    </button>
+  );
   const repeatButton = (
     <button
       type="button"
@@ -1722,6 +1733,7 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
         </div>
         {exerciseVideo}
         <div className="flex justify-center gap-2 mt-6">
+          {pauseButton}
           {repeatButton}
         </div>
         {abortDialog}
@@ -1754,7 +1766,8 @@ function RunnerScreen({ workout, onFinish, onBack, onCamera, autoStart = false, 
       )}
 
       <div className="flex justify-center gap-2 mt-3">
-        {repeatButton}
+        {pauseButton}
+          {repeatButton}
       </div>
       {abortDialog}
     </div>,

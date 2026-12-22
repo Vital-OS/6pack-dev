@@ -131,3 +131,5 @@
 - [x] 2026-12-22: Runner zeigt während des 5-Sekunden-Wechsels bereits das nächste Übungsvideo mit bestehendem Cache und Clip-Loop. Exercise-Details-Tests und Standalone-Build erfolgreich; Geräteprüfung offen.
 
 - [x] 2026-12-22: Rest startet ohne vorgeschaltete 5 Sekunden. Verspätete Sprach-Callbacks dürfen keinen anderen Wechsel zurücksetzen. Runner-Ablauftest aktualisiert; Tests und Build erfolgreich. Sprachablauf auf Gerät noch prüfen.
+
+- [x] 2026-12-22: Runner mit Pausieren/Fortsetzen und deutscher Testansage beim manuellen Pausieren; Fortsetzen bricht die Ansage ab. Tests und Build erfolgreich; Handy-Audio ungetestet.
