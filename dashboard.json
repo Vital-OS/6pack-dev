@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-12-22T18:42:41+00:00",
+  "generated_at": "2026-12-23T11:48:47+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-22T18:42:14Z",
+   "pushed_at": "2026-12-22T18:42:50Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -152,10 +152,6 @@
   ],
   "activity": [
    {
-    "day": "2026-12-02",
-    "n": 0
-   },
-   {
     "day": "2026-12-03",
     "n": 2
    },
@@ -234,15 +230,39 @@
    {
     "day": "2026-12-22",
     "n": 12
+   },
+   {
+    "day": "2026-12-23",
+    "n": 0
    }
   ],
   "workflows": [
    {
+    "name": "CI-Heilung (rote Läufe wiederholen)",
+    "branch": "master",
+    "event": "schedule",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-23T08:41:47Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/51289229496",
+    "sha": "bcd62b2"
+   },
+   {
+    "name": "Org-Bot (PR anlegen & mergen)",
+    "branch": "master",
+    "event": "schedule",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-23T07:50:38Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/51280012605",
+    "sha": "bcd62b2"
+   },
+   {
     "name": "Check (6Pack)",
     "branch": "master",
     "event": "push",
-    "status": "in_progress",
-    "conclusion": null,
+    "status": "completed",
+    "conclusion": "success",
     "created_at": "2026-12-22T18:42:16Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/51139272838",
     "sha": "bcd62b2"
@@ -251,31 +271,11 @@
     "name": "6Pack deploy (preview + standalone)",
     "branch": "master",
     "event": "push",
-    "status": "in_progress",
-    "conclusion": null,
+    "status": "completed",
+    "conclusion": "success",
     "created_at": "2026-12-22T18:42:16Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/51139272610",
     "sha": "bcd62b2"
-   },
-   {
-    "name": "CI-Heilung (rote Läufe wiederholen)",
-    "branch": "master",
-    "event": "schedule",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-22T15:48:23Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/51100569868",
-    "sha": "84367e0"
-   },
-   {
-    "name": "Org-Bot (PR anlegen & mergen)",
-    "branch": "master",
-    "event": "workflow_run",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-22T15:45:51Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/51099989331",
-    "sha": "84367e0"
    },
    {
     "name": "6Pack deploy (preview + standalone)",
@@ -563,13 +563,13 @@
    {
     "level": "yellow",
     "key": "pr:80",
-    "text": "PR #80 seit 8 Tagen offen: deps: bump @capacitor/cli from 8.6.3 to 9.1.0",
+    "text": "PR #80 seit 9 Tagen offen: deps: bump @capacitor/cli from 8.6.3 to 9.1.0",
     "url": "https://github.com/Vital-OS/6pack-dev/pull/80"
    },
    {
     "level": "yellow",
     "key": "pr:71",
-    "text": "PR #71 seit 15 Tagen offen: deps: bump gradle-wrapper from 9.9.1 to 9.9.4 in /android in the minor-and-patch group across 1 directory",
+    "text": "PR #71 seit 16 Tagen offen: deps: bump gradle-wrapper from 9.9.1 to 9.9.4 in /android in the minor-and-patch group across 1 directory",
     "url": "https://github.com/Vital-OS/6pack-dev/pull/71"
    }
   ],
