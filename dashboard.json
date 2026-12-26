@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-12-25T11:47:35+00:00",
+  "generated_at": "2026-12-26T11:15:39+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-24T11:56:10Z",
+   "pushed_at": "2026-12-25T11:47:43Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -152,10 +152,6 @@
   ],
   "activity": [
    {
-    "day": "2026-12-05",
-    "n": 0
-   },
-   {
     "day": "2026-12-06",
     "n": 0
    },
@@ -234,6 +230,10 @@
    {
     "day": "2026-12-25",
     "n": 0
+   },
+   {
+    "day": "2026-12-26",
+    "n": 0
    }
   ],
   "workflows": [
@@ -243,8 +243,8 @@
     "event": "schedule",
     "status": "completed",
     "conclusion": "success",
-    "created_at": "2026-12-25T08:54:32Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/51758675737",
+    "created_at": "2026-12-26T08:32:40Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/51922304522",
     "sha": "bcd62b2"
    },
    {
@@ -253,8 +253,8 @@
     "event": "schedule",
     "status": "completed",
     "conclusion": "success",
-    "created_at": "2026-12-25T08:06:19Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/51752452398",
+    "created_at": "2026-12-26T07:15:21Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/51914184919",
     "sha": "bcd62b2"
    },
    {
@@ -533,13 +533,13 @@
    {
     "level": "yellow",
     "key": "pr:80",
-    "text": "PR #80 seit 11 Tagen offen: deps: bump @capacitor/cli from 8.6.3 to 9.1.0",
+    "text": "PR #80 seit 12 Tagen offen: deps: bump @capacitor/cli from 8.6.3 to 9.1.0",
     "url": "https://github.com/Vital-OS/6pack-dev/pull/80"
    },
    {
     "level": "yellow",
     "key": "pr:71",
-    "text": "PR #71 seit 18 Tagen offen: deps: bump gradle-wrapper from 9.9.1 to 9.9.4 in /android in the minor-and-patch group across 1 directory",
+    "text": "PR #71 seit 19 Tagen offen: deps: bump gradle-wrapper from 9.9.1 to 9.9.4 in /android in the minor-and-patch group across 1 directory",
     "url": "https://github.com/Vital-OS/6pack-dev/pull/71"
    }
   ],
