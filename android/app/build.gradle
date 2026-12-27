@@ -7,8 +7,9 @@ android {
         applicationId "at.vitalos.sixpack"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // CI setzt SIXPACK_VERSION_CODE (laufende Nummer, muss pro Release steigen)
+        versionCode = Integer.parseInt(System.getenv("SIXPACK_VERSION_CODE") ?: "1")
+        versionName = System.getenv("SIXPACK_VERSION_NAME") ?: "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +17,23 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        // Keystore nie im Repo: Pfad und Passwoerter kommen aus der Umgebung (CI-Secrets).
+        release {
+            def ksPath = System.getenv("SIXPACK_KEYSTORE_FILE")
+            if (ksPath) {
+                storeFile file(ksPath)
+                storePassword System.getenv("SIXPACK_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("SIXPACK_KEY_ALIAS")
+                keyPassword System.getenv("SIXPACK_KEY_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         release {
+            if (System.getenv("SIXPACK_KEYSTORE_FILE")) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

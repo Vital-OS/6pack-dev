@@ -37,25 +37,79 @@ jobs:
       - run: pnpm run test:reminders
       - run: pnpm run build:native
       - run: pnpm exec cap sync android
-      - run: ./gradlew assembleDebug --no-daemon
+      # Signierung: Keystore kommt NUR aus GitHub-Secrets (ANDROID_KEYSTORE_BASE64,
+      # ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD), nie aus dem Repo.
+      # Fehlen sie, faellt der Build auf eine Debug-APK zurueck (Warnung im Log).
+      - name: Signierung pruefen
+        id: sign
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PW: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KS" ] && [ -n "$KS_PW" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PW" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/sixpack-release.jks"
+            echo "release=true" >> "$GITHUB_OUTPUT"
+            {
+              echo "SIXPACK_KEYSTORE_FILE=$RUNNER_TEMP/sixpack-release.jks"
+              echo "SIXPACK_KEYSTORE_PASSWORD=$KS_PW"
+              echo "SIXPACK_KEY_ALIAS=$KEY_ALIAS"
+              echo "SIXPACK_KEY_PASSWORD=$KEY_PW"
+            } >> "$GITHUB_ENV"
+          else
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Android-Signing-Secrets fehlen - es wird nur eine Debug-APK gebaut (siehe docs/ANDROID-RELEASE.md)."
+          fi
+      - name: Versionsnummer setzen
+        run: |
+          echo "SIXPACK_VERSION_CODE=${{ github.run_number }}" >> "$GITHUB_ENV"
+          echo "SIXPACK_VERSION_NAME=1.0.${{ github.run_number }}" >> "$GITHUB_ENV"
+      - name: Release-APK und AAB bauen (signiert)
+        if: steps.sign.outputs.release == 'true'
+        run: ./gradlew assembleRelease bundleRelease --no-daemon
         working-directory: android
+      - name: Signatur der Release-APK pruefen
+        if: steps.sign.outputs.release == 'true'
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)
+          "$APKSIGNER" verify --verbose android/app/build/outputs/apk/release/app-release.apk
+      - name: Debug-APK bauen (Fallback ohne Secrets)
+        if: steps.sign.outputs.release != 'true'
+        run: ./gradlew assembleDebug --no-daemon
+        working-directory: android
+      - name: Dateien fuer das Release bereitstellen
+        run: |
+          mkdir -p out
+          if [ "${{ steps.sign.outputs.release }}" = "true" ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk out/six-pack.apk
+            cp android/app/build/outputs/bundle/release/app-release.aab out/six-pack.aab
+          else
+            cp android/app/build/outputs/apk/debug/app-debug.apk out/six-pack.apk
+          fi
+          # Alter Download-Name bleibt als Alias erreichbar (Coach-Seiten verlinken ihn).
+          cp out/six-pack.apk out/6pack-app-debug.apk
       - uses: actions/upload-artifact@v7
         with:
-          name: sixpack-android-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: sixpack-android-${{ steps.sign.outputs.release == 'true' && 'release' || 'debug' }}
+          path: out/*
           retention-days: 7
-      # Stabiler Download ohne Login: Release "android-latest" trägt immer die zuletzt gebaute Debug-APK.
-      # Coach (6pack.html/portal.html) verlinkt darauf:
-      # https://github.com/Vital-OS/6pack-dev/releases/download/android-latest/6pack-app-debug.apk
+      # Stabiler Download ohne Login: Release "android-latest" traegt immer die zuletzt gebaute APK.
+      # Banner in main.jsx und Coach (6pack.html/portal.html) verlinken darauf:
+      # https://github.com/Vital-OS/6pack-dev/releases/download/android-latest/six-pack.apk
+      # (alter Name 6pack-app-debug.apk bleibt als Alias mit gleichem Inhalt erhalten)
       - name: Release android-latest aktualisieren
         env:
           GH_TOKEN: ${{ github.token }}
+          SIGNED: ${{ steps.sign.outputs.release }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk 6pack-app-debug.apk
+          if [ "$SIGNED" = "true" ]; then KIND="signierte Release-APK"; else KIND="Debug-APK (Fallback ohne Signing-Secrets)"; fi
           gh release view android-latest >/dev/null 2>&1 || gh release create android-latest \
-            --prerelease --target "$GITHUB_SHA" --title "6Pack Android (Debug, latest)" --notes "wird vom Workflow Native 6Pack builds überschrieben"
-          gh release upload android-latest 6pack-app-debug.apk --clobber
-          gh release edit android-latest --notes "Debug-APK, gebaut aus ${GITHUB_SHA::7} ($GITHUB_REF_NAME) am $(date -u +%F)"
+            --target "$GITHUB_SHA" --title "Six Pack Android (latest)" --notes "wird vom Workflow Native 6Pack builds ueberschrieben"
+          gh release upload android-latest out/* --clobber
+          gh release edit android-latest --title "Six Pack Android (latest)" \
+            --prerelease=$([ "$SIGNED" = "true" ] && echo false || echo true) \
+            --notes "$KIND, Version 1.0.${{ github.run_number }}, gebaut aus ${GITHUB_SHA::7} ($GITHUB_REF_NAME) am $(date -u +%F)"
 
   ios:
     if: inputs.platform == 'both' || inputs.platform == 'ios'

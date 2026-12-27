@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- Debug-Build im Launcher klar vom Release unterscheidbar -->
+    <string name="app_name">Six Pack (Debug)</string>
+    <string name="title_activity_main">Six Pack (Debug)</string>
+</resources>

@@ -1,6 +1,6 @@
 {
   "appId": "at.vitalos.sixpack",
-  "appName": "6Pack",
+  "appName": "Six Pack",
   "webDir": "dist",
   "plugins": {
     "LocalNotifications": {

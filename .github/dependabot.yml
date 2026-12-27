@@ -46,6 +46,11 @@ updates:
     prefix: deps
   cooldown:
     default-days: 7
+  ignore:
+  # AGP 8.13 laeuft nur mit Gradle <= 9.5 (ab 9.6 fehlt die interne Problems-API) - erst mit AGP-Update heben.
+  - dependency-name: gradle-wrapper
+    versions:
+    - ">=9.6"
   groups:
     minor-and-patch:
       update-types:
