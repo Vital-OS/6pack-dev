@@ -25,7 +25,8 @@
     "test:exercise-video": "node scripts/test-exercise-video.mjs",
     "dev:skills": "pnpm run build:data && vite --mode skills",
     "build:skills": "pnpm run build:data && vite build --mode skills && cd skills && node ../scripts/mini-app-shell/cli.mjs stamp ../dist-skills --app skills",
-    "test:skills": "node scripts/test-skills.mjs"
+    "test:skills": "node scripts/test-skills.mjs",
+    "test:analytics": "node --test scripts/test-analytics-posthog.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",
@@ -37,6 +38,7 @@
     "js-yaml": "^5.5.0",
     "lucide-react": "^1.84.0",
     "mediabunny": "^1.66.5",
+    "posthog-js": "^1.457.9",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "recharts": "^3.11.3"
