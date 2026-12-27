@@ -7,10 +7,17 @@ import { subscribeSync, signInGoogle, signOutUser, submitWorkout, loadProgram, s
 import './styles.css';
 import { loginEmail } from './photoAuth.js';
 import { isNativeApp, nativeReminderDelivery, watchNativeResume } from './nativeReminders.js';
+import { initAnalytics, isStandaloneLandingHash, trackAppOpened } from './analytics/posthog.js';
 
 // Android im Browser erkennen (nicht in der nativen App) → APK-Download anbieten
 const isAndroidWeb = !isNativeApp && /Android/i.test(navigator.userAgent);
 const APK_URL = 'https://github.com/Vital-OS/6pack-dev/releases/download/android-latest/six-pack.apk';
+
+// Nur der initiale Standalone-Start wird anonym getrackt; Hash-Routen und Native bleiben aus.
+if (typeof window !== 'undefined' && !isNativeApp && isStandaloneLandingHash(window.location.hash)) {
+  initAnalytics();
+  trackAppOpened();
+}
 
 function AndroidApkBanner() {
   const [dismissed, setDismissed] = useState(() => localStorage.getItem('sixpack-apk-banner') === '1');

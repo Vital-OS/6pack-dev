@@ -1,5 +1,7 @@
 # Standalone-Build (GitHub Action) ohne vitalos-Workspace: gleiche Build-Freigaben wie ~/vitalos/pnpm-workspace.yaml
 allowBuilds:
+  # core-js (via posthog-js): Postinstall ist nur ein Funding-Banner.
+  core-js: false
   '@firebase/util': true
   esbuild: true
   protobufjs: true

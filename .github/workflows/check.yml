@@ -37,6 +37,11 @@ jobs:
 
       - name: Build (inkl. build:data aus catalog/; Stempel = Splash + Service Worker)
         run: pnpm run build
+        env:
+          VITE_POSTHOG_KEY: ${{ vars.VITE_POSTHOG_KEY || secrets.VITE_POSTHOG_KEY }}
+
+      - name: PostHog pilot regression checks
+        run: pnpm run test:analytics
 
       - name: Calendar reminder regression checks
         run: pnpm run test:calendar
