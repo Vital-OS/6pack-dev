@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-12-27T15:03:31+00:00",
+  "generated_at": "2026-12-27T20:39:35+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-27T15:03:06Z",
+   "pushed_at": "2026-12-27T20:39:09Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -18,17 +18,23 @@
   "branches": {
    "main": "master",
    "has_dev": true,
-   "dev_behind": 62,
+   "dev_behind": 63,
    "dev_ahead": 0,
    "oldest_unpromoted": null,
    "dev_head": "241dfde 2026-11-30T06:48:50Z",
-   "master_head": "04af577 2026-12-27T15:03:04Z"
+   "master_head": "f6f3294 2026-12-27T20:39:08Z"
   },
   "work": {
    "branch": "master",
-   "sha": "04af577789967267f4b6f3c971235a4ae57c26f8"
+   "sha": "f6f3294a80f5ded8fd67e9c5dfc89e88439b594f"
   },
   "commits": [
+   {
+    "sha": "f6f3294",
+    "date": "2026-12-27T20:39:08Z",
+    "author": "vitalos-org-bot[bot]",
+    "subject": "feat(6pack): anonymen PostHog-Piloten für den Standalone-Start (#96)"
+   },
    {
     "sha": "04af577",
     "date": "2026-12-27T15:03:04Z",
@@ -142,12 +148,6 @@
     "date": "2026-12-20T19:42:19+01:00",
     "author": "nimmsel23",
     "subject": "feat(6pack): /videos leitet auf vos-video-control.web.app weiter"
-   },
-   {
-    "sha": "fe203fe",
-    "date": "2026-12-20T19:18:35+01:00",
-    "author": "nimmsel23",
-    "subject": "fix(6pack): video-control aus Build und CI entfernt"
    }
   ],
   "activity": [
@@ -233,10 +233,100 @@
    },
    {
     "day": "2026-12-27",
-    "n": 2
+    "n": 3
    }
   ],
   "workflows": [
+   {
+    "name": "Org-Bot (Dependabot-PR)",
+    "branch": "vibe/posthog-pilot",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "skipped",
+    "created_at": "2026-12-27T20:39:14Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52168252133",
+    "sha": "cca7672"
+   },
+   {
+    "name": "6Pack deploy (preview + standalone)",
+    "branch": "master",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": null,
+    "created_at": "2026-12-27T20:39:11Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52168246743",
+    "sha": "f6f3294"
+   },
+   {
+    "name": "Check (6Pack)",
+    "branch": "master",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": null,
+    "created_at": "2026-12-27T20:39:11Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52168246613",
+    "sha": "f6f3294"
+   },
+   {
+    "name": "Org-Bot (PR anlegen & mergen)",
+    "branch": "master",
+    "event": "schedule",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-27T20:38:51Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52168208832",
+    "sha": "04af577"
+   },
+   {
+    "name": "6Pack deploy (preview + standalone)",
+    "branch": "vibe/posthog-pilot",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-27T17:20:48Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52144198635",
+    "sha": "cca7672"
+   },
+   {
+    "name": "Check (6Pack)",
+    "branch": "vibe/posthog-pilot",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-27T17:20:48Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52144198615",
+    "sha": "cca7672"
+   },
+   {
+    "name": "Org-Bot (PR anlegen & mergen)",
+    "branch": "vibe/posthog-pilot",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-27T17:20:30Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52144159592",
+    "sha": "cca7672"
+   },
+   {
+    "name": "CI-Heilung (rote Läufe wiederholen)",
+    "branch": "master",
+    "event": "schedule",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-27T16:56:20Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52141136065",
+    "sha": "04af577"
+   },
+   {
+    "name": "Native 6Pack builds",
+    "branch": "master",
+    "event": "workflow_dispatch",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-27T15:03:34Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52127126721",
+    "sha": "04af577"
+   },
    {
     "name": "Org-Bot (Dependabot-PR)",
     "branch": "claude/android-ci-javahome",
@@ -246,36 +336,6 @@
     "created_at": "2026-12-27T15:03:10Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52127078736",
     "sha": "b04d67f"
-   },
-   {
-    "name": "6Pack deploy (preview + standalone)",
-    "branch": "master",
-    "event": "push",
-    "status": "in_progress",
-    "conclusion": null,
-    "created_at": "2026-12-27T15:03:07Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52127073448",
-    "sha": "04af577"
-   },
-   {
-    "name": "Check (6Pack)",
-    "branch": "master",
-    "event": "push",
-    "status": "in_progress",
-    "conclusion": null,
-    "created_at": "2026-12-27T15:03:07Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52127073433",
-    "sha": "04af577"
-   },
-   {
-    "name": "Org-Bot (PR anlegen & mergen)",
-    "branch": "master",
-    "event": "workflow_run",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-27T15:02:47Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52127030701",
-    "sha": "a83b068"
    },
    {
     "name": "6Pack deploy (preview + standalone)",
@@ -306,16 +366,6 @@
     "created_at": "2026-12-27T15:01:45Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52126899892",
     "sha": "b04d67f"
-   },
-   {
-    "name": "Native 6Pack builds",
-    "branch": "master",
-    "event": "workflow_dispatch",
-    "status": "completed",
-    "conclusion": "failure",
-    "created_at": "2026-12-27T14:58:32Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52126491999",
-    "sha": "a83b068"
    },
    {
     "name": "6Pack deploy (preview + standalone)",
@@ -416,19 +466,20 @@
     "created_at": "2026-12-27T14:36:06Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52123792692",
     "sha": "ef82596"
-   },
-   {
-    "name": "CI-Heilung (rote Läufe wiederholen)",
-    "branch": "master",
-    "event": "schedule",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-27T10:05:36Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52092335268",
-    "sha": "bcd62b2"
    }
   ],
   "issues": [
+   {
+    "number": 95,
+    "title": "Dashboard-Lage: rot",
+    "created_at": "2026-12-27T15:03:40Z",
+    "updated_at": "2026-12-27T15:03:40Z",
+    "labels": [
+     "dashboard"
+    ],
+    "url": "https://github.com/Vital-OS/6pack-dev/issues/95",
+    "author": "github-actions[bot]"
+   },
    {
     "number": 90,
     "title": "Eigene Übungsvideos und verständliche Trainingsansagen integrieren",
@@ -527,24 +578,30 @@
   ],
   "app_links": {
    "live": "https://vos-6pack.web.app",
-   "apk": null,
+   "apk": "https://github.com/Vital-OS/6pack-dev/releases/download/android-latest/6pack-app-debug.apk",
    "twa_apk": null,
    "twa_pending": false
   }
  },
  "assessment": {
-  "status": "red",
+  "status": "yellow",
   "signals": [
    {
-    "level": "red",
-    "key": "ci:Native 6Pack builds:master",
-    "text": "„Native 6Pack builds“ auf master ist rot (failure, a83b068)",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52126491999"
+    "level": "yellow",
+    "key": "pr:87",
+    "text": "PR #87 seit 7 Tagen offen: deps: bump @capacitor/core from 8.6.3 to 8.7.1",
+    "url": "https://github.com/Vital-OS/6pack-dev/pull/87"
+   },
+   {
+    "level": "yellow",
+    "key": "pr:86",
+    "text": "PR #86 seit 7 Tagen offen: deps: bump the minor-and-patch group across 1 directory with 9 updates",
+    "url": "https://github.com/Vital-OS/6pack-dev/pull/86"
    },
    {
     "level": "yellow",
     "key": "pr:80",
-    "text": "PR #80 seit 13 Tagen offen: deps: bump @capacitor/cli from 8.6.3 to 9.1.0",
+    "text": "PR #80 seit 14 Tagen offen: deps: bump @capacitor/cli from 8.6.3 to 9.1.0",
     "url": "https://github.com/Vital-OS/6pack-dev/pull/80"
    }
   ],
