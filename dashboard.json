@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-12-27T14:42:09+00:00",
+  "generated_at": "2026-12-27T15:03:31+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-27T14:41:43Z",
+   "pushed_at": "2026-12-27T15:03:06Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -18,17 +18,23 @@
   "branches": {
    "main": "master",
    "has_dev": true,
-   "dev_behind": 61,
+   "dev_behind": 62,
    "dev_ahead": 0,
    "oldest_unpromoted": null,
    "dev_head": "241dfde 2026-11-30T06:48:50Z",
-   "master_head": "a83b068 2026-12-27T14:41:37Z"
+   "master_head": "04af577 2026-12-27T15:03:04Z"
   },
   "work": {
    "branch": "master",
-   "sha": "a83b06806858ed63b6296285de2c5f4660a8353e"
+   "sha": "04af577789967267f4b6f3c971235a4ae57c26f8"
   },
   "commits": [
+   {
+    "sha": "04af577",
+    "date": "2026-12-27T15:03:04Z",
+    "author": "Daniel Nimmrichter",
+    "subject": "fix(android): lokalen JDK-Pfad aus gradle.properties entfernt (brach den CI-Build) (#94)"
+   },
    {
     "sha": "a83b068",
     "date": "2026-12-27T14:41:37Z",
@@ -142,12 +148,6 @@
     "date": "2026-12-20T19:18:35+01:00",
     "author": "nimmsel23",
     "subject": "fix(6pack): video-control aus Build und CI entfernt"
-   },
-   {
-    "sha": "92a5302",
-    "date": "2026-12-20T19:04:19+01:00",
-    "author": "nimmsel23",
-    "subject": "feat(6pack): Offline-Videos-Status in den Einstellungen"
    }
   ],
   "activity": [
@@ -233,19 +233,149 @@
    },
    {
     "day": "2026-12-27",
-    "n": 1
+    "n": 2
    }
   ],
   "workflows": [
    {
+    "name": "Org-Bot (Dependabot-PR)",
+    "branch": "claude/android-ci-javahome",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "skipped",
+    "created_at": "2026-12-27T15:03:10Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52127078736",
+    "sha": "b04d67f"
+   },
+   {
+    "name": "6Pack deploy (preview + standalone)",
+    "branch": "master",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": null,
+    "created_at": "2026-12-27T15:03:07Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52127073448",
+    "sha": "04af577"
+   },
+   {
+    "name": "Check (6Pack)",
+    "branch": "master",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": null,
+    "created_at": "2026-12-27T15:03:07Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52127073433",
+    "sha": "04af577"
+   },
+   {
     "name": "Org-Bot (PR anlegen & mergen)",
     "branch": "master",
     "event": "workflow_run",
-    "status": "queued",
-    "conclusion": null,
-    "created_at": "2026-12-27T14:42:09Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52124517297",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-27T15:02:47Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52127030701",
     "sha": "a83b068"
+   },
+   {
+    "name": "6Pack deploy (preview + standalone)",
+    "branch": "claude/android-ci-javahome",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-27T15:01:48Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52126905430",
+    "sha": "b04d67f"
+   },
+   {
+    "name": "Check (6Pack)",
+    "branch": "claude/android-ci-javahome",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-27T15:01:48Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52126905385",
+    "sha": "b04d67f"
+   },
+   {
+    "name": "Org-Bot (PR anlegen & mergen)",
+    "branch": "claude/android-ci-javahome",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-27T15:01:45Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52126899892",
+    "sha": "b04d67f"
+   },
+   {
+    "name": "Native 6Pack builds",
+    "branch": "master",
+    "event": "workflow_dispatch",
+    "status": "completed",
+    "conclusion": "failure",
+    "created_at": "2026-12-27T14:58:32Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52126491999",
+    "sha": "a83b068"
+   },
+   {
+    "name": "6Pack deploy (preview + standalone)",
+    "branch": "dependabot/npm_and_yarn/minor-and-patch-6d4fca4e2f",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "failure",
+    "created_at": "2026-12-27T14:46:49Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52125084466",
+    "sha": "53878c0"
+   },
+   {
+    "name": "Org-Bot (Dependabot-PR)",
+    "branch": "dependabot/npm_and_yarn/minor-and-patch-6d4fca4e2f",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-27T14:46:49Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52125084446",
+    "sha": "53878c0"
+   },
+   {
+    "name": "Check (6Pack)",
+    "branch": "dependabot/npm_and_yarn/minor-and-patch-6d4fca4e2f",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "failure",
+    "created_at": "2026-12-27T14:46:49Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52125084429",
+    "sha": "53878c0"
+   },
+   {
+    "name": "Org-Bot (Dependabot-PR)",
+    "branch": "dependabot/github_actions/actions-87f636adcc",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-27T14:42:54Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52124605554",
+    "sha": "c9ec9d3"
+   },
+   {
+    "name": "6Pack deploy (preview + standalone)",
+    "branch": "dependabot/github_actions/actions-87f636adcc",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-27T14:42:54Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52124605374",
+    "sha": "c9ec9d3"
+   },
+   {
+    "name": "Check (6Pack)",
+    "branch": "dependabot/github_actions/actions-87f636adcc",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-27T14:42:54Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52124605317",
+    "sha": "c9ec9d3"
    },
    {
     "name": "Org-Bot (Dependabot-PR)",
@@ -256,26 +386,6 @@
     "created_at": "2026-12-27T14:41:43Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52124464835",
     "sha": "ef82596"
-   },
-   {
-    "name": "Check (6Pack)",
-    "branch": "master",
-    "event": "push",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-27T14:41:40Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52124458250",
-    "sha": "a83b068"
-   },
-   {
-    "name": "6Pack deploy (preview + standalone)",
-    "branch": "master",
-    "event": "push",
-    "status": "in_progress",
-    "conclusion": null,
-    "created_at": "2026-12-27T14:41:40Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52124458248",
-    "sha": "a83b068"
    },
    {
     "name": "6Pack deploy (preview + standalone)",
@@ -316,76 +426,6 @@
     "created_at": "2026-12-27T10:05:36Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52092335268",
     "sha": "bcd62b2"
-   },
-   {
-    "name": "6Pack deploy (preview + standalone)",
-    "branch": "codex/runner-skills-timing",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-22T15:45:15Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/51099851367",
-    "sha": "fec37c6"
-   },
-   {
-    "name": "Org-Bot (Dependabot-PR)",
-    "branch": "codex/runner-skills-timing",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "skipped",
-    "created_at": "2026-12-22T15:45:15Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/51099851200",
-    "sha": "fec37c6"
-   },
-   {
-    "name": "Check (6Pack)",
-    "branch": "codex/runner-skills-timing",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-22T15:45:15Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/51099851137",
-    "sha": "fec37c6"
-   },
-   {
-    "name": "Org-Bot (PR anlegen & mergen)",
-    "branch": "codex/runner-skills-timing",
-    "event": "push",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-22T15:45:03Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/51099802493",
-    "sha": "fec37c6"
-   },
-   {
-    "name": "Check (6Pack)",
-    "branch": "dependabot/npm_and_yarn/minor-and-patch-6d4fca4e2f",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "failure",
-    "created_at": "2026-12-21T06:42:40Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50745117803",
-    "sha": "0e5464d"
-   },
-   {
-    "name": "Org-Bot (Dependabot-PR)",
-    "branch": "dependabot/npm_and_yarn/minor-and-patch-6d4fca4e2f",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-21T06:42:40Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50745117680",
-    "sha": "0e5464d"
-   },
-   {
-    "name": "6Pack deploy (preview + standalone)",
-    "branch": "dependabot/npm_and_yarn/minor-and-patch-6d4fca4e2f",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "failure",
-    "created_at": "2026-12-21T06:42:40Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/50745117633",
-    "sha": "0e5464d"
    }
   ],
   "issues": [
@@ -421,17 +461,17 @@
   ],
   "pulls": [
    {
-    "number": 89,
-    "title": "ci: bump actions/checkout from 5 to 7 in the actions group across 1 directory",
-    "created_at": "2026-12-21T06:40:06Z",
-    "updated_at": "2026-12-27T14:41:42Z",
+    "number": 93,
+    "title": "ci: bump the actions group across 1 directory with 2 updates",
+    "created_at": "2026-12-27T14:42:49Z",
+    "updated_at": "2026-12-27T14:43:08Z",
     "labels": [
      "dependencies",
      "github_actions"
     ],
-    "url": "https://github.com/Vital-OS/6pack-dev/pull/89",
+    "url": "https://github.com/Vital-OS/6pack-dev/pull/93",
     "author": "dependabot[bot]",
-    "head": "dependabot/github_actions/actions-640176b5ab",
+    "head": "dependabot/github_actions/actions-87f636adcc",
     "base": "master",
     "draft": false
    },
@@ -454,7 +494,7 @@
     "number": 86,
     "title": "deps: bump the minor-and-patch group across 1 directory with 9 updates",
     "created_at": "2026-12-20T18:19:53Z",
-    "updated_at": "2026-12-27T14:41:42Z",
+    "updated_at": "2026-12-27T14:47:08Z",
     "labels": [
      "dependencies",
      "javascript"
@@ -493,8 +533,14 @@
   }
  },
  "assessment": {
-  "status": "yellow",
+  "status": "red",
   "signals": [
+   {
+    "level": "red",
+    "key": "ci:Native 6Pack builds:master",
+    "text": "„Native 6Pack builds“ auf master ist rot (failure, a83b068)",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52126491999"
+   },
    {
     "level": "yellow",
     "key": "pr:80",
