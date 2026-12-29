@@ -24,6 +24,18 @@ plan = localReminderPlan({ ...base, currentDay: 7, lastCompletedOn: '2026-10-23'
 assert.equal(plan[0].schedule.at.getDate(), 25);
 assert.equal(plan[0].extra.day, 8);
 assert(plan.every(n => n.schedule.at.getHours() === 18)); // includes DST change in Europe/Vienna
+plan = localReminderPlan({
+  ...base,
+  completedOn: { 1: '2026-10-22', 2: '2026-10-23' },
+}, now);
+assert.equal(plan[0].title, '6Pack · Streak in Gefahr');
+assert.match(plan[0].body, /2-Tage-Streak/);
+plan = localReminderPlan({
+  ...base,
+  completedOn: { 1: '2026-10-22', 2: '2026-10-23' },
+  settings: { reminder: { enabled: true, time: '18:00', streakEnabled: false } },
+}, now);
+assert.equal(plan[0].body, 'Zeit fürs Training — Woche 1 · Tag 1');
 
 let background;
 const events = {};

@@ -3,12 +3,16 @@
 // Auslieferung über scheduledSixpackReminders (functions/index.js dieses Repos) und FCM.
 // Die UI plant keine Benachrichtigungen mit einem Timer beim App-Start.
 
-export const DEFAULT_REMINDER = { enabled: false, time: '18:00' };
+export const DEFAULT_REMINDER = { enabled: false, time: '18:00', streakEnabled: true };
 const LAST_KEY = 'fitness-sixpack-reminder-last-v1';
 
 export function getReminder(program) {
   const r = program?.settings?.reminder || {};
-  return { enabled: !!r.enabled, time: /^\d{2}:\d{2}$/.test(r.time) ? r.time : DEFAULT_REMINDER.time };
+  return {
+    enabled: !!r.enabled,
+    time: /^\d{2}:\d{2}$/.test(r.time) ? r.time : DEFAULT_REMINDER.time,
+    streakEnabled: r.streakEnabled !== false,
+  };
 }
 
 // Fällig: aktiviert, Uhrzeit erreicht, heute noch nicht trainiert/erinnert, kein Ruhetag.

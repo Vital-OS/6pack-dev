@@ -921,6 +921,23 @@ function SettingsScreen({ uid, reminder, onChange, onBack, enablePush, pushState
           style={{ background: '#000', color: '#fff', border: '1px solid #333' }}
         />
       </div>
+      <div className="px-4 py-3.5 flex items-center justify-between gap-4" style={{ background: '#1a1a1a', borderBottom: '1px solid #000' }}>
+        <div>
+          <div className="text-sm font-bold" style={{ color: '#fff' }}>Streak-Warnung</div>
+          <div className="mt-1 text-[11px] font-bold" style={{ color: 'var(--dim)' }}>Hinweis ab 2 aktiven Tagen, wenn heute noch offen ist.</div>
+        </div>
+        <button
+          role="switch"
+          aria-checked={reminder.streakEnabled}
+          onClick={() => onChange({ ...reminder, streakEnabled: !reminder.streakEnabled })}
+          aria-label="Streak-Warnung"
+          disabled={!reminder.enabled}
+          className="relative w-12 h-7 shrink-0 rounded-full transition-colors disabled:opacity-40"
+          style={{ background: reminder.streakEnabled ? '#e2001a' : '#444' }}
+        >
+          <span className="absolute top-0.5 w-6 h-6 rounded-full bg-white transition-all" style={{ left: reminder.streakEnabled ? 22 : 2 }} />
+        </button>
+      </div>
       <div role="status" className="px-4 pt-3 text-[11px] font-bold" style={{ color: 'var(--dim)' }}>
         {pushState.status === 'registering' ? 'Erinnerung wird eingerichtet …'
           : reminder.enabled && pushState.status === 'ready' ? localReminders ? 'Offline-Erinnerungen für die nächsten 60 Tage auf diesem Gerät geplant.' : 'Dieses Gerät ist für Hintergrund-Push registriert.'

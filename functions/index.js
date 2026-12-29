@@ -191,7 +191,17 @@ export const scheduledSixpackReminders = onSchedule({ region, schedule: 'every 5
 
     const pushSnap = await metaRef.doc('sixpackPush').get();
     const push = pushSnap.exists ? pushSnap.data() || {} : null;
-    const decision = sixpackReminderDecision({ program, push, local });
+    const initialDecision = sixpackReminderDecision({ program, push, local });
+    if (!initialDecision.send) continue;
+
+    // Include the same logged workout activity that CoachDeck uses for streaks.
+    // Read only when the reminder is due, not on every five-minute scheduler run.
+    const sessions = program.settings?.reminder?.streakEnabled === false
+      ? []
+      : (await db.collection('fitness').doc(userRef.id).collection('sessions')
+        .where('date', '<=', local.date).orderBy('date', 'desc').limit(60).get())
+        .docs.map(session => session.data());
+    const decision = sixpackReminderDecision({ program, push, local, sessions });
     if (!decision.send) continue;
 
     const text = sixpackReminderText(decision.vars);
