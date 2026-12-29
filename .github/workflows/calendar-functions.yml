@@ -1,4 +1,4 @@
-name: Deploy 6Pack calendar functions
+name: Deploy 6Pack functions
 
 on:
   workflow_dispatch:
@@ -41,10 +41,12 @@ jobs:
       - run: pnpm --dir functions install --frozen-lockfile --ignore-scripts
       - run: pnpm run test:calendar
       - run: node scripts/test-calendar-framework.mjs
-      - name: Deploy only calendar functions
+      - run: node --test functions/sixpackReminder.test.mjs
+      - name: Deploy calendar and reminder functions
         run: >-
           pnpm --package firebase-tools@15.34.0 dlx firebase deploy
-          --only functions:sixpack-calendar --project fitness-aos --non-interactive --force
+          --only functions:sixpack-calendar,functions:scheduledSixpackReminders
+          --project fitness-aos --non-interactive --force
       - name: Remove deploy credentials
         if: always()
         run: rm -f "$RUNNER_TEMP/sixpack-calendar-deploy.json"
