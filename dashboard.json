@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-12-30T00:02:22+00:00",
+  "generated_at": "2026-12-30T12:16:01+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-30T00:01:41Z",
+   "pushed_at": "2026-12-30T00:02:30Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -238,11 +238,31 @@
   ],
   "workflows": [
    {
+    "name": "Org-Bot (PR anlegen & mergen)",
+    "branch": "master",
+    "event": "schedule",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-30T10:40:55Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52732939219",
+    "sha": "1589c42"
+   },
+   {
+    "name": "CI-Heilung (rote Läufe wiederholen)",
+    "branch": "master",
+    "event": "schedule",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-30T08:34:53Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52712953662",
+    "sha": "1589c42"
+   },
+   {
     "name": "Deploy 6Pack functions",
     "branch": "master",
     "event": "workflow_dispatch",
-    "status": "in_progress",
-    "conclusion": null,
+    "status": "completed",
+    "conclusion": "success",
     "created_at": "2026-12-30T00:01:44Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52641949169",
     "sha": "1589c42"
@@ -251,8 +271,8 @@
     "name": "6Pack deploy (preview + standalone)",
     "branch": "master",
     "event": "push",
-    "status": "in_progress",
-    "conclusion": null,
+    "status": "completed",
+    "conclusion": "success",
     "created_at": "2026-12-30T00:01:43Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52641946936",
     "sha": "1589c42"
@@ -261,31 +281,11 @@
     "name": "Check (6Pack)",
     "branch": "master",
     "event": "push",
-    "status": "in_progress",
-    "conclusion": null,
+    "status": "completed",
+    "conclusion": "success",
     "created_at": "2026-12-30T00:01:43Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52641946846",
     "sha": "1589c42"
-   },
-   {
-    "name": "Org-Bot (PR anlegen & mergen)",
-    "branch": "master",
-    "event": "workflow_run",
-    "status": "completed",
-    "conclusion": "skipped",
-    "created_at": "2026-12-29T23:57:12Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52641274198",
-    "sha": "533d57d"
-   },
-   {
-    "name": "CI-Heilung (rote Läufe wiederholen)",
-    "branch": "master",
-    "event": "schedule",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-29T19:52:36Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52600873813",
-    "sha": "f6f3294"
    },
    {
     "name": "6Pack deploy (preview + standalone)",
@@ -426,36 +426,6 @@
     "created_at": "2026-12-27T15:01:48Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52126905385",
     "sha": "b04d67f"
-   },
-   {
-    "name": "Org-Bot (PR anlegen & mergen)",
-    "branch": "claude/android-ci-javahome",
-    "event": "push",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-27T15:01:45Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52126899892",
-    "sha": "b04d67f"
-   },
-   {
-    "name": "6Pack deploy (preview + standalone)",
-    "branch": "dependabot/npm_and_yarn/minor-and-patch-6d4fca4e2f",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "failure",
-    "created_at": "2026-12-27T14:46:49Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52125084466",
-    "sha": "53878c0"
-   },
-   {
-    "name": "Org-Bot (Dependabot-PR)",
-    "branch": "dependabot/npm_and_yarn/minor-and-patch-6d4fca4e2f",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-27T14:46:49Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52125084446",
-    "sha": "53878c0"
    }
   ],
   "issues": [
@@ -579,7 +549,7 @@
    {
     "level": "yellow",
     "key": "pr:87",
-    "text": "PR #87 seit 9 Tagen offen: deps: bump @capacitor/core from 8.6.3 to 8.7.1",
+    "text": "PR #87 seit 10 Tagen offen: deps: bump @capacitor/core from 8.6.3 to 8.7.1",
     "url": "https://github.com/Vital-OS/6pack-dev/pull/87"
    },
    {
