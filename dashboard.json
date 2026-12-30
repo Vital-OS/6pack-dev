@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-12-30T12:22:35+00:00",
+  "generated_at": "2026-12-30T14:31:18+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-30T12:22:11Z",
+   "pushed_at": "2026-12-30T14:30:39Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -18,17 +18,23 @@
   "branches": {
    "main": "master",
    "has_dev": true,
-   "dev_behind": 68,
+   "dev_behind": 69,
    "dev_ahead": 0,
    "oldest_unpromoted": null,
    "dev_head": "241dfde 2026-11-30T06:48:50Z",
-   "master_head": "cb22503 2026-12-30T13:22:08+01:00"
+   "master_head": "f7d8d8c 2026-12-30T15:30:39+01:00"
   },
   "work": {
    "branch": "master",
-   "sha": "cb22503c4953e3214627cc64ea2a463e5345da97"
+   "sha": "f7d8d8c9b586aeda57299e253bddff969580ee28"
   },
   "commits": [
+   {
+    "sha": "f7d8d8c",
+    "date": "2026-12-30T15:30:39+01:00",
+    "author": "Daniel Nimmrichter",
+    "subject": "docs(vercel): explain sixpack dashboard branch failures"
+   },
    {
     "sha": "cb22503",
     "date": "2026-12-30T13:22:08+01:00",
@@ -142,12 +148,6 @@
     "date": "2026-12-22T15:43:37+01:00",
     "author": "nimmsel23",
     "subject": "fix(runner): Nächstes Übungsvideo schon in der 5-Sekunden-Pause anzeigen"
-   },
-   {
-    "sha": "fdefd11",
-    "date": "2026-12-22T13:41:05+01:00",
-    "author": "nimmsel23",
-    "subject": "chore: Lokale Browser-Testartefakte vom Repository ausschließen"
    }
   ],
   "activity": [
@@ -233,7 +233,7 @@
    },
    {
     "day": "2026-12-30",
-    "n": 5
+    "n": 6
    }
   ],
   "workflows": [
@@ -243,19 +243,19 @@
     "event": "push",
     "status": "in_progress",
     "conclusion": null,
-    "created_at": "2026-12-30T12:22:14Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52749011456",
-    "sha": "cb22503"
+    "created_at": "2026-12-30T14:30:42Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52770516567",
+    "sha": "f7d8d8c"
    },
    {
     "name": "Org-Bot (PR anlegen & mergen)",
     "branch": "master",
-    "event": "schedule",
+    "event": "workflow_run",
     "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-30T10:40:55Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52732939219",
-    "sha": "1589c42"
+    "conclusion": "skipped",
+    "created_at": "2026-12-30T12:22:52Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52749112490",
+    "sha": "cb22503"
    },
    {
     "name": "CI-Heilung (rote Läufe wiederholen)",
