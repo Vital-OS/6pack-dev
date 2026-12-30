@@ -128,6 +128,12 @@ Plugin nicht entfernen, solange Capacitor-Lazy-`import('./web')` im Web-Build la
 ## Git, Integration und Veröffentlichung
 
 - Aufgaben in `TODO.md`, Ergebnisse mit Datum in `RESULTS.md` festhalten.
+- **Jede Änderung und Erweiterung im Repo dokumentieren.** Die Übersicht und
+  Zuständigkeiten stehen in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md);
+  Firebase-Ziele in [`docs/FIREBASE.md`](docs/FIREBASE.md), Details zu Cloud
+  Functions in [`docs/CLOUD-FUNCTIONS.md`](docs/CLOUD-FUNCTIONS.md). Verhalten,
+  Datenverträge und Release-Schritte in der jeweils zuständigen Doku im selben
+  Commit aktualisieren; keine bloßen Commit- oder Session-Notizen als Ersatz.
 - Abgeschlossene Änderungen scoped committen; Push-/Merge-Freigabe der Session beachten.
 - Bei freigegebenem Push: PR gegen `master` (Agenten-Branch `codex/` …). Der
   Org-Bot mergt bei grünem Check. Anschließend den Stand im
