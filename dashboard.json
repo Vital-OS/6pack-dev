@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2026-12-30T14:31:18+00:00",
+  "generated_at": "2026-12-31T12:42:34+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-30T14:30:39Z",
+   "pushed_at": "2026-12-30T14:31:23Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -152,10 +152,6 @@
   ],
   "activity": [
    {
-    "day": "2026-12-10",
-    "n": 0
-   },
-   {
     "day": "2026-12-11",
     "n": 13
    },
@@ -234,28 +230,22 @@
    {
     "day": "2026-12-30",
     "n": 6
+   },
+   {
+    "day": "2026-12-31",
+    "n": 0
    }
   ],
   "workflows": [
    {
-    "name": "Check (6Pack)",
-    "branch": "master",
-    "event": "push",
-    "status": "in_progress",
-    "conclusion": null,
-    "created_at": "2026-12-30T14:30:42Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52770516567",
-    "sha": "f7d8d8c"
-   },
-   {
     "name": "Org-Bot (PR anlegen & mergen)",
     "branch": "master",
-    "event": "workflow_run",
+    "event": "schedule",
     "status": "completed",
-    "conclusion": "skipped",
-    "created_at": "2026-12-30T12:22:52Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52749112490",
-    "sha": "cb22503"
+    "conclusion": "success",
+    "created_at": "2026-12-31T12:16:47Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52963023905",
+    "sha": "f7d8d8c"
    },
    {
     "name": "CI-Heilung (rote Läufe wiederholen)",
@@ -263,9 +253,19 @@
     "event": "schedule",
     "status": "completed",
     "conclusion": "success",
-    "created_at": "2026-12-30T08:34:53Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52712953662",
-    "sha": "1589c42"
+    "created_at": "2026-12-31T10:37:56Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52949458756",
+    "sha": "f7d8d8c"
+   },
+   {
+    "name": "Check (6Pack)",
+    "branch": "master",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-30T14:30:42Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52770516567",
+    "sha": "f7d8d8c"
    },
    {
     "name": "Deploy 6Pack functions",
@@ -376,36 +376,6 @@
     "created_at": "2026-12-27T17:20:48Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52144198615",
     "sha": "cca7672"
-   },
-   {
-    "name": "Org-Bot (PR anlegen & mergen)",
-    "branch": "vibe/posthog-pilot",
-    "event": "push",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-27T17:20:30Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52144159592",
-    "sha": "cca7672"
-   },
-   {
-    "name": "Native 6Pack builds",
-    "branch": "master",
-    "event": "workflow_dispatch",
-    "status": "completed",
-    "conclusion": "success",
-    "created_at": "2026-12-27T15:03:34Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52127126721",
-    "sha": "04af577"
-   },
-   {
-    "name": "Org-Bot (Dependabot-PR)",
-    "branch": "claude/android-ci-javahome",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "skipped",
-    "created_at": "2026-12-27T15:03:10Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52127078736",
-    "sha": "b04d67f"
    }
   ],
   "issues": [
@@ -529,13 +499,13 @@
    {
     "level": "yellow",
     "key": "pr:87",
-    "text": "PR #87 seit 10 Tagen offen: deps: bump @capacitor/core from 8.6.3 to 8.7.1",
+    "text": "PR #87 seit 11 Tagen offen: deps: bump @capacitor/core from 8.6.3 to 8.7.1",
     "url": "https://github.com/Vital-OS/6pack-dev/pull/87"
    },
    {
     "level": "yellow",
     "key": "pr:80",
-    "text": "PR #80 seit 16 Tagen offen: deps: bump @capacitor/cli from 8.6.3 to 9.1.0",
+    "text": "PR #80 seit 17 Tagen offen: deps: bump @capacitor/cli from 8.6.3 to 9.1.0",
     "url": "https://github.com/Vital-OS/6pack-dev/pull/80"
    }
   ],
