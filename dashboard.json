@@ -1,12 +1,12 @@
 {
  "evidence": {
-  "generated_at": "2027-01-01T13:11:18+00:00",
+  "generated_at": "2027-01-02T11:45:03+00:00",
   "repo": "Vital-OS/6pack-dev",
   "meta": {
    "name": "6pack-dev",
    "description": null,
    "html_url": "https://github.com/Vital-OS/6pack-dev",
-   "pushed_at": "2026-12-31T12:42:42Z",
+   "pushed_at": "2027-01-01T13:11:24Z",
    "default_branch": "master",
    "visibility": "public",
    "pages_url": "https://vital-os.github.io/6pack-dev/"
@@ -152,12 +152,8 @@
   ],
   "activity": [
    {
-    "day": "2026-12-12",
-    "n": 0
-   },
-   {
     "day": "2026-12-13",
-    "n": 3
+    "n": 2
    },
    {
     "day": "2026-12-14",
@@ -234,6 +230,10 @@
    {
     "day": "2027-01-01",
     "n": 0
+   },
+   {
+    "day": "2027-01-02",
+    "n": 0
    }
   ],
   "workflows": [
@@ -243,8 +243,8 @@
     "event": "schedule",
     "status": "completed",
     "conclusion": "success",
-    "created_at": "2027-01-01T08:54:40Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/53115849005",
+    "created_at": "2027-01-02T10:50:18Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/53286963099",
     "sha": "f7d8d8c"
    },
    {
@@ -253,8 +253,8 @@
     "event": "schedule",
     "status": "completed",
     "conclusion": "success",
-    "created_at": "2027-01-01T06:39:05Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/53101805796",
+    "created_at": "2027-01-02T10:11:38Z",
+    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/53282938110",
     "sha": "f7d8d8c"
    },
    {
@@ -326,36 +326,6 @@
     "created_at": "2026-12-27T20:45:00Z",
     "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52168937528",
     "sha": "a039934"
-   },
-   {
-    "name": "6Pack deploy (preview + standalone)",
-    "branch": "dependabot/npm_and_yarn/minor-and-patch-9081c2f19e",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "failure",
-    "created_at": "2026-12-27T20:44:59Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52168936082",
-    "sha": "a039934"
-   },
-   {
-    "name": "Check (6Pack)",
-    "branch": "dependabot/npm_and_yarn/minor-and-patch-9081c2f19e",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "failure",
-    "created_at": "2026-12-27T20:44:59Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52168936014",
-    "sha": "a039934"
-   },
-   {
-    "name": "Org-Bot (Dependabot-PR)",
-    "branch": "vibe/posthog-pilot",
-    "event": "pull_request",
-    "status": "completed",
-    "conclusion": "skipped",
-    "created_at": "2026-12-27T20:39:14Z",
-    "url": "https://github.com/Vital-OS/6pack-dev/actions/runs/52168252133",
-    "sha": "cca7672"
    }
   ],
   "issues": [
@@ -479,13 +449,13 @@
    {
     "level": "yellow",
     "key": "pr:87",
-    "text": "PR #87 seit 12 Tagen offen: deps: bump @capacitor/core from 8.6.3 to 8.7.1",
+    "text": "PR #87 seit 13 Tagen offen: deps: bump @capacitor/core from 8.6.3 to 8.7.1",
     "url": "https://github.com/Vital-OS/6pack-dev/pull/87"
    },
    {
     "level": "yellow",
     "key": "pr:80",
-    "text": "PR #80 seit 18 Tagen offen: deps: bump @capacitor/cli from 8.6.3 to 9.1.0",
+    "text": "PR #80 seit 19 Tagen offen: deps: bump @capacitor/cli from 8.6.3 to 9.1.0",
     "url": "https://github.com/Vital-OS/6pack-dev/pull/80"
    }
   ],
